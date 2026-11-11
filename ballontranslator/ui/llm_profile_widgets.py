@@ -5,6 +5,7 @@ from typing import Optional, get_type_hints
 
 from qtpy.QtWidgets import (
     QApplication,
+    QFileDialog,
     QMessageBox,
     QPlainTextEdit,
     QGridLayout,
@@ -54,17 +55,24 @@ from ballontranslator.utils.llm_profiles import (
     image_model_choices,
     is_profile_title_url,
     ollama_native_chat_url,
+    ollama_pull_url,
     ollama_show_url,
+    ollama_tags_url,
     parse_ollama_thinking_capability,
     parse_profile_title,
     copy_profile,
     profile_by_id,
     profile_to_export_dict,
     profiles_from_json,
+    profiles_to_export_payload,
     restore_builtin_profiles,
     resolve_api_key,
     store_api_key,
     split_image_model_selection,
+)
+from ballontranslator.utils.settings_transfer import (
+    read_json_file,
+    write_json_file,
 )
 
 
@@ -103,6 +111,7 @@ PROFILE_MODALITY_PARAM_DEFS = {
 }
 PROFILE_FIELD_TYPES = get_type_hints(LLMProfile)
 _OLLAMA_THINKING_PROBE_THREADS = set()
+_OLLAMA_MODEL_PULL_THREADS = set()
 
 
 def _widen_profile_editor(editor: QWidget) -> None:
@@ -159,6 +168,104 @@ class OllamaThinkingProbeThread(QThread):
                 self.endpoint,
                 str(error),
             )
+
+
+def _ollama_model_identity(model: str) -> str:
+    normalized = str(model or '').strip().lower()
+    return normalized if ':' in normalized else f'{normalized}:latest'
+
+
+class OllamaModelPullThread(QThread):
+    """Download missing profile models from Ollama without blocking Qt."""
+
+    progress_changed = Signal(str, int, str)
+    pull_succeeded = Signal(str, object, object)
+    pull_failed = Signal(str, str)
+
+    def __init__(self, profile: LLMProfile, models: list[str]) -> None:
+        super().__init__()
+        self.profile_id = profile.id
+        self.models = list(dict.fromkeys(
+            model.strip() for model in models if model.strip()
+        ))
+        self.tags_endpoint = ollama_tags_url(profile)
+        self.pull_endpoint = ollama_pull_url(profile)
+        self.api_key = resolve_api_key(profile).strip()
+        self.finished.connect(self._release)
+        self.finished.connect(self.deleteLater)
+
+    def startPull(self) -> None:
+        _OLLAMA_MODEL_PULL_THREADS.add(self)
+        self.start()
+
+    def _release(self) -> None:
+        _OLLAMA_MODEL_PULL_THREADS.discard(self)
+
+    def run(self) -> None:
+        try:
+            import httpx
+
+            headers = (
+                {'Authorization': f'Bearer {self.api_key}'}
+                if self.api_key else None
+            )
+            downloaded = []
+            with httpx.Client(headers=headers, timeout=30.0) as client:
+                response = client.get(self.tags_endpoint)
+                response.raise_for_status()
+                installed_payload = response.json()
+                installed = {
+                    _ollama_model_identity(
+                        str(model.get('name') or model.get('model') or '')
+                    )
+                    for model in installed_payload.get('models', [])
+                    if isinstance(model, dict)
+                }
+                missing = [
+                    model for model in self.models
+                    if _ollama_model_identity(model) not in installed
+                ]
+                already_installed = [
+                    model for model in self.models if model not in missing
+                ]
+                for model in missing:
+                    self.progress_changed.emit(self.profile_id, 0, model)
+                    with client.stream(
+                        'POST',
+                        self.pull_endpoint,
+                        json={'model': model},
+                        timeout=None,
+                    ) as pull_response:
+                        pull_response.raise_for_status()
+                        for line in pull_response.iter_lines():
+                            if self.isInterruptionRequested():
+                                return
+                            if not line:
+                                continue
+                            update = json.loads(line)
+                            if update.get('error'):
+                                raise RuntimeError(str(update['error']))
+                            total = update.get('total')
+                            completed = update.get('completed')
+                            if (
+                                isinstance(total, int)
+                                and total > 0
+                                and isinstance(completed, int)
+                            ):
+                                percent = min(100, max(0, completed * 100 // total))
+                                self.progress_changed.emit(
+                                    self.profile_id,
+                                    percent,
+                                    model,
+                                )
+                    downloaded.append(model)
+            self.pull_succeeded.emit(
+                self.profile_id,
+                already_installed,
+                downloaded,
+            )
+        except Exception as error:
+            self.pull_failed.emit(self.profile_id, str(error))
 
 
 class ProfileNameEdit(QLineEdit):
@@ -432,6 +539,7 @@ class ProfileCardWidget(QGroupBox):
     profile_selector_changed = Signal()
     profile_summary_changed = Signal()
     copy_json_requested = Signal(str)
+    export_requested = Signal(str)
     copy_requested = Signal(str)
     delete_requested = Signal(str)
     set_translator_requested = Signal(str)
@@ -457,6 +565,7 @@ class ProfileCardWidget(QGroupBox):
         self._ollama_thinking_probe: Optional[
             OllamaThinkingProbeThread
         ] = None
+        self._ollama_model_pull: Optional[OllamaModelPullThread] = None
         self._action_buttons_visible = False
         self.profile_param_display_names = {
             'base_url': self.tr('Base URL'),
@@ -658,6 +767,17 @@ class ProfileCardWidget(QGroupBox):
         self.remove_model_btn.setToolTip(self.tr('Delete current model'))
         self.remove_model_btn.setFixedSize(16, 16)
         self.remove_model_btn.clicked.connect(self.deleteCurrentModel)
+        self.download_ollama_btn = NoBorderPushBtn(
+            self.tr('Download'),
+            self,
+        )
+        self.download_ollama_btn.setObjectName('LLMProfileOllamaDownloadButton')
+        self.download_ollama_btn.setFixedHeight(20)
+        self.download_ollama_btn.setToolTip(self.tr(
+            'Check the local Ollama server and download missing text and '
+            'vision models used by this profile.'
+        ))
+        self.download_ollama_btn.clicked.connect(self.downloadOllamaModels)
         self.model_modality_row = QWidget(self.model_summary_widget)
         self.model_modality_row.setObjectName('LLMProfileModalityRow')
         self.model_modality_row.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
@@ -669,6 +789,7 @@ class ProfileCardWidget(QGroupBox):
         model_label_row.addWidget(self.model_label, 0, Qt.AlignmentFlag.AlignLeft)
         model_label_row.addWidget(self.add_model_btn, 0, Qt.AlignmentFlag.AlignLeft)
         model_label_row.addWidget(self.remove_model_btn, 0, Qt.AlignmentFlag.AlignLeft)
+        model_label_row.addWidget(self.download_ollama_btn, 0, Qt.AlignmentFlag.AlignLeft)
         model_label_row.addStretch(1)
         self.model_combo = ParamComboBox('model', profile.model_options, size=size2width('short'), scrollWidget=scrollWidget)
         self.model_combo.setObjectName('LLMProfileModelCombo')
@@ -939,6 +1060,101 @@ class ProfileCardWidget(QGroupBox):
         self.refreshVisionBadge()
         self.refreshImageBadge()
         self.refreshConditionalVisibility()
+
+    def _ollamaProfileModels(self) -> list[str]:
+        models = []
+        if self.profile.support_text and self.profile.model.strip():
+            models.append(self.profile.model.strip())
+        if self.profile.support_vision and self.profile.vision_model.strip():
+            models.append(self.profile.vision_model.strip())
+        return list(dict.fromkeys(models))
+
+    def _refreshOllamaDownloadButton(self) -> None:
+        available = bool(
+            ollama_pull_url(self.profile) and self._ollamaProfileModels()
+        )
+        self.download_ollama_btn.setVisible(available)
+        self.download_ollama_btn.setEnabled(
+            available and self._ollama_model_pull is None
+        )
+        if self._ollama_model_pull is None:
+            self.download_ollama_btn.setText(self.tr('Download'))
+
+    def downloadOllamaModels(self) -> None:
+        models = self._ollamaProfileModels()
+        if not models or not ollama_pull_url(self.profile):
+            self._refreshOllamaDownloadButton()
+            return
+        self.download_ollama_btn.setEnabled(False)
+        self.download_ollama_btn.setText(self.tr('Checking…'))
+        pull = OllamaModelPullThread(self.profile, models)
+        pull.progress_changed.connect(self._onOllamaPullProgress)
+        pull.pull_succeeded.connect(self._onOllamaPullSucceeded)
+        pull.pull_failed.connect(self._onOllamaPullFailed)
+        pull.finished.connect(self._onOllamaPullFinished)
+        self._ollama_model_pull = pull
+        pull.startPull()
+
+    def _onOllamaPullProgress(
+        self,
+        profile_id: str,
+        percent: int,
+        model: str,
+    ) -> None:
+        if profile_id != self.profile.id:
+            return
+        self.download_ollama_btn.setText(
+            self.tr('Downloading {percent}%').format(percent=percent)
+        )
+        self.download_ollama_btn.setToolTip(
+            self.tr('Downloading {model} with Ollama.').format(model=model)
+        )
+
+    def _onOllamaPullSucceeded(
+        self,
+        profile_id: str,
+        already_installed: object,
+        downloaded: object,
+    ) -> None:
+        if profile_id != self.profile.id:
+            return
+        already = list(already_installed) if isinstance(already_installed, list) else []
+        pulled = list(downloaded) if isinstance(downloaded, list) else []
+        details = []
+        if pulled:
+            details.append(self.tr('Downloaded: {models}').format(
+                models=', '.join(pulled),
+            ))
+        if already:
+            details.append(self.tr('Already installed: {models}').format(
+                models=', '.join(already),
+            ))
+        QMessageBox.information(
+            self,
+            self.tr('Ollama Models'),
+            '\n'.join(details) or self.tr('All selected models are installed.'),
+        )
+
+    def _onOllamaPullFailed(self, profile_id: str, error: str) -> None:
+        if profile_id != self.profile.id:
+            return
+        QMessageBox.warning(
+            self,
+            self.tr('Ollama Models'),
+            self.tr('Could not download the Ollama models: {error}').format(
+                error=error,
+            ),
+        )
+
+    def _onOllamaPullFinished(self) -> None:
+        if self.sender() is not self._ollama_model_pull:
+            return
+        self._ollama_model_pull = None
+        self.download_ollama_btn.setToolTip(self.tr(
+            'Check the local Ollama server and download missing text and '
+            'vision models used by this profile.'
+        ))
+        self._refreshOllamaDownloadButton()
 
     def _syncComboBox(self, combo: ParamComboBox, options, value: str) -> None:
         combo.blockSignals(True)
@@ -1306,6 +1522,7 @@ class ProfileCardWidget(QGroupBox):
         delete_action = QAction(self.tr('Delete'), menu)
         copy_action = QAction(self.tr('Duplicate profile'), menu)
         copy_json_action = QAction(self.tr('Copy Profile as JSON'), menu)
+        export_action = QAction(self.tr('Export Profile…'), menu)
         more_action = QAction(self.tr('Edit'), menu)
         set_translator_action = QAction(self.tr('Set for Translator'), menu)
         set_ocr_action = QAction(self.tr('Set for OCR'), menu)
@@ -1317,6 +1534,7 @@ class ProfileCardWidget(QGroupBox):
         menu.addAction(delete_action)
         menu.addAction(copy_action)
         menu.addAction(copy_json_action)
+        menu.addAction(export_action)
         menu.addSeparator()
         menu.addAction(set_translator_action)
         menu.addAction(set_ocr_action)
@@ -1332,6 +1550,8 @@ class ProfileCardWidget(QGroupBox):
             self.requestCopy()
         elif action == copy_json_action:
             self.copy_json_requested.emit(self.profile.id)
+        elif action == export_action:
+            self.export_requested.emit(self.profile.id)
         elif action == set_translator_action:
             self.set_translator_requested.emit(self.profile.id)
         elif action == set_ocr_action:
@@ -1793,6 +2013,7 @@ class ProfileCardWidget(QGroupBox):
         self.refreshKeyStatus()
         self._sync_summary_grid()
         self._refreshOllamaThinkingCapability()
+        self._refreshOllamaDownloadButton()
         self._sync_minimum_width_with_content()
 
     def _invalidateOllamaThinkingCapability(self, force: bool = False) -> None:
@@ -1981,6 +2202,7 @@ class LLMProfilesWidget(QWidget):
         super().__init__(*args, **kwargs)
         self.scrollWidget = scrollWidget
         self.rows = {}
+        self._pending_visible_row: Optional[ProfileCardWidget] = None
         self._selected_profile_ids = self._currentSelectedProfileIds()
         self.layout = QVBoxLayout(self)
         self.layout.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
@@ -2002,6 +2224,18 @@ class LLMProfilesWidget(QWidget):
         self.restore_btn = NoBorderPushBtn(self.tr('Restore Built-ins...'), self)
         self.restore_btn.setObjectName('LLMProfileRestoreButton')
         self.restore_btn.setFixedHeight(24)
+        self.import_btn = NoBorderPushBtn(self.tr('Import…'), self)
+        self.import_btn.setObjectName('LLMProfileImportButton')
+        self.import_btn.setFixedHeight(24)
+        self.import_btn.setToolTip(self.tr(
+            'Import one or more LLM profiles from a JSON file.'
+        ))
+        self.export_all_btn = NoBorderPushBtn(self.tr('Export All…'), self)
+        self.export_all_btn.setObjectName('LLMProfileExportAllButton')
+        self.export_all_btn.setFixedHeight(24)
+        self.export_all_btn.setToolTip(self.tr(
+            'Export all LLM profiles and their settings to a JSON file.'
+        ))
         self.filter_edit = QLineEdit(self)
         self.filter_edit.setObjectName('LLMProfileFilterEdit')
         self.filter_edit.setFixedHeight(24)
@@ -2010,6 +2244,8 @@ class LLMProfilesWidget(QWidget):
         self.filter_edit.setToolTip(self.tr('Filter displayed profiles by name, model, or base URL.'))
         self.actions_layout.addWidget(self.new_btn)
         self.actions_layout.addWidget(self.restore_btn)
+        self.actions_layout.addWidget(self.import_btn)
+        self.actions_layout.addWidget(self.export_all_btn)
         self.actions_layout.addStretch(-1)
         self.actions_layout.addWidget(self.filter_edit)
         self.layout.addLayout(self.actions_layout)
@@ -2018,6 +2254,8 @@ class LLMProfilesWidget(QWidget):
         self.rows_layout.setSpacing(12)
         self.layout.addLayout(self.rows_layout)
         self.restore_btn.clicked.connect(self.restoreBuiltins)
+        self.import_btn.clicked.connect(self.importProfilesFromFile)
+        self.export_all_btn.clicked.connect(self.exportAllProfiles)
         self.filter_edit.textChanged.connect(self.applyFilter)
         self.rebuild()
 
@@ -2036,6 +2274,7 @@ class LLMProfilesWidget(QWidget):
         row.profile_summary_changed.connect(self.onProfileSummaryChanged)
         row.copy_requested.connect(self.copyProfile)
         row.copy_json_requested.connect(self.copyProfileAsJson)
+        row.export_requested.connect(self.exportProfile)
         row.delete_requested.connect(self.deleteProfile)
         row.set_translator_requested.connect(self.set_translator_requested.emit)
         row.set_ocr_requested.connect(self.set_ocr_requested.emit)
@@ -2144,8 +2383,142 @@ class LLMProfilesWidget(QWidget):
         profile = profile_by_id(pcfg.module.llm_profiles, profile_id)
         if profile is None:
             return
-        payload = json.dumps(profile_to_export_dict(profile), ensure_ascii=False, indent=2)
+        include_api_keys = self._confirmIncludeApiKeys(
+            self.tr('Copy Profile as JSON')
+        )
+        if include_api_keys is None:
+            return
+        payload = json.dumps(
+            profile_to_export_dict(
+                profile,
+                include_api_key=include_api_keys,
+            ),
+            ensure_ascii=False,
+            indent=2,
+        )
         QApplication.clipboard().setText(payload)
+
+    def _confirmIncludeApiKeys(self, title: str) -> Optional[bool]:
+        dialog = QMessageBox(self)
+        dialog.setWindowTitle(title)
+        dialog.setIcon(QMessageBox.Icon.Warning)
+        dialog.setText(self.tr(
+            'API keys are private credentials. Choose whether to include '
+            'them in this export.'
+        ))
+        safe_button = dialog.addButton(
+            self.tr('Export without API keys'),
+            QMessageBox.ButtonRole.AcceptRole,
+        )
+        secret_button = dialog.addButton(
+            self.tr('Include API keys'),
+            QMessageBox.ButtonRole.DestructiveRole,
+        )
+        dialog.addButton(QMessageBox.StandardButton.Cancel)
+        dialog.setDefaultButton(safe_button)
+        dialog.exec()
+        clicked = dialog.clickedButton()
+        dialog.deleteLater()
+        if clicked is safe_button:
+            return False
+        if clicked is secret_button:
+            return True
+        return None
+
+    def exportProfile(self, profile_id: str) -> None:
+        profile = profile_by_id(pcfg.module.llm_profiles, profile_id)
+        if profile is None or profile.backend == 'codex':
+            return
+        include_api_keys = self._confirmIncludeApiKeys(
+            self.tr('Export LLM Profile')
+        )
+        if include_api_keys is None:
+            return
+        filename, _ = QFileDialog.getSaveFileName(
+            self,
+            self.tr('Export LLM Profile'),
+            f'{profile.id}.json',
+            self.tr('JSON files (*.json)'),
+        )
+        if not filename:
+            return
+        try:
+            write_json_file(
+                filename,
+                profiles_to_export_payload(
+                    [profile],
+                    include_api_keys=include_api_keys,
+                ),
+            )
+        except (OSError, TypeError, ValueError) as error:
+            QMessageBox.warning(
+                self,
+                self.tr('Export LLM Profile'),
+                self.tr('The profile could not be exported: {error}').format(
+                    error=error,
+                ),
+            )
+
+    def exportAllProfiles(self) -> None:
+        include_api_keys = self._confirmIncludeApiKeys(
+            self.tr('Export All LLM Profiles')
+        )
+        if include_api_keys is None:
+            return
+        filename, _ = QFileDialog.getSaveFileName(
+            self,
+            self.tr('Export All LLM Profiles'),
+            'llm-profiles.json',
+            self.tr('JSON files (*.json)'),
+        )
+        if not filename:
+            return
+        try:
+            write_json_file(
+                filename,
+                profiles_to_export_payload(
+                    pcfg.module.llm_profiles,
+                    include_api_keys=include_api_keys,
+                ),
+            )
+        except (OSError, TypeError, ValueError) as error:
+            QMessageBox.warning(
+                self,
+                self.tr('Export All LLM Profiles'),
+                self.tr('The profiles could not be exported: {error}').format(
+                    error=error,
+                ),
+            )
+
+    def importProfilesFromFile(self) -> None:
+        filename, _ = QFileDialog.getOpenFileName(
+            self,
+            self.tr('Import LLM Profiles'),
+            '',
+            self.tr('JSON files (*.json)'),
+        )
+        if not filename:
+            return
+        try:
+            payload = read_json_file(filename)
+            imported = profiles_from_json(json.dumps(payload))
+        except (OSError, TypeError, ValueError, json.JSONDecodeError) as error:
+            QMessageBox.warning(
+                self,
+                self.tr('Import LLM Profiles'),
+                self.tr('The profile file could not be read: {error}').format(
+                    error=error,
+                ),
+            )
+            return
+        if not imported:
+            QMessageBox.warning(
+                self,
+                self.tr('Import LLM Profiles'),
+                self.tr('The file does not contain valid LLM profiles.'),
+            )
+            return
+        self._appendImportedProfiles(imported)
 
     def importProfiles(self):
         imported = profiles_from_json(QApplication.clipboard().text())
@@ -2156,6 +2529,9 @@ class LLMProfilesWidget(QWidget):
                 self.tr('The clipboard does not contain valid LLM profile JSON.'),
             )
             return
+        self._appendImportedProfiles(imported)
+
+    def _appendImportedProfiles(self, imported: list[LLMProfile]) -> None:
         self.filter_edit.clear()
         imported_rows = []
         for profile in imported:
@@ -2166,7 +2542,15 @@ class LLMProfilesWidget(QWidget):
             self.applyFilterToRow(row)
             imported_rows.append(row)
         self.profile_ui_updated.emit()
-        QTimer.singleShot(0, lambda: self.ensureRowVisible(imported_rows[-1]))
+        if imported_rows:
+            self._pending_visible_row = imported_rows[-1]
+            QTimer.singleShot(0, self._ensurePendingImportedRowVisible)
+
+    def _ensurePendingImportedRowVisible(self) -> None:
+        row = self._pending_visible_row
+        self._pending_visible_row = None
+        if row is not None:
+            self.ensureRowVisible(row)
 
     def copyProfile(self, profile_id: str) -> None:
         if profile_id not in self.rows:

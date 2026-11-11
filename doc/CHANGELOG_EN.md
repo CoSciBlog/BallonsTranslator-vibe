@@ -1,5 +1,10 @@
 # Changelogs
 
+### 2026-11-11 — 1.5.21+vibe.75
+- LLM profiles can now be imported or exported individually or as a complete JSON collection. Credential-free export is the recommended default; API keys can be included explicitly, and safe imports retain matching local keys.
+- Local Ollama profile cards now offer a **Download** action that checks installed text and vision models and pulls only missing models through Ollama without blocking the interface.
+- **Settings → Application** can export or import the complete application and module configuration. Imports are validated before use, preserve omitted local credentials, create a timestamped safety backup, and clearly request an application restart.
+
 ### 2026-11-11 — 1.5.21+vibe.74
 - Translation Benchmark now provides independent Text detector, OCR, Inpaint, and Translation stage switches. Detection, OCR, and inpainting expose module selectors; skipped detection/OCR stages reuse the open project's existing text blocks, while all processing remains isolated from project data.
 - Benchmark JSON manifests and per-profile result files now record enabled stages, the selected inpainter, and timings for every pipeline stage. Translation can be disabled for a shared-stage-only benchmark; when enabled, the existing requirement of at least two LLM profiles remains in effect.

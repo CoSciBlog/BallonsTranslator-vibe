@@ -15,9 +15,17 @@ from qtpy.QtGui import QStandardItem, QStandardItemModel, QMouseEvent, QFont, QI
 
 from .custom_widget import ConfigComboBox, NoBorderPushBtn, ScrollBar, Widget
 from .custom_widget.combobox import forward_wheel_to_scroll_area
+from ballontranslator.utils import config as program_config
 from ballontranslator.utils import shared
 from ballontranslator.utils.config import OCRTextPostprocess, pcfg
 from ballontranslator.utils.version import APP_VERSION
+from ballontranslator.utils.settings_transfer import (
+    backup_current_config,
+    config_from_settings_payload,
+    read_json_file,
+    settings_export_payload,
+    write_json_file,
+)
 from ballontranslator.utils.network_mirrors import (
     HUGGINGFACE_MIRROR_OPTIONS,
     PYPI_MIRROR_OPTIONS,
@@ -1096,6 +1104,48 @@ class ConfigPanel(OutsideClickFramelessMixin, FramelessWindow):
         update_status_layout.addWidget(self.check_update_btn)
         applicationConfigPanel.addBlockWidget(update_status_widget)
 
+        settings_transfer_widget = QWidget()
+        settings_transfer_widget.setObjectName('ConfigInlineRow')
+        settings_transfer_widget.setAttribute(
+            Qt.WidgetAttribute.WA_StyledBackground,
+            True,
+        )
+        settings_transfer_layout = QHBoxLayout(settings_transfer_widget)
+        settings_transfer_layout.setContentsMargins(0, 0, 0, 0)
+        settings_transfer_layout.setSpacing(10)
+        settings_transfer_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
+        settings_transfer_label = ConfigTextLabel(
+            self.tr('Settings backup'),
+            CONFIG_FONTSIZE_CONTENT,
+            QFont.Weight.Normal,
+        )
+        self.export_settings_btn = QPushButton(
+            self.tr('Export Settings…'),
+            self,
+        )
+        self.export_settings_btn.setObjectName('ExportSettingsButton')
+        self.export_settings_btn.setFixedHeight(PUSHBTN_FIXED_HEIGHT)
+        self.export_settings_btn.setToolTip(self.tr(
+            'Export all application and module settings. Project files and '
+            'Codex sign-in credentials are not included.'
+        ))
+        self.export_settings_btn.clicked.connect(self.exportAllSettings)
+        self.import_settings_btn = QPushButton(
+            self.tr('Import Settings…'),
+            self,
+        )
+        self.import_settings_btn.setObjectName('ImportSettingsButton')
+        self.import_settings_btn.setFixedHeight(PUSHBTN_FIXED_HEIGHT)
+        self.import_settings_btn.setToolTip(self.tr(
+            'Import all application and module settings after creating a '
+            'safety backup of the current configuration.'
+        ))
+        self.import_settings_btn.clicked.connect(self.importAllSettings)
+        settings_transfer_layout.addWidget(settings_transfer_label)
+        settings_transfer_layout.addWidget(self.export_settings_btn)
+        settings_transfer_layout.addWidget(self.import_settings_btn)
+        applicationConfigPanel.addBlockWidget(settings_transfer_widget)
+
         self.open_on_startup_checker, _ = applicationConfigPanel.addCheckBox(self.tr('Reopen last project on startup'))
         self.open_on_startup_checker.stateChanged.connect(self.on_open_onstartup_changed)
 
@@ -2056,6 +2106,128 @@ class ConfigPanel(OutsideClickFramelessMixin, FramelessWindow):
 
     def on_open_onstartup_changed(self):
         pcfg.open_recent_on_startup = self.open_on_startup_checker.isChecked()
+
+    def _confirmSettingsApiKeyExport(self) -> Optional[bool]:
+        dialog = QMessageBox(self)
+        dialog.setWindowTitle(self.tr('Export Settings'))
+        dialog.setIcon(QMessageBox.Icon.Warning)
+        dialog.setText(self.tr(
+            'API keys and similar credentials are private. Choose whether '
+            'to include them in the settings backup.'
+        ))
+        safe_button = dialog.addButton(
+            self.tr('Export without credentials'),
+            QMessageBox.ButtonRole.AcceptRole,
+        )
+        secret_button = dialog.addButton(
+            self.tr('Include credentials'),
+            QMessageBox.ButtonRole.DestructiveRole,
+        )
+        dialog.addButton(QMessageBox.StandardButton.Cancel)
+        dialog.setDefaultButton(safe_button)
+        dialog.exec()
+        clicked = dialog.clickedButton()
+        dialog.deleteLater()
+        if clicked is safe_button:
+            return False
+        if clicked is secret_button:
+            return True
+        return None
+
+    def exportAllSettings(self) -> None:
+        include_api_keys = self._confirmSettingsApiKeyExport()
+        if include_api_keys is None:
+            return
+        filename, _ = QFileDialog.getSaveFileName(
+            self,
+            self.tr('Export Settings'),
+            'ballonstranslator-settings.json',
+            self.tr('JSON files (*.json)'),
+        )
+        if not filename:
+            return
+        try:
+            write_json_file(
+                filename,
+                settings_export_payload(
+                    pcfg,
+                    include_api_keys=include_api_keys,
+                ),
+            )
+        except (OSError, TypeError, ValueError) as error:
+            QMessageBox.warning(
+                self,
+                self.tr('Export Settings'),
+                self.tr('The settings could not be exported: {error}').format(
+                    error=error,
+                ),
+            )
+
+    def importAllSettings(self) -> None:
+        filename, _ = QFileDialog.getOpenFileName(
+            self,
+            self.tr('Import Settings'),
+            '',
+            self.tr('JSON files (*.json)'),
+        )
+        if not filename:
+            return
+        try:
+            imported = config_from_settings_payload(
+                read_json_file(filename),
+                current_config=pcfg,
+            )
+        except (OSError, TypeError, ValueError) as error:
+            QMessageBox.warning(
+                self,
+                self.tr('Import Settings'),
+                self.tr('The settings file could not be imported: {error}').format(
+                    error=error,
+                ),
+            )
+            return
+        answer = QMessageBox.question(
+            self,
+            self.tr('Import Settings'),
+            self.tr(
+                'Replace all current application and module settings? A '
+                'safety backup will be created first. Restart the app after '
+                'the import to apply every setting.'
+            ),
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
+        )
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+        previous = pcfg.copy()
+        try:
+            backup_path = backup_current_config()
+            pcfg.merge(imported)
+            if not program_config.save_config():
+                raise OSError(self.tr('Saving the imported configuration failed.'))
+        except Exception as error:
+            pcfg.merge(previous)
+            program_config.save_config()
+            QMessageBox.warning(
+                self,
+                self.tr('Import Settings'),
+                self.tr('The settings import was rolled back: {error}').format(
+                    error=error,
+                ),
+            )
+            return
+        backup_message = (
+            self.tr('\nSafety backup: {path}').format(path=backup_path)
+            if backup_path else ''
+        )
+        QMessageBox.information(
+            self,
+            self.tr('Import Settings'),
+            self.tr(
+                'Settings imported successfully. Restart the app to apply '
+                'all changes.'
+            ) + backup_message,
+        )
 
     def on_check_update_onstartup_changed(self):
         pcfg.check_update_on_startup = self.check_update_on_startup_checker.isChecked()

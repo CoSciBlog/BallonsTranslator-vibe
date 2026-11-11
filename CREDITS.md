@@ -26,4 +26,6 @@ The isolated LLM translation benchmark, its independently selectable detection/O
 
 The fork-specific release feed, update links, cached-release validation, and LLM-profile recovery backups are original maintenance code in this fork. GitHub release metadata and source archives are retrieved only from the public `CoSciBlog/BallonsTranslator-vibe` repository; no new dependency or third-party asset is included.
 
+The LLM-profile JSON transfer, complete settings backup/import workflow, credential-preserving validation, and background Ollama model download controls are original code in this fork. Ollama downloads use its existing public HTTP API; no model, Ollama source code, service, third-party asset, or additional dependency is bundled.
+
 The upstream `v1.5.20` and `v1.5.21` changes remain credited to dmMaze and their original contributors: lanseningfeng (`ysg_ctd` and Ink Brush), Kaomsos (configurable Qt font backends), SangGuKim (vertical text and tate-chu-yoko corrections), bropines (CTBD mask and tall-page fixes), FIM43-Redeye (CTD mask-refinement optimization), Mosoa0 (sidebar drop synchronization, transform controls, and live spacing previews), and Rerica0302 (Korean localization). These GPL-compatible upstream changes add no new bundled dependency; their model and project references remain documented in the README and source metadata.

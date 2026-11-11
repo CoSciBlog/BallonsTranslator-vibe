@@ -23,13 +23,16 @@ from ballontranslator.utils.llm_profiles import (
     profile_to_dict,
     profile_to_export_dict,
     profiles_from_json,
+    profiles_to_export_payload,
     restore_builtin_profiles,
     runtime_profile,
     sync_codex_profile,
     image_model_choices,
     image_responses_url,
     ollama_native_chat_url,
+    ollama_pull_url,
     ollama_show_url,
+    ollama_tags_url,
     parse_ollama_thinking_capability,
     split_image_model_selection,
 )
@@ -584,6 +587,43 @@ class LLMProfileConfigTest(unittest.TestCase):
         self.assertIn('sk-plain-demo', json.dumps(exported))
         imported = profiles_from_json(json.dumps(exported))[0]
         self.assertEqual(imported.api_key, 'sk-plain-demo')
+
+    def test_profile_file_export_omits_keys_and_imports_envelope(self):
+        profile = default_profile('OpenAI')
+        profile.api_key = 'sk-file-secret'
+
+        payload = profiles_to_export_payload([profile])
+        imported = profiles_from_json(json.dumps(payload))
+
+        self.assertNotIn('api_key', payload['profiles'][0])
+        self.assertNotIn('sk-file-secret', json.dumps(payload))
+        self.assertEqual(len(imported), 1)
+        self.assertEqual(imported[0].model, profile.model)
+        self.assertEqual(imported[0].api_key, '')
+
+    def test_profile_file_export_can_explicitly_include_keys_and_skips_codex(self):
+        profile = default_profile('OpenAI')
+        profile.api_key = 'sk-exported'
+
+        payload = profiles_to_export_payload(
+            [profile, default_codex_profile()],
+            include_api_keys=True,
+        )
+
+        self.assertEqual(len(payload['profiles']), 1)
+        self.assertEqual(payload['profiles'][0]['api_key'], 'sk-exported')
+
+    def test_ollama_management_urls_share_the_detected_server_root(self):
+        profile = LLMProfile(base_url='http://127.0.0.1:11434/v1/')
+
+        self.assertEqual(
+            ollama_tags_url(profile),
+            'http://127.0.0.1:11434/api/tags',
+        )
+        self.assertEqual(
+            ollama_pull_url(profile),
+            'http://127.0.0.1:11434/api/pull',
+        )
 
     def test_profile_import_accepts_single_and_mixed_lists(self):
         valid = profile_to_export_dict(default_profile('Ollama'))

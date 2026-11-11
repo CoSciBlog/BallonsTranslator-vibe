@@ -1,5 +1,9 @@
+import json
 import os
+import sys
+import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
@@ -9,7 +13,11 @@ from qtpy.QtGui import QContextMenuEvent
 from qtpy.QtTest import QTest
 from qtpy.QtWidgets import QApplication, QMenu, QVBoxLayout, QWidget
 
-from ballontranslator.ui.llm_profile_widgets import LLMProfilesWidget, ProfileCardWidget
+from ballontranslator.ui.llm_profile_widgets import (
+    LLMProfilesWidget,
+    OllamaModelPullThread,
+    ProfileCardWidget,
+)
 from ballontranslator.ui.misc import parse_stylesheet
 from ballontranslator.utils.config import pcfg
 from ballontranslator.utils.llm_profiles import (
@@ -20,6 +28,7 @@ from ballontranslator.utils.llm_profiles import (
     LLMProfile,
     default_profile,
     profile_to_dict,
+    profile_to_export_dict,
 )
 
 
@@ -139,6 +148,97 @@ class LLMProfileModelSelectorTest(unittest.TestCase):
         remote.setExpanded(True)
         self.assertFalse(
             remote.details.param_widgets['ollama_context_length'].isVisibleTo(remote)
+        )
+
+    def test_ollama_download_is_available_only_for_ollama_profiles(self) -> None:
+        profile = default_profile('Ollama')
+        profile.model = 'qwen3:8b'
+        profile.vision_model = 'llava:latest'
+        card = ProfileCardWidget(profile)
+        self.addCleanup(card.deleteLater)
+
+        self.assertFalse(card.download_ollama_btn.isHidden())
+        self.assertEqual(
+            card._ollamaProfileModels(),
+            ['qwen3:8b', 'llava:latest'],
+        )
+
+        remote = ProfileCardWidget(default_profile('OpenAI'))
+        self.addCleanup(remote.deleteLater)
+        self.assertTrue(remote.download_ollama_btn.isHidden())
+
+    def test_ollama_pull_downloads_only_missing_models(self) -> None:
+        pulled_models = []
+
+        class FakeResponse:
+            def raise_for_status(self) -> None:
+                pass
+
+            def json(self):
+                return {'models': [{'name': 'qwen3:8b'}]}
+
+        class FakeStream(FakeResponse):
+            def __init__(self, model: str) -> None:
+                self.model = model
+
+            def __enter__(self):
+                pulled_models.append(self.model)
+                return self
+
+            def __exit__(self, *args) -> None:
+                pass
+
+            def iter_lines(self):
+                return [
+                    json.dumps({'total': 100, 'completed': 50}),
+                    json.dumps({'total': 100, 'completed': 100}),
+                ]
+
+        class FakeClient:
+            def __init__(self, **kwargs) -> None:
+                pass
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args) -> None:
+                pass
+
+            def get(self, endpoint: str) -> FakeResponse:
+                return FakeResponse()
+
+            def stream(
+                self,
+                method: str,
+                endpoint: str,
+                *,
+                json: dict,
+                timeout,
+            ):
+                return FakeStream(json['model'])
+
+        profile = default_profile('Ollama')
+        thread = OllamaModelPullThread(
+            profile,
+            ['qwen3:8b', 'llava:latest'],
+        )
+        self.addCleanup(thread.deleteLater)
+        results = []
+        thread.pull_succeeded.connect(
+            lambda profile_id, installed, downloaded: results.append(
+                (profile_id, installed, downloaded)
+            )
+        )
+        with patch.dict(
+            sys.modules,
+            {'httpx': SimpleNamespace(Client=FakeClient)},
+        ):
+            thread.run()
+
+        self.assertEqual(pulled_models, ['llava:latest'])
+        self.assertEqual(
+            results,
+            [(profile.id, ['qwen3:8b'], ['llava:latest'])],
         )
 
     def test_google_first_pass_profile_controls_reveal_related_settings(self) -> None:
@@ -519,6 +619,54 @@ class APIProfilesPanelTest(unittest.TestCase):
             panel.copyProfile(codex.id)
             panel.deleteProfile(codex.id)
             self.assertEqual(pcfg.module.llm_profiles, [codex, api])
+
+    def test_single_profile_file_export_is_safe_by_default_choice(self) -> None:
+        profile = default_profile('OpenAI')
+        profile.api_key = 'sk-private'
+        with tempfile.TemporaryDirectory(dir=os.environ.get('TEMP')) as directory:
+            path = os.path.join(directory, 'profile.json')
+            with patch.object(pcfg.module, 'llm_profiles', [profile]):
+                panel = LLMProfilesWidget()
+                self.addCleanup(panel.deleteLater)
+                with (
+                    patch.object(panel, '_confirmIncludeApiKeys', return_value=False),
+                    patch(
+                        'ballontranslator.ui.llm_profile_widgets.QFileDialog.getSaveFileName',
+                        return_value=(path, 'JSON files (*.json)'),
+                    ),
+                ):
+                    panel.exportProfile(profile.id)
+
+            with open(path, encoding='utf8') as stream:
+                payload = json.load(stream)
+            self.assertEqual(payload['profiles'][0]['id'], profile.id)
+            self.assertNotIn('api_key', payload['profiles'][0])
+
+    def test_profile_file_import_appends_independent_custom_profiles(self) -> None:
+        existing = default_profile('OpenAI')
+        exported = default_profile('Gemini')
+        exported.name = 'Imported Gemini'
+        with tempfile.TemporaryDirectory(dir=os.environ.get('TEMP')) as directory:
+            path = os.path.join(directory, 'profiles.json')
+            with open(path, 'w', encoding='utf8') as stream:
+                json.dump({
+                    'format': 'ballonstranslator-llm-profiles-v1',
+                    'profiles': [profile_to_export_dict(exported)],
+                }, stream)
+            with patch.object(pcfg.module, 'llm_profiles', [existing]):
+                panel = LLMProfilesWidget()
+                self.addCleanup(panel.deleteLater)
+                with patch(
+                    'ballontranslator.ui.llm_profile_widgets.QFileDialog.getOpenFileName',
+                    return_value=(path, 'JSON files (*.json)'),
+                ):
+                    panel.importProfilesFromFile()
+
+                imported = pcfg.module.llm_profiles[-1]
+                self.assertEqual(imported.name, 'Imported Gemini')
+                self.assertNotEqual(imported.id, exported.id)
+                self.assertFalse(imported.built_in)
+                self.assertIn(imported.id, panel.rows)
 
 
 if __name__ == '__main__':

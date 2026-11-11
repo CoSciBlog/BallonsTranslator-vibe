@@ -34,6 +34,10 @@ class ModuleSettingsConfigPanelTest(unittest.TestCase):
             set(panel.module_settings_widgets),
             {'textdetector', 'ocr', 'inpainter', 'translator'},
         )
+        self.assertEqual(panel.export_settings_btn.text(), 'Export Settings…')
+        self.assertEqual(panel.import_settings_btn.text(), 'Import Settings…')
+        self.assertTrue(panel.export_settings_btn.toolTip())
+        self.assertTrue(panel.import_settings_btn.toolTip())
 
     def test_selection_and_parameter_edits_include_module_identity(self) -> None:
         editor = ModuleSettingsWidget(

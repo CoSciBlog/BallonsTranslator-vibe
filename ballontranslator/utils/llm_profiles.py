@@ -8,6 +8,7 @@ from collections.abc import Mapping
 from typing import (
     Any,
     Dict,
+    Iterable,
     List,
     Optional,
     Sequence,
@@ -28,6 +29,7 @@ TWO_STEP_TRANSLATOR_KEY = "Two-Step (Google/DeepL + Ollama)"
 LLM_TEXT_TRANSLATOR_KEYS = frozenset({LLM_TRANSLATOR_KEY, TWO_STEP_TRANSLATOR_KEY})
 LLM_OCR_KEY = "LLMOCR"
 LLM_INPAINT_KEY = "LLMInpaint"
+LLM_PROFILE_EXPORT_FORMAT = "ballonstranslator-llm-profiles-v1"
 
 
 def is_llm_text_translator(module_name: str) -> bool:
@@ -400,6 +402,32 @@ def ollama_show_url(profile: LLMProfile) -> str:
     return chat_url[:-len('/api/chat')] + '/api/show'
 
 
+def ollama_tags_url(profile: LLMProfile) -> str:
+    """Return the installed-model endpoint for a recognized Ollama profile.
+
+    >>> ollama_tags_url(LLMProfile(base_url='http://localhost:11434/v1'))
+    'http://localhost:11434/api/tags'
+    """
+
+    chat_url = ollama_native_chat_url(profile)
+    if not chat_url:
+        return ''
+    return chat_url[:-len('/api/chat')] + '/api/tags'
+
+
+def ollama_pull_url(profile: LLMProfile) -> str:
+    """Return the model-download endpoint for a recognized Ollama profile.
+
+    >>> ollama_pull_url(LLMProfile(base_url='http://localhost:11434/v1'))
+    'http://localhost:11434/api/pull'
+    """
+
+    chat_url = ollama_native_chat_url(profile)
+    if not chat_url:
+        return ''
+    return chat_url[:-len('/api/chat')] + '/api/pull'
+
+
 @dataclass(frozen=True)
 class OllamaThinkingCapability:
     """Normalized thinking controls returned by Ollama ``/api/show``.
@@ -659,7 +687,11 @@ def profile_to_dict(profile: Any) -> Dict:
     return profile_from_config(profile).to_dict()
 
 
-def profile_to_export_dict(profile: Any) -> Dict:
+def profile_to_export_dict(
+    profile: Any,
+    *,
+    include_api_key: bool = True,
+) -> Dict:
     """Return the JSON mapping used by profile clipboard export.
 
     Clipboard export resolves the API key to plaintext; normal config saving
@@ -674,8 +706,42 @@ def profile_to_export_dict(profile: Any) -> Dict:
     if exported.get('backend') == 'codex':
         raise ValueError('Codex settings cannot be exported as an API profile.')
     exported['profile_type'] = LLMProfile.profile_type
-    exported['api_key'] = resolve_api_key(profile)
+    if include_api_key:
+        exported['api_key'] = resolve_api_key(profile)
+    else:
+        exported.pop('api_key', None)
     return exported
+
+
+def profiles_to_export_payload(
+    profiles: Iterable[Any],
+    *,
+    include_api_keys: bool = False,
+) -> Dict[str, Any]:
+    """Return a portable one-or-many profile export envelope.
+
+    Codex account settings are intentionally excluded because its sign-in is
+    managed separately and must never be copied as an API profile.
+
+    >>> payload = profiles_to_export_payload([LLMProfile(name='Local')])
+    >>> payload['format']
+    'ballonstranslator-llm-profiles-v1'
+    >>> 'api_key' in payload['profiles'][0]
+    False
+    """
+
+    exported = []
+    for profile in profiles:
+        if _profile_value(profile, 'backend') == 'codex':
+            continue
+        exported.append(profile_to_export_dict(
+            profile,
+            include_api_key=include_api_keys,
+        ))
+    return {
+        'format': LLM_PROFILE_EXPORT_FORMAT,
+        'profiles': exported,
+    }
 
 
 def _normalize_profile_data(data: Mapping) -> Dict[str, Any]:
@@ -725,6 +791,11 @@ def profiles_from_json(value: str) -> List[LLMProfile]:
         decoded = json.loads(value)
     except (TypeError, ValueError):
         return []
+    if (
+        isinstance(decoded, Mapping)
+        and decoded.get('format') == LLM_PROFILE_EXPORT_FORMAT
+    ):
+        decoded = decoded.get('profiles', [])
     candidates = [decoded] if isinstance(decoded, Mapping) else decoded if isinstance(decoded, list) else []
     profiles = []
     for candidate in candidates:
