@@ -112,17 +112,23 @@ class TranslationBenchmarkReport:
     ocr: str
     detection_ocr_seconds: float
     runs: List[TranslationBenchmarkRun]
+    enabled_steps: List[str] = field(default_factory=list)
+    inpainter: str = ''
+    stage_seconds: Dict[str, float] = field(default_factory=dict)
     created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     cancelled: bool = False
 
     def to_dict(self) -> Dict[str, object]:
         return {
-            'format': 'ballonstranslator-translation-benchmark-v2',
+            'format': 'ballonstranslator-translation-benchmark-v3',
             'created_at': self.created_at,
             'source_language': self.source_language,
             'target_language': self.target_language,
             'text_detector': self.text_detector,
             'ocr': self.ocr,
+            'inpainter': self.inpainter,
+            'enabled_steps': list(self.enabled_steps),
+            'stage_seconds': copy.deepcopy(self.stage_seconds),
             'pages': list(self.pages),
             'detection_ocr_seconds': self.detection_ocr_seconds,
             'cancelled': self.cancelled,
@@ -160,7 +166,7 @@ class TranslationBenchmarkReport:
         """Return shared benchmark metadata and links to per-profile files."""
 
         result = self.to_dict()
-        result['format'] = 'ballonstranslator-translation-benchmark-manifest-v2'
+        result['format'] = 'ballonstranslator-translation-benchmark-manifest-v3'
         result['runs'] = [
             {
                 **run.summary_dict(),
@@ -174,12 +180,15 @@ class TranslationBenchmarkReport:
         """Return one self-contained, credential-free profile result."""
 
         return {
-            'format': 'ballonstranslator-translation-benchmark-result-v2',
+            'format': 'ballonstranslator-translation-benchmark-result-v3',
             'created_at': self.created_at,
             'source_language': self.source_language,
             'target_language': self.target_language,
             'text_detector': self.text_detector,
             'ocr': self.ocr,
+            'inpainter': self.inpainter,
+            'enabled_steps': list(self.enabled_steps),
+            'stage_seconds': copy.deepcopy(self.stage_seconds),
             'pages': list(self.pages),
             'detection_ocr_seconds': self.detection_ocr_seconds,
             'cancelled': self.cancelled,

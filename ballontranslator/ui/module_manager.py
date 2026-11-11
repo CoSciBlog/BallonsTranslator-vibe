@@ -2519,18 +2519,36 @@ class ModuleManager(QObject):
         self,
         on_success: Callable[[], None],
         on_failure: Optional[Callable[[], None]] = None,
+        *,
+        textdetector: Optional[str] = None,
+        ocr: Optional[str] = None,
+        inpainter: Optional[str] = None,
     ) -> None:
-        """Prepare the shared detection/OCR stages for a benchmark worker."""
+        """Prepare only the modules enabled in a translation benchmark."""
 
         if self.pipelineBusy():
             if on_failure is not None:
                 on_failure()
             return
+        # None keeps the pre-stage-selector API compatible; an explicit empty
+        # string means that the dialog disabled this stage.
+        if textdetector is None:
+            textdetector = cfg_module.textdetector
+        if ocr is None:
+            ocr = cfg_module.ocr
+        if inpainter is None:
+            inpainter = ''
+        required_modules = [
+            (module_key, module_name)
+            for module_key, module_name in (
+                ('textdetector', textdetector),
+                ('ocr', ocr),
+                ('inpainter', inpainter),
+            )
+            if module_name
+        ]
         self._prepare_modules_then(
-            [
-                ('textdetector', cfg_module.textdetector),
-                ('ocr', cfg_module.ocr),
-            ],
+            required_modules,
             on_success,
             on_failure,
         )

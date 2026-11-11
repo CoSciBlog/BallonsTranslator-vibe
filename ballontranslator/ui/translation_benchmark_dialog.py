@@ -31,9 +31,11 @@ from qtpy.QtGui import (
 from qtpy.QtWidgets import (
     QAbstractItemView,
     QApplication,
+    QCheckBox,
     QComboBox,
     QDialog,
     QFileDialog,
+    QFormLayout,
     QGraphicsItem,
     QGraphicsScene,
     QGraphicsView,
@@ -50,6 +52,11 @@ from qtpy.QtWidgets import (
     QWidget,
 )
 
+from ballontranslator.modules import (
+    GET_VALID_INPAINTERS,
+    GET_VALID_OCR,
+    GET_VALID_TEXTDETECTORS,
+)
 from ballontranslator.modules.exceptions import LLMRequestStopped
 from ballontranslator.modules.translators.trans_llm import LLMTranslator
 from ballontranslator.utils.config import pcfg
@@ -242,7 +249,7 @@ class BenchmarkPagePreview(QGraphicsView):
 
 
 class TranslationBenchmarkWorker(QThread):
-    """Run shared detection/OCR and isolated LLM translations off the UI thread."""
+    """Run selected shared stages and isolated LLM translations off the UI thread."""
 
     progress_changed = Signal(int, int, str)
     preview_ready = Signal(object)
@@ -258,6 +265,11 @@ class TranslationBenchmarkWorker(QThread):
         ocr,
         source_language: str,
         target_language: str,
+        inpainter=None,
+        enable_detection: bool = True,
+        enable_ocr: bool = True,
+        enable_inpaint: bool = False,
+        enable_translation: bool = True,
         parent=None,
     ) -> None:
         super().__init__(parent)
@@ -266,6 +278,11 @@ class TranslationBenchmarkWorker(QThread):
         self.variants = list(variants)
         self.text_detector = text_detector
         self.ocr = ocr
+        self.inpainter = inpainter
+        self.enable_detection = enable_detection
+        self.enable_ocr = enable_ocr
+        self.enable_inpaint = enable_inpaint
+        self.enable_translation = enable_translation
         self.source_language = source_language
         self.target_language = target_language
         self.stop_event = threading.Event()
@@ -286,47 +303,84 @@ class TranslationBenchmarkWorker(QThread):
 
     def execute(self) -> TranslationBenchmarkReport:
         working_project = clone_project_for_benchmark(self.project)
-        total_steps = len(self.pages) * (2 + len(self.variants))
+        shared_stage_count = sum((
+            self.enable_detection,
+            self.enable_ocr,
+            self.enable_inpaint,
+        ))
+        translation_count = len(self.variants) if self.enable_translation else 0
+        total_steps = len(self.pages) * (shared_stage_count + translation_count)
         completed_steps = 0
-        shared_start = time.perf_counter()
+        stage_seconds = {
+            'text_detection': 0.0,
+            'ocr': 0.0,
+            'inpaint': 0.0,
+            'translation': 0.0,
+        }
 
         for page in self.pages:
             self._check_stopped()
             image = working_project.read_img(page)
-            if hasattr(self.text_detector, 'set_stop_event'):
-                self.text_detector.set_stop_event(self.stop_event)
-            _mask, blocks = self.text_detector.detect(image, working_project)
-            working_project.pages[page] = blocks
-            completed_steps += 1
-            self.progress_changed.emit(
-                completed_steps,
-                total_steps,
-                self.tr('Text detection: {page}').format(page=page),
-            )
+            blocks = working_project.pages.get(page, [])
+            mask = None
+            if self.enable_detection:
+                stage_start = time.perf_counter()
+                if hasattr(self.text_detector, 'set_stop_event'):
+                    self.text_detector.set_stop_event(self.stop_event)
+                mask, blocks = self.text_detector.detect(image, working_project)
+                stage_seconds['text_detection'] += time.perf_counter() - stage_start
+                working_project.pages[page] = blocks
+                completed_steps += 1
+                self.progress_changed.emit(
+                    completed_steps,
+                    total_steps,
+                    self.tr('Text detection: {page}').format(page=page),
+                )
 
-            self._check_stopped()
-            if hasattr(self.ocr, 'set_stop_event'):
-                self.ocr.set_stop_event(self.stop_event)
-            if getattr(self.ocr, 'name', '') == LLM_OCR_KEY:
-                result = self.ocr.run_ocr(image, blocks, full_page=True)
-            else:
-                result = self.ocr.run_ocr(image, blocks)
-            if isinstance(result, list):
-                blocks = result
-            if pcfg.restore_ocr_empty:
-                blocks = [
-                    block for block in blocks
-                    if not text_is_empty(block.get_text())
-                ]
-            working_project.pages[page] = blocks
-            completed_steps += 1
-            self.progress_changed.emit(
-                completed_steps,
-                total_steps,
-                self.tr('OCR: {page}').format(page=page),
-            )
+            if self.enable_ocr:
+                self._check_stopped()
+                stage_start = time.perf_counter()
+                if hasattr(self.ocr, 'set_stop_event'):
+                    self.ocr.set_stop_event(self.stop_event)
+                if getattr(self.ocr, 'name', '') == LLM_OCR_KEY:
+                    result = self.ocr.run_ocr(image, blocks, full_page=True)
+                else:
+                    result = self.ocr.run_ocr(image, blocks)
+                if isinstance(result, list):
+                    blocks = result
+                if pcfg.restore_ocr_empty:
+                    blocks = [
+                        block for block in blocks
+                        if not text_is_empty(block.get_text())
+                    ]
+                stage_seconds['ocr'] += time.perf_counter() - stage_start
+                working_project.pages[page] = blocks
+                completed_steps += 1
+                self.progress_changed.emit(
+                    completed_steps,
+                    total_steps,
+                    self.tr('OCR: {page}').format(page=page),
+                )
 
-        shared_duration = time.perf_counter() - shared_start
+            if self.enable_inpaint:
+                self._check_stopped()
+                stage_start = time.perf_counter()
+                if mask is None:
+                    mask = working_project.load_mask_by_imgname(page)
+                if hasattr(self.inpainter, 'set_stop_event'):
+                    self.inpainter.set_stop_event(self.stop_event)
+                if mask is not None:
+                    # Keep the output in memory only. A benchmark must never
+                    # overwrite the open project's saved inpainted page.
+                    self.inpainter.inpaint(image, mask, blocks)
+                stage_seconds['inpaint'] += time.perf_counter() - stage_start
+                completed_steps += 1
+                self.progress_changed.emit(
+                    completed_steps,
+                    total_steps,
+                    self.tr('Inpaint: {page}').format(page=page),
+                )
+
         frozen_pages = {
             page: working_project.pages[page] for page in self.pages
         }
@@ -334,7 +388,7 @@ class TranslationBenchmarkWorker(QThread):
         runs: List[TranslationBenchmarkRun] = []
         cancelled = False
 
-        for variant in self.variants:
+        for variant in (self.variants if self.enable_translation else ()):
             if self.stop_event.is_set():
                 cancelled = True
                 break
@@ -404,6 +458,7 @@ class TranslationBenchmarkWorker(QThread):
                     for page in self.pages
                 }
                 run.duration_seconds = time.perf_counter() - variant_start
+                stage_seconds['translation'] += run.duration_seconds
                 runs.append(run)
                 self.preview_ready.emit(run)
             if cancelled:
@@ -414,10 +469,32 @@ class TranslationBenchmarkWorker(QThread):
             sources=sources,
             source_language=self.source_language,
             target_language=self.target_language,
-            text_detector=str(getattr(self.text_detector, 'name', '')),
-            ocr=str(getattr(self.ocr, 'name', '')),
-            detection_ocr_seconds=shared_duration,
+            text_detector=(
+                str(getattr(self.text_detector, 'name', ''))
+                if self.enable_detection else ''
+            ),
+            ocr=(
+                str(getattr(self.ocr, 'name', ''))
+                if self.enable_ocr else ''
+            ),
+            detection_ocr_seconds=(
+                stage_seconds['text_detection'] + stage_seconds['ocr']
+            ),
             runs=runs,
+            enabled_steps=[
+                name for name, enabled in (
+                    ('text_detection', self.enable_detection),
+                    ('ocr', self.enable_ocr),
+                    ('inpaint', self.enable_inpaint),
+                    ('translation', self.enable_translation),
+                )
+                if enabled
+            ],
+            inpainter=(
+                str(getattr(self.inpainter, 'name', ''))
+                if self.enable_inpaint else ''
+            ),
+            stage_seconds=stage_seconds,
             cancelled=cancelled,
         )
 
@@ -464,9 +541,9 @@ class TranslationBenchmarkDialog(QDialog):
         layout = QVBoxLayout(self)
 
         intro = QLabel(self.tr(
-            'Text detection and OCR run once. Every selected LLM profile then '
-            'translates an isolated copy of the same OCR result; the open '
-            'project and its translation history are not changed.'
+            'Choose which shared pipeline stages to run. Every selected LLM '
+            'profile translates an isolated copy of the same prepared text; '
+            'the open project and its translation history are not changed.'
         ), self)
         intro.setWordWrap(True)
         layout.addWidget(intro)
@@ -481,6 +558,37 @@ class TranslationBenchmarkDialog(QDialog):
         self.request_count = QLabel(self)
         scope_row.addWidget(self.request_count)
         layout.addLayout(scope_row)
+
+        stage_form = QFormLayout()
+        self.detect_check, self.detect_combo = self._stage_row(
+            self.tr('Text detector'),
+            GET_VALID_TEXTDETECTORS(),
+            pcfg.module.textdetector,
+            checked=True,
+        )
+        stage_form.addRow(self.detect_check, self.detect_combo)
+        self.ocr_check, self.ocr_combo = self._stage_row(
+            self.tr('OCR'), GET_VALID_OCR(), pcfg.module.ocr, checked=True
+        )
+        stage_form.addRow(self.ocr_check, self.ocr_combo)
+        self.inpaint_check, self.inpaint_combo = self._stage_row(
+            self.tr('Inpaint'),
+            GET_VALID_INPAINTERS(),
+            pcfg.module.inpainter,
+            checked=False,
+        )
+        self.inpaint_combo.setToolTip(self.tr(
+            'Uses the detection mask or an existing saved mask. Pages without '
+            'a mask are skipped without changing project files.'
+        ))
+        stage_form.addRow(self.inpaint_check, self.inpaint_combo)
+        self.translate_check = QCheckBox(self.tr('Translation'), self)
+        self.translate_check.setChecked(True)
+        self.translate_description = QLabel(
+            self.tr('Compare the selected LLM profiles below'), self
+        )
+        stage_form.addRow(self.translate_check, self.translate_description)
+        layout.addLayout(stage_form)
 
         self.profile_table = QTableWidget(0, 5, self)
         self.profile_table.setHorizontalHeaderLabels([
@@ -502,6 +610,7 @@ class TranslationBenchmarkDialog(QDialog):
         self._populate_profiles()
         self.profile_table.itemChanged.connect(self._update_start_state)
         self.scope_combo.currentIndexChanged.connect(self._update_start_state)
+        self.translate_check.toggled.connect(self._sync_translation_controls)
         layout.addWidget(self.profile_table, 1)
 
         profile_note = QLabel(self.tr(
@@ -523,8 +632,8 @@ class TranslationBenchmarkDialog(QDialog):
         self.results = QTabWidget(self)
         self.summary_table = QTableWidget(0, 5, self.results)
         self.summary_table.setHorizontalHeaderLabels([
-            self.tr('Profile'), self.tr('Model'), self.tr('Status'),
-            self.tr('Translation time'), self.tr('Error'),
+            self.tr('Stage / profile'), self.tr('Module / model'),
+            self.tr('Status'), self.tr('Time'), self.tr('Error'),
         ])
         self.summary_table.setEditTriggers(
             QAbstractItemView.EditTrigger.NoEditTriggers
@@ -596,6 +705,29 @@ class TranslationBenchmarkDialog(QDialog):
         layout.addLayout(buttons)
         self._update_start_state()
 
+    def _stage_row(
+        self,
+        label: str,
+        options: Sequence[str],
+        current: str,
+        *,
+        checked: bool,
+    ) -> Tuple[QCheckBox, QComboBox]:
+        checker = QCheckBox(label, self)
+        checker.setChecked(checked)
+        combo = QComboBox(self)
+        combo.addItems(options)
+        combo.setCurrentText(current)
+        checker.toggled.connect(combo.setEnabled)
+        checker.toggled.connect(self._update_start_state)
+        combo.setEnabled(checked)
+        return checker, combo
+
+    def _sync_translation_controls(self, enabled: bool) -> None:
+        self.profile_table.setEnabled(enabled and self.worker is None)
+        self.translate_description.setEnabled(enabled)
+        self._update_start_state()
+
     def _populate_profiles(self) -> None:
         profiles = list(self._profiles.values())
         profiles.sort(
@@ -662,35 +794,54 @@ class TranslationBenchmarkDialog(QDialog):
     def _update_start_state(self, *_args) -> None:
         variants = self.selected_variants()
         pages = self.selected_pages()
-        minimum_requests = len(variants) * len(pages)
-        self.request_count.setText(
-            self.tr('At least {count} LLM page request(s)').format(
-                count=minimum_requests
+        translation_enabled = self.translate_check.isChecked()
+        minimum_requests = len(variants) * len(pages) if translation_enabled else 0
+        if translation_enabled:
+            self.request_count.setText(
+                self.tr('At least {count} LLM page request(s)').format(
+                    count=minimum_requests
+                )
             )
-        )
+        else:
+            self.request_count.setText(self.tr('Translation disabled'))
         self.start_button.setEnabled(
             not self._preparing
             and self.worker is None
-            and len(variants) >= 2
+            and (not translation_enabled or len(variants) >= 2)
             and bool(pages)
+            and any((
+                self.detect_check.isChecked(),
+                self.ocr_check.isChecked(),
+                self.inpaint_check.isChecked(),
+                translation_enabled,
+            ))
         )
 
     def _prepare_benchmark(self) -> None:
-        if len(self.selected_variants()) < 2 or not self.selected_pages():
+        if not self.start_button.isEnabled():
             return
         self._preparing = True
         self._set_running_ui(True)
-        self.progress_label.setText(self.tr('Preparing text detector and OCR...'))
+        self.progress_label.setText(self.tr('Preparing selected benchmark modules...'))
         self.module_manager.prepareTranslationBenchmark(
             self._start_worker,
             self._preparation_failed,
+            textdetector=(
+                self.detect_combo.currentText()
+                if self.detect_check.isChecked() else ''
+            ),
+            ocr=self.ocr_combo.currentText() if self.ocr_check.isChecked() else '',
+            inpainter=(
+                self.inpaint_combo.currentText()
+                if self.inpaint_check.isChecked() else ''
+            ),
         )
 
     def _start_worker(self) -> None:
         self._preparing = False
         pages = self.selected_pages()
         variants = self.selected_variants()
-        if not pages or len(variants) < 2:
+        if not pages or (self.translate_check.isChecked() and len(variants) < 2):
             self._preparation_failed()
             return
         self.report = None
@@ -708,7 +859,12 @@ class TranslationBenchmarkDialog(QDialog):
             self.module_manager.ocr,
             pcfg.module.translate_source,
             pcfg.module.translate_target,
-            self,
+            inpainter=self.module_manager.inpainter,
+            enable_detection=self.detect_check.isChecked(),
+            enable_ocr=self.ocr_check.isChecked(),
+            enable_inpaint=self.inpaint_check.isChecked(),
+            enable_translation=self.translate_check.isChecked(),
+            parent=self,
         )
         self.worker.progress_changed.connect(self._update_progress)
         self.worker.preview_ready.connect(self._preview_run_ready)
@@ -726,7 +882,23 @@ class TranslationBenchmarkDialog(QDialog):
 
     def _set_running_ui(self, running: bool) -> None:
         self.profile_table.setEnabled(not running)
+        if not self.translate_check.isChecked():
+            self.profile_table.setEnabled(False)
         self.scope_combo.setEnabled(not running)
+        for widget in (
+            self.detect_check,
+            self.detect_combo,
+            self.ocr_check,
+            self.ocr_combo,
+            self.inpaint_check,
+            self.inpaint_combo,
+            self.translate_check,
+        ):
+            widget.setEnabled(not running)
+        if not running:
+            self.detect_combo.setEnabled(self.detect_check.isChecked())
+            self.ocr_combo.setEnabled(self.ocr_check.isChecked())
+            self.inpaint_combo.setEnabled(self.inpaint_check.isChecked())
         self.start_button.setVisible(not running)
         self.stop_button.setVisible(running)
         self.stop_button.setEnabled(running)
@@ -805,17 +977,31 @@ class TranslationBenchmarkDialog(QDialog):
         report = self.report
         if report is None:
             return
-        self.summary_table.setRowCount(len(report.runs) + 1)
-        shared_values = (
-            self.tr('Shared detection + OCR'),
-            f'{report.text_detector} / {report.ocr}',
-            self.tr('Completed'),
-            f'{report.detection_ocr_seconds:.2f} s',
-            '',
-        )
-        for column, value in enumerate(shared_values):
-            self.summary_table.setItem(0, column, QTableWidgetItem(value))
-        for row, run in enumerate(report.runs, start=1):
+        enabled_steps = list(report.enabled_steps)
+        if not enabled_steps:
+            # Reports created by the previous format always ran these stages.
+            enabled_steps = ['text_detection', 'ocr', 'translation']
+        shared_stages = [
+            (step, label, module)
+            for step, label, module in (
+                ('text_detection', self.tr('Text detection'), report.text_detector),
+                ('ocr', self.tr('OCR'), report.ocr),
+                ('inpaint', self.tr('Inpaint'), report.inpainter),
+            )
+            if step in enabled_steps
+        ]
+        self.summary_table.setRowCount(len(shared_stages) + len(report.runs))
+        for row, (step, label, module) in enumerate(shared_stages):
+            values = (
+                label,
+                module,
+                self.tr('Completed'),
+                f'{report.stage_seconds.get(step, 0.0):.2f} s',
+                '',
+            )
+            for column, value in enumerate(values):
+                self.summary_table.setItem(row, column, QTableWidgetItem(value))
+        for row, run in enumerate(report.runs, start=len(shared_stages)):
             values = (
                 run.variant.label,
                 run.variant.model,

@@ -79,6 +79,22 @@ class _OCR:
         return blocks
 
 
+class _Inpainter:
+    name = 'inpainter'
+
+    def __init__(self) -> None:
+        self.calls = 0
+
+    def set_stop_event(self, stop_event) -> None:
+        self.stop_event = stop_event
+
+    def inpaint(self, image, mask, blocks):
+        self.calls += 1
+        self.last_mask = mask.copy() if mask is not None else None
+        self.last_block_count = len(blocks)
+        return np.full_like(image, 255)
+
+
 class _Translator:
     calls = []
 
@@ -104,9 +120,28 @@ class _Translator:
 class _ModuleManager:
     textdetector = None
     ocr = None
+    inpainter = None
 
-    def prepareTranslationBenchmark(self, on_success, _on_failure) -> None:
+    def prepareTranslationBenchmark(
+        self,
+        on_success,
+        _on_failure,
+        **_modules,
+    ) -> None:
         on_success()
+
+
+class _PendingModuleManager(_ModuleManager):
+    def __init__(self) -> None:
+        self.requested_modules = None
+
+    def prepareTranslationBenchmark(
+        self,
+        _on_success,
+        _on_failure,
+        **modules,
+    ) -> None:
+        self.requested_modules = modules
 
 
 class TranslationBenchmarkTest(unittest.TestCase):
@@ -184,6 +219,70 @@ class TranslationBenchmarkTest(unittest.TestCase):
         self.assertEqual(project.pages['001.png'][0].get_text(), 'original-001.png')
         self.assertEqual(project.pages['001.png'][0].translation, 'keep-me')
 
+    def test_selected_shared_stages_can_run_without_translation(self) -> None:
+        directory = self.temp_directory.name
+        project = self._project(directory, page_count=1)
+        mask = np.full((8, 8), 255, dtype=np.uint8)
+        project.save_mask('001.png', mask)
+        inpainter = _Inpainter()
+        worker = TranslationBenchmarkWorker(
+            project,
+            ['001.png'],
+            [TranslationBenchmarkVariant.from_profile(_profile('one', 'm1'))],
+            None,
+            None,
+            '日本語',
+            'English',
+            inpainter=inpainter,
+            enable_detection=False,
+            enable_ocr=False,
+            enable_inpaint=True,
+            enable_translation=False,
+        )
+
+        report = worker.execute()
+
+        self.assertEqual(inpainter.calls, 1)
+        self.assertEqual(inpainter.last_block_count, 1)
+        self.assertTrue(np.array_equal(inpainter.last_mask, mask))
+        self.assertEqual(report.enabled_steps, ['inpaint'])
+        self.assertEqual(report.text_detector, '')
+        self.assertEqual(report.ocr, '')
+        self.assertEqual(report.inpainter, 'inpainter')
+        self.assertEqual(report.runs, [])
+        self.assertGreaterEqual(report.stage_seconds['inpaint'], 0.0)
+        self.assertEqual(report.sources['001.png'], ['original-001.png'])
+        self.assertEqual(project.pages['001.png'][0].translation, 'keep-me')
+
+    def test_ocr_can_reuse_existing_project_blocks_without_detection(self) -> None:
+        project = self._project(self.temp_directory.name, page_count=1)
+        ocr = _OCR()
+        variants = [
+            TranslationBenchmarkVariant.from_profile(_profile('one', 'm1')),
+            TranslationBenchmarkVariant.from_profile(_profile('two', 'm2')),
+        ]
+        worker = TranslationBenchmarkWorker(
+            project,
+            ['001.png'],
+            variants,
+            None,
+            ocr,
+            '日本語',
+            'English',
+            enable_detection=False,
+        )
+
+        with mock.patch(
+            'ballontranslator.ui.translation_benchmark_dialog.LLMTranslator',
+            _Translator,
+        ):
+            report = worker.execute()
+
+        self.assertEqual(ocr.calls, 1)
+        self.assertEqual(report.enabled_steps, ['ocr', 'translation'])
+        self.assertEqual(report.runs[0].translations['001.png'], ['m1:ocr-1-1'])
+        self.assertEqual(project.pages['001.png'][0].get_text(), 'original-001.png')
+
     def test_exports_align_blocks_without_api_keys(self) -> None:
         variant = TranslationBenchmarkVariant.from_profile(_profile('one', 'm1'))
         report = TranslationBenchmarkReport(
@@ -204,6 +303,65 @@ class TranslationBenchmarkTest(unittest.TestCase):
         self.assertNotIn('api_key', str(serialized))
         self.assertNotIn('secret-one', str(serialized))
         self.assertIn('001.png,1,A,X', report.to_csv())
+
+    def test_report_serializes_selected_pipeline_stages(self) -> None:
+        report = TranslationBenchmarkReport(
+            pages=['001.png'],
+            sources={'001.png': ['A']},
+            source_language='日本語',
+            target_language='English',
+            text_detector='ctd',
+            ocr='',
+            detection_ocr_seconds=0.5,
+            runs=[],
+            enabled_steps=['text_detection', 'inpaint'],
+            inpainter='lama_large_512px',
+            stage_seconds={
+                'text_detection': 0.5,
+                'ocr': 0.0,
+                'inpaint': 1.25,
+                'translation': 0.0,
+            },
+        )
+
+        serialized = report.to_dict()
+
+        self.assertEqual(
+            serialized['format'],
+            'ballonstranslator-translation-benchmark-v3',
+        )
+        self.assertEqual(serialized['enabled_steps'], ['text_detection', 'inpaint'])
+        self.assertEqual(serialized['inpainter'], 'lama_large_512px')
+        self.assertEqual(serialized['stage_seconds']['inpaint'], 1.25)
+
+    def test_report_summary_lists_each_enabled_shared_stage(self) -> None:
+        project = self._project(self.temp_directory.name, page_count=1)
+        profiles = [_profile('one', 'm1'), _profile('two', 'm2')]
+        report = TranslationBenchmarkReport(
+            pages=['001.png'],
+            sources={'001.png': ['A']},
+            source_language='日本語',
+            target_language='English',
+            text_detector='ctd',
+            ocr='',
+            detection_ocr_seconds=0.5,
+            runs=[],
+            enabled_steps=['text_detection', 'inpaint'],
+            inpainter='lama_large_512px',
+            stage_seconds={'text_detection': 0.5, 'inpaint': 1.25},
+        )
+        with mock.patch.object(pcfg.module, 'llm_profiles', profiles):
+            dialog = TranslationBenchmarkDialog(project, _ModuleManager())
+            dialog.report = report
+            dialog._render_report()
+
+            self.assertEqual(dialog.summary_table.rowCount(), 2)
+            self.assertEqual(dialog.summary_table.item(0, 1).text(), 'ctd')
+            self.assertEqual(
+                dialog.summary_table.item(1, 1).text(),
+                'lama_large_512px',
+            )
+            dialog.deleteLater()
 
     def test_results_are_saved_as_separate_files_without_overwriting(self) -> None:
         variant = TranslationBenchmarkVariant.from_profile(_profile('one', 'm1'))
@@ -424,6 +582,47 @@ class TranslationBenchmarkTest(unittest.TestCase):
             self.assertEqual(dialog.selected_pages(), ['001.png'])
             dialog.profile_table.item(1, 0).setCheckState(Qt.CheckState.Unchecked)
             self.assertFalse(dialog.start_button.isEnabled())
+            dialog.deleteLater()
+
+    def test_dialog_allows_selecting_individual_pipeline_stages(self) -> None:
+        project = self._project(self.temp_directory.name, page_count=1)
+        profiles = [_profile('one', 'm1'), _profile('two', 'm2')]
+        with mock.patch.object(pcfg.module, 'llm_profiles', profiles):
+            dialog = TranslationBenchmarkDialog(project, _ModuleManager())
+
+            self.assertTrue(dialog.detect_check.isChecked())
+            self.assertTrue(dialog.ocr_check.isChecked())
+            self.assertFalse(dialog.inpaint_check.isChecked())
+            self.assertTrue(dialog.translate_check.isChecked())
+            dialog.translate_check.setChecked(False)
+            self.assertFalse(dialog.profile_table.isEnabled())
+            self.assertEqual(dialog.request_count.text(), 'Translation disabled')
+            self.assertTrue(dialog.start_button.isEnabled())
+            dialog.detect_check.setChecked(False)
+            dialog.ocr_check.setChecked(False)
+            self.assertFalse(dialog.start_button.isEnabled())
+            dialog.inpaint_check.setChecked(True)
+            self.assertTrue(dialog.inpaint_combo.isEnabled())
+            self.assertTrue(dialog.start_button.isEnabled())
+            dialog.deleteLater()
+
+    def test_dialog_prepares_only_enabled_stage_modules(self) -> None:
+        project = self._project(self.temp_directory.name, page_count=1)
+        profiles = [_profile('one', 'm1'), _profile('two', 'm2')]
+        manager = _PendingModuleManager()
+        with mock.patch.object(pcfg.module, 'llm_profiles', profiles):
+            dialog = TranslationBenchmarkDialog(project, manager)
+            dialog.detect_check.setChecked(False)
+            dialog.inpaint_check.setChecked(True)
+            dialog._prepare_benchmark()
+
+            self.assertEqual(manager.requested_modules, {
+                'textdetector': '',
+                'ocr': dialog.ocr_combo.currentText(),
+                'inpainter': dialog.inpaint_combo.currentText(),
+            })
+            self.assertTrue(dialog._preparing)
+            dialog._preparation_failed()
             dialog.deleteLater()
 
     def test_llm_translator_profile_override_is_detached(self) -> None:

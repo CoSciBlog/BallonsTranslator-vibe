@@ -1,5 +1,9 @@
 # Changelogs
 
+### 2026-11-11 — 1.5.21+vibe.74
+- Translation Benchmark now provides independent Text detector, OCR, Inpaint, and Translation stage switches. Detection, OCR, and inpainting expose module selectors; skipped detection/OCR stages reuse the open project's existing text blocks, while all processing remains isolated from project data.
+- Benchmark JSON manifests and per-profile result files now record enabled stages, the selected inpainter, and timings for every pipeline stage. Translation can be disabled for a shared-stage-only benchmark; when enabled, the existing requirement of at least two LLM profiles remains in effect.
+
 ### 2026-11-11 — 1.5.21+vibe.73
 - Integrated upstream BallonsTranslator `v1.5.20` and `v1.5.21` while retaining the fork's LLM profiles, translation benchmarks and editor sidebar previews, batch processing, thumbnail controls, updater target, and text-format extensions.
 - Added the hybrid `ysg_ctd` detector, configurable Qt font backends, Ink Brush text filter, live letter/line-spacing drag previews, vertical text and tate-chu-yoko corrections, text-eraser interaction improvements, and Escape handling for side-panel editors.
