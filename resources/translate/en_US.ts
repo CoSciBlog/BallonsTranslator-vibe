@@ -34,52 +34,57 @@
     <context>
         <name>AlphaMaskCard</name>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3138" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3159" />
             <source>Eraser</source>
             <translation>Eraser</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3161" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3182" />
             <source>Mode</source>
             <translation>Mode</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3170" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3191" />
             <source>Erase</source>
             <translation>Erase</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3171" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3192" />
             <source>Restore</source>
             <translation>Restore</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3188" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3209" />
             <source>Size</source>
             <translation>Size</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3204" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3225" />
             <source> px</source>
             <translation> px</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3232" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3250" />
+            <source>Alt+drag on the canvas to resize the brush.</source>
+            <translation>Alt+drag on the canvas to resize the brush.</translation>
+        </message>
+        <message>
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3256" />
             <source>Clear</source>
             <translation>Clear</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3205" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3226" />
             <source>Brush diameter in pixels. Drag Size or enter a value.</source>
             <translation>Brush diameter in pixels. Drag Size or enter a value.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3231" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3255" />
             <source>Clear the eraser mask and restore all text-effect pixels</source>
             <translation>Clear the eraser mask and restore all text-effect pixels</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3172" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3193" />
             <source>Erase text-effect pixels or restore previously erased areas</source>
             <translation>Erase text-effect pixels or restore previously erased areas</translation>
         </message>
@@ -364,92 +369,92 @@
     <context>
         <name>Canvas</name>
         <message>
-            <location filename="../../ballontranslator/ui/canvas.py" line="1796" />
+            <location filename="../../ballontranslator/ui/canvas.py" line="1794" />
             <source>Merge Selected Text Boxes</source>
             <translation>Merge Selected Text Boxes</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/canvas.py" line="1799" />
+            <location filename="../../ballontranslator/ui/canvas.py" line="1797" />
             <source>Separate overlapping text boxes</source>
             <translation>Separate overlapping text boxes</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/canvas.py" line="1800" />
+            <location filename="../../ballontranslator/ui/canvas.py" line="1798" />
             <source>Move selected boxes apart with an 8 px gap. Undo restores their positions.</source>
             <translation>Move selected boxes apart with an 8 px gap. Undo restores their positions.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/canvas.py" line="1777" />
+            <location filename="../../ballontranslator/ui/canvas.py" line="1775" />
             <source>Copy</source>
             <translation>Copy</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/canvas.py" line="1779" />
+            <location filename="../../ballontranslator/ui/canvas.py" line="1777" />
             <source>Paste</source>
             <translation>Paste</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/canvas.py" line="1781" />
+            <location filename="../../ballontranslator/ui/canvas.py" line="1779" />
             <source>Delete</source>
             <translation>Delete</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/canvas.py" line="1783" />
+            <location filename="../../ballontranslator/ui/canvas.py" line="1781" />
             <source>Copy source text</source>
             <translation>Copy source text</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/canvas.py" line="1785" />
+            <location filename="../../ballontranslator/ui/canvas.py" line="1783" />
             <source>Paste source text</source>
             <translation>Paste source text</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/canvas.py" line="1787" />
+            <location filename="../../ballontranslator/ui/canvas.py" line="1785" />
             <source>Delete and Recover removed text</source>
             <translation>Delete and Recover removed text</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/canvas.py" line="1792" />
+            <location filename="../../ballontranslator/ui/canvas.py" line="1790" />
             <source>Apply font formatting</source>
             <translation>Apply font formatting</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/canvas.py" line="1793" />
+            <location filename="../../ballontranslator/ui/canvas.py" line="1791" />
             <source>Auto layout</source>
             <translation>Auto layout</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/canvas.py" line="1794" />
+            <location filename="../../ballontranslator/ui/canvas.py" line="1792" />
             <source>Reset Angle</source>
             <translation>Reset Angle</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/canvas.py" line="1795" />
+            <location filename="../../ballontranslator/ui/canvas.py" line="1793" />
             <source>Squeeze</source>
             <translation>Squeeze</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/canvas.py" line="1802" />
+            <location filename="../../ballontranslator/ui/canvas.py" line="1800" />
             <source>translate</source>
             <translation>translate</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/canvas.py" line="1803" />
+            <location filename="../../ballontranslator/ui/canvas.py" line="1801" />
             <source>OCR</source>
             <translation>OCR</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/canvas.py" line="1804" />
+            <location filename="../../ballontranslator/ui/canvas.py" line="1802" />
             <source>OCR and translate</source>
             <translation>OCR and translate</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/canvas.py" line="1805" />
+            <location filename="../../ballontranslator/ui/canvas.py" line="1803" />
             <source>OCR, translate and inpaint</source>
             <translation>OCR, translate and inpaint</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/canvas.py" line="1806" />
+            <location filename="../../ballontranslator/ui/canvas.py" line="1804" />
             <source>inpaint</source>
             <translation>inpaint</translation>
         </message>
@@ -706,750 +711,770 @@
     <context>
         <name>ConfigPanel</name>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="854" />
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1808" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="856" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1836" />
             <source>Settings</source>
             <translation>Settings</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="867" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="869" />
             <source>Modules</source>
             <translation>Modules</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="868" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="870" />
             <source>General</source>
             <translation>General</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="870" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="872" />
             <source>Pipeline</source>
             <translation>Pipeline</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="871" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="873" />
             <source>Text Detector</source>
             <translation>Text Detector</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="872" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="874" />
             <source>OCR</source>
             <translation>OCR</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="873" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="875" />
             <source>Inpaint</source>
             <translation>Inpaint</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="874" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="876" />
             <source>Translator</source>
             <translation>Translator</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="875" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="877" />
             <source>Glossary</source>
             <translation>Glossary</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="876" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="878" />
             <source>LLM Profile</source>
             <translation>LLM Profile</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="877" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="879" />
             <source>Application</source>
             <translation>Application</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="878" />
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1407" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="880" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1409" />
             <source>Post-merge</source>
             <translation>Post-merge</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="879" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="881" />
             <source>Typesetting</source>
             <translation>Typesetting</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="880" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="882" />
             <source>Spell Checker</source>
             <translation>Spell Checker</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="895" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="897" />
             <source>Codex</source>
             <translation>Codex</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="916" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="918" />
             <source>Torch</source>
             <translation>Torch</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="929" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="931" />
             <source>Empty cache after RUN</source>
             <translation>Empty cache after RUN</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="932" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="934" />
             <source>Empty cache after RUN to save memory.</source>
             <translation>Empty cache after RUN to save memory.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="937" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="939" />
             <source>Unload local models before LLM requests</source>
             <translation>Unload local models before LLM requests</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="944" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="946" />
             <source>Unload detector, OCR, translator, and inpainter models before an LLM or Ollama request to free RAM and VRAM. Models are loaded again when needed.</source>
             <translation>Unload detector, OCR, translator, and inpainter models before an LLM or Ollama request to free RAM and VRAM. Models are loaded again when needed.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="954" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="956" />
             <source>Auto install missing packages</source>
             <translation>Auto install missing packages</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="961" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="963" />
             <source>Install missing Python packages automatically when a selected module requires them.</source>
             <translation>Install missing Python packages automatically when a selected module requires them.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="975" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="977" />
             <source>Prepare Selected Modules</source>
             <translation>Prepare Selected Modules</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="980" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="982" />
             <source>Unload All Models</source>
             <translation>Unload All Models</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="987" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="989" />
             <source>Keyword substitution for source text</source>
             <translation>Keyword substitution for source text</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="994" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="996" />
             <source>Keyword substitution for machine translation source text</source>
             <translation>Keyword substitution for machine translation source text</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1003" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1005" />
             <source>Keyword substitution for machine translation</source>
             <translation>Keyword substitution for machine translation</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1048" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1050" />
             <source>Let the program decide whether the selected inpaint method is necessary.</source>
             <translation>Let the program decide whether the selected inpaint method is necessary.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1052" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1054" />
             <source>Skip neural inpainting for simple, uniform regions that can be filled safely from their surrounding color.</source>
             <translation>Skip neural inpainting for simple, uniform regions that can be filled safely from their surrounding color.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1072" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1074" />
             <source>Current version: </source>
             <translation>Current version: </translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1077" />
-            <location filename="../../ballontranslator/ui/configpanel.py" line="2197" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1079" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="2233" />
             <source>Latest version: </source>
             <translation>Latest version: </translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1077" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1079" />
             <source>Not checked</source>
             <translation>Not checked</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1086" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1088" />
             <source>Check update</source>
             <translation>Check update</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1097" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1099" />
             <source>Reopen last project on startup</source>
             <translation>Reopen last project on startup</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1100" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1102" />
             <source>Check update on startup</source>
             <translation>Check update on startup</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1120" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1122" />
             <source>Enable</source>
             <translation>Enable</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1123" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1125" />
             <source>Apply for source text</source>
             <translation>Apply for source text</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1131" />
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1138" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1133" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1140" />
             <source>Higher value, slower analysis</source>
             <translation>Higher value, slower analysis</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1137" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1139" />
             <source>Edit Distance</source>
             <translation>Edit Distance</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1152" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1154" />
             <source>Dictionary Words...</source>
             <translation>Dictionary Words...</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1159" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1161" />
             <source>Repository Dictionaries</source>
             <translation>Repository Dictionaries</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1174" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1176" />
             <source>External Dictionaries</source>
             <translation>External Dictionaries</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1185" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1187" />
             <source>Add Dictionary...</source>
             <translation>Add Dictionary...</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1188" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1190" />
             <source>Remove Selected</source>
             <translation>Remove Selected</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1198" />
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1307" />
-            <location filename="../../ballontranslator/ui/configpanel.py" line="2205" />
-            <location filename="../../ballontranslator/ui/configpanel.py" line="2211" />
-            <location filename="../../ballontranslator/ui/configpanel.py" line="2491" />
-            <location filename="../../ballontranslator/ui/configpanel.py" line="2495" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1200" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1309" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="2241" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="2247" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="2527" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="2531" />
             <source>None</source>
             <translation>None</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1201" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1203" />
             <source>Huggingface Mirrors</source>
             <translation>Huggingface Mirrors</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1208" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1210" />
             <source>PyPI Mirrors</source>
             <translation>PyPI Mirrors</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1214" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1216" />
             <source>decide by program</source>
             <translation>decide by program</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1215" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1217" />
             <source>use global setting</source>
             <translation>use global setting</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1228" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1230" />
             <source>Pipeline Font Formatting</source>
             <translation>Pipeline Font Formatting</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1233" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1235" />
             <source>Font Size</source>
             <translation>Font Size</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1237" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1239" />
             <source>Stroke Size</source>
             <translation>Stroke Size</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1241" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1243" />
             <source>Font Color</source>
             <translation>Font Color</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1244" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1246" />
             <source>Stroke Color</source>
             <translation>Stroke Color</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1248" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1250" />
             <source>Effect</source>
             <translation>Effect</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1251" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1253" />
             <source>Alignment</source>
             <translation>Alignment</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1255" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1257" />
             <source>Writing-mode</source>
             <translation>Writing-mode</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1258" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1260" />
             <source>Keep existing</source>
             <translation>Keep existing</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1258" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1260" />
             <source>Always use global setting</source>
             <translation>Always use global setting</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1258" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1260" />
             <source>Font Family</source>
             <translation>Font Family</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1265" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1267" />
             <source>Quick insert characters</source>
             <translation>Quick insert characters</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1272" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1274" />
             <source>Hide Unused Fonts</source>
             <translation>Hide Unused Fonts</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1275" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1277" />
             <source>Font Exclusion</source>
             <translation>Font Exclusion</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1291" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1293" />
             <source>Letter Case</source>
             <translation>Letter Case</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1299" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1301" />
             <source>Choose how translated text letter case is adjusted after keyword substitution.</source>
             <translation>Choose how translated text letter case is adjusted after keyword substitution.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1309" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1311" />
             <source>Keep translated text letter case unchanged.</source>
             <translation>Keep translated text letter case unchanged.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1312" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1314" />
             <source>Capitalize</source>
             <translation>Capitalize</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1315" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1317" />
             <source>Lowercase translated text, then capitalize the first letter of each sentence.</source>
             <translation>Lowercase translated text, then capitalize the first letter of each sentence.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1319" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1321" />
             <source>Uppercase</source>
             <translation>Uppercase</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1321" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1323" />
             <source>Convert translated text to uppercase.</source>
             <translation>Convert translated text to uppercase.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1341" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1343" />
             <source>Auto layout</source>
             <translation>Auto layout</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1343" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1345" />
             <source>Wraps and scales translated text to fit the detected speech bubble. Longer translations are broken across lines instead of expanding into very wide text boxes.</source>
             <translation>Wraps and scales translated text to fit the detected speech bubble. Longer translations are broken across lines instead of expanding into very wide text boxes.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1353" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1355" />
             <source>Limit auto-layout boxes to speech bubbles</source>
             <translation>Limit auto-layout boxes to speech bubbles</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1355" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1357" />
             <source>Uses the detected speech bubble as the preferred auto-layout boundary and keeps rendered text visible if it needs more room. Disable for captions or sound effects that intentionally extend outside a bubble.</source>
             <translation>Uses the detected speech bubble as the preferred auto-layout boundary and keeps rendered text visible if it needs more room. Disable for captions or sound effects that intentionally extend outside a bubble.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1369" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1371" />
             <source>Auto layout without stored line breaks</source>
             <translation>Auto layout without stored line breaks</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1371" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1373" />
             <source>Optimizes box size without persisting line breaks in project text. Rendering can still wrap inside the constrained text box.</source>
             <translation>Optimizes box size without persisting line breaks in project text. Rendering can still wrap inside the constrained text box.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1385" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1387" />
             <source>Remove translation line breaks</source>
             <translation>Remove translation line breaks</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1387" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1389" />
             <source>Replace line breaks in new translations and let the text box wrap the text automatically.</source>
             <translation>Replace line breaks in new translations and let the text box wrap the text automatically.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1394" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1396" />
             <source>Remove Existing Line Breaks...</source>
             <translation>Remove Existing Line Breaks...</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1397" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1399" />
             <source>Remove hard line breaks from translations already stored in the current project.</source>
             <translation>Remove hard line breaks from translations already stored in the current project.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1412" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1414" />
             <source>Merge nearby text boxes after pipeline</source>
             <translation>Merge nearby text boxes after pipeline</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1414" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1416" />
             <source>Automatically combine nearby translated text boxes after successful pipeline runs. Disabled by default. The geometry settings also apply to manual merging and remain editable.</source>
             <translation>Automatically combine nearby translated text boxes after successful pipeline runs. Disabled by default. The geometry settings also apply to manual merging and remain editable.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1421" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1423" />
             <source>Vertical merge</source>
             <translation>Vertical merge</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1422" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1424" />
             <source>Horizontal merge</source>
             <translation>Horizontal merge</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1423" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1425" />
             <source>Vertical, then horizontal</source>
             <translation>Vertical, then horizontal</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1424" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1426" />
             <source>Horizontal, then vertical</source>
             <translation>Horizontal, then vertical</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1426" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1428" />
             <source>Merge direction</source>
             <translation>Merge direction</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1428" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1430" />
             <source>Choose the directions used to find neighboring text boxes.</source>
             <translation>Choose the directions used to find neighboring text boxes.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1449" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1451" />
             <source>Vertical gap</source>
             <translation>Vertical gap</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1452" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1454" />
             <source>Maximum pixel gap between boxes above and below each other.</source>
             <translation>Maximum pixel gap between boxes above and below each other.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1456" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1458" />
             <source>Horizontal gap</source>
             <translation>Horizontal gap</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1459" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1461" />
             <source>Maximum pixel gap between boxes beside each other.</source>
             <translation>Maximum pixel gap between boxes beside each other.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1463" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1465" />
             <source>Horizontal overlap</source>
             <translation>Horizontal overlap</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1466" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1468" />
             <source>Minimum horizontal overlap for a vertical merge.</source>
             <translation>Minimum horizontal overlap for a vertical merge.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1470" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1472" />
             <source>Vertical overlap</source>
             <translation>Vertical overlap</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1473" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1475" />
             <source>Minimum vertical overlap for a horizontal merge.</source>
             <translation>Minimum vertical overlap for a horizontal merge.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1500" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1502" />
             <source>Merge Current Page Now</source>
             <translation>Merge Current Page Now</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1504" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1506" />
             <source>Apply these compact merge settings to the current page immediately.</source>
             <translation>Apply these compact merge settings to the current page immediately.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1517" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1519" />
             <source>Independent text styles for each projects</source>
             <translation>Independent text styles for each projects</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1520" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1522" />
             <source>Show only custom fonts</source>
             <translation>Show only custom fonts</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1531" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1533" />
             <source>Vertical Text Layout</source>
             <translation>Vertical Text Layout</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1540" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1542" />
             <source>Compact punctuation spacing</source>
             <translation>Compact punctuation spacing</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1542" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1544" />
             <source>Remove extra spacing around punctuation in vertical text.</source>
             <translation>Remove extra spacing around punctuation in vertical text.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1570" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1572" />
             <source>Automatic Tate-chu-yoko</source>
             <translation>Automatic Tate-chu-yoko</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1579" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1581" />
             <source>Automatically combine matching character runs into one upright horizontal unit in vertical text.</source>
             <translation>Automatically combine matching character runs into one upright horizontal unit in vertical text.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1586" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1588" />
             <source>Apply</source>
             <translation>Apply</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1611" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1613" />
             <source>Maximum Run Length</source>
             <translation>Maximum Run Length</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1619" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1621" />
             <source>Maximum number of consecutive matching characters to combine.</source>
             <translation>Maximum number of consecutive matching characters to combine.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1643" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1645" />
             <source>Numbers</source>
             <translation>Numbers</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1651" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1653" />
             <source>Include consecutive digits from 0 to 9 in automatic runs.</source>
             <translation>Include consecutive digits from 0 to 9 in automatic runs.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1661" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1663" />
             <source>Letters</source>
             <translation>Letters</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1669" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1671" />
             <source>Include consecutive Latin letters from A to Z and a to z in automatic runs.</source>
             <translation>Include consecutive Latin letters from A to Z and a to z in automatic runs.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1688" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1690" />
             <source>Additional Characters</source>
             <translation>Additional Characters</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1696" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1698" />
             <source>Other characters that can participate in an automatic run.</source>
             <translation>Other characters that can participate in an automatic run.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1755" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1760" />
+            <source>Default</source>
+            <translation>Default</translation>
+        </message>
+        <message>
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1764" />
+            <source>Font backend</source>
+            <translation>Font backend</translation>
+        </message>
+        <message>
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1773" />
+            <source>Choose the Qt font engine. GDI supports tools such as NexusFont on Windows. Changes require a restart.</source>
+            <translation>Choose the Qt font engine. GDI supports tools such as NexusFont on Windows. Changes require a restart.</translation>
+        </message>
+        <message>
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1776" />
+            <source>Restart to apply</source>
+            <translation>Restart to apply</translation>
+        </message>
+        <message>
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1783" />
             <source>Result image format</source>
             <translation>Result image format</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1761" />
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1774" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1789" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1802" />
             <source>Quality</source>
             <translation>Quality</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1766" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1794" />
             <source>Intermediate image format</source>
             <translation>Intermediate image format</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1815" />
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1816" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1843" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1844" />
             <source>Close</source>
             <translation>Close</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1842" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1870" />
             <source>Enable project glossaries</source>
             <translation>Enable project glossaries</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1843" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1871" />
             <source>Automatically create project glossaries</source>
             <translation>Automatically create project glossaries</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1844" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1872" />
             <source>Automatically detect glossary candidates</source>
             <translation>Automatically detect glossary candidates</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1845" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1873" />
             <source>Use glossary in translation review</source>
             <translation>Use glossary in translation review</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1846" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1874" />
             <source>Use series glossary</source>
             <translation>Use series glossary</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1847" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1875" />
             <source>Show conflict warnings</source>
             <translation>Show conflict warnings</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1855" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1883" />
             <source>Manual confirmation</source>
             <translation>Manual confirmation</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1855" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1883" />
             <source>Automatic confirmation</source>
             <translation>Automatic confirmation</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1856" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1884" />
             <source>Candidate confirmation</source>
             <translation>Candidate confirmation</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1868" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1896" />
             <source>Maximum prompt terms</source>
             <translation>Maximum prompt terms</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1887" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1915" />
             <source>Automatic detection categories</source>
             <translation>Automatic detection categories</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1970" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1998" />
             <source>Installed ({version}, {device})</source>
             <translation>Installed ({version}, {device})</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1973" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="2001" />
             <source>Not installed</source>
             <translation>Not installed</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1976" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="2004" />
             <source>Reinstall Torch</source>
             <translation>Reinstall Torch</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1976" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="2004" />
             <source>Install Torch</source>
             <translation>Install Torch</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1981" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="2009" />
             <source>Installing...</source>
             <translation>Installing...</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="2129" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="2165" />
             <source>Downloading dictionary...</source>
             <translation>Downloading dictionary...</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="2129" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="2165" />
             <source>Cancel</source>
             <translation>Cancel</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="2147" />
-            <location filename="../../ballontranslator/ui/configpanel.py" line="2148" />
-            <location filename="../../ballontranslator/ui/configpanel.py" line="2446" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="2183" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="2184" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="2482" />
             <source> - Installed</source>
             <translation> - Installed</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="2154" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="2190" />
             <source>Download Complete</source>
             <translation>Download Complete</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="2154" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="2190" />
             <source>Dictionary downloaded successfully!</source>
             <translation>Dictionary downloaded successfully!</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="2158" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="2194" />
             <source>Download Failed</source>
             <translation>Download Failed</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="2158" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="2194" />
             <source>Failed to download dictionary: </source>
             <translation>Failed to download dictionary: </translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="2172" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="2208" />
             <source>Select Dictionary File</source>
             <translation>Select Dictionary File</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="2174" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="2210" />
             <source>Dictionary files (*.txt *.dic)</source>
             <translation>Dictionary files (*.txt *.dic)</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1104" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1106" />
             <source>Show page thumbnails</source>
             <translation>Show page thumbnails</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1105" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1107" />
             <source>Show image previews beside page names in the sidebar. Turn off for a compact list of filenames.</source>
             <translation>Show image previews beside page names in the sidebar. Turn off for a compact list of filenames.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1111" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1113" />
             <source>Page thumbnail size</source>
             <translation>Page thumbnail size</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="1114" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="1116" />
             <source>Maximum width and height of page previews. Changes apply immediately and are remembered.</source>
             <translation>Maximum width and height of page previews. Changes apply immediately and are remembered.</translation>
         </message>
@@ -1513,7 +1538,7 @@
     <context>
         <name>EffectDeleteButton</name>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="187" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="208" />
             <source>Delete</source>
             <translation>Delete</translation>
         </message>
@@ -1521,7 +1546,7 @@
     <context>
         <name>EffectMoveDownButton</name>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="213" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="234" />
             <source>Move Down</source>
             <translation>Move Down</translation>
         </message>
@@ -1529,7 +1554,7 @@
     <context>
         <name>EffectMoveUpButton</name>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="200" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="221" />
             <source>Move Up</source>
             <translation>Move Up</translation>
         </message>
@@ -1537,12 +1562,12 @@
     <context>
         <name>EffectPaintButton</name>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="647" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="668" />
             <source>Edit Gradient</source>
             <translation>Edit Gradient</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="649" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="670" />
             <source>Choose Stroke Color</source>
             <translation>Choose Stroke Color</translation>
         </message>
@@ -1550,12 +1575,12 @@
     <context>
         <name>EffectVisibilityButton</name>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="244" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="265" />
             <source>Hide</source>
             <translation>Hide</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="247" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="268" />
             <source>Show</source>
             <translation>Show</translation>
         </message>
@@ -1651,12 +1676,12 @@
     <context>
         <name>ExportDocThread</name>
         <message>
-            <location filename="../../ballontranslator/ui/io_thread.py" line="238" />
+            <location filename="../../ballontranslator/ui/io_thread.py" line="276" />
             <source>Export as doc...</source>
             <translation>Export as doc...</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/io_thread.py" line="244" />
+            <location filename="../../ballontranslator/ui/io_thread.py" line="282" />
             <source>Overwrite </source>
             <translation>Overwrite </translation>
         </message>
@@ -1664,12 +1689,12 @@
     <context>
         <name>FilterEffectCard</name>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2166" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2187" />
             <source>Missing Filter: {id}</source>
             <translation>Missing Filter: {id}</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2261" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2282" />
             <source>Choose {parameter}</source>
             <translation>Choose {parameter}</translation>
         </message>
@@ -1677,64 +1702,64 @@
     <context>
         <name>FontExcludeDialog</name>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="166" />
-            <location filename="../../ballontranslator/ui/configpanel.py" line="189" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="167" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="190" />
             <source>Font Exclusion</source>
             <translation>Font Exclusion</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="201" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="202" />
             <source>Filter Fonts</source>
             <translation>Filter Fonts</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="211" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="212" />
             <source>Available Fonts</source>
             <translation>Available Fonts</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="227" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="228" />
             <source>Hide selected fonts</source>
             <translation>Hide selected fonts</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="233" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="234" />
             <source>Show selected fonts</source>
             <translation>Show selected fonts</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="242" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="243" />
             <source>Hidden Fonts</source>
             <translation>Hidden Fonts</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="258" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="259" />
             <source>Hide Legacy Fonts</source>
             <translation>Hide Legacy Fonts</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="266" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="267" />
             <source>Cancel</source>
             <translation>Cancel</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="270" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="271" />
             <source>OK</source>
             <translation>OK</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="359" />
-            <location filename="../../ballontranslator/ui/configpanel.py" line="377" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="360" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="378" />
             <source>Legacy Fonts</source>
             <translation>Legacy Fonts</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="360" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="361" />
             <source>No additional legacy fonts detected on this system.</source>
             <translation>No additional legacy fonts detected on this system.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="379" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="380" />
             <source>Added {count} legacy font(s) to the hidden list:
 
 {fonts}</source>
@@ -1746,32 +1771,32 @@
     <context>
         <name>FontFormatPanel</name>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="886" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="888" />
             <source>Font Family</source>
             <translation>Font Family</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="893" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="895" />
             <source>Reload fonts</source>
             <translation>Reload fonts</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="894" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="896" />
             <source>Reload system fonts and fonts folder</source>
             <translation>Reload system fonts and fonts folder</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="899" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="901" />
             <source>Font Weight</source>
             <translation>Font Weight</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="905" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="907" />
             <source>Font Size</source>
             <translation>Font Size</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="907" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="909" />
             <source>Change font size</source>
             <translation>Change font size</translation>
         </message>
@@ -1781,148 +1806,148 @@
             <translation>Change line spacing</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="929" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="932" />
             <source>Change font color</source>
             <translation>Change font color</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="946" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="949" />
             <source>Combine the selected text into one upright vertical cell</source>
             <translation>Combine the selected text into one upright vertical cell</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="973" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="976" />
             <source>Change letter spacing</source>
             <translation>Change letter spacing</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="988" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="992" />
             <source>Global Font Format</source>
             <translation>Global Font Format</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="998" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1002" />
             <source>Advanced Text Format</source>
             <translation>Advanced Text Format</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1016" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1020" />
             <source>Text Effect</source>
             <translation>Text Effect</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1024" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1028" />
             <source>Text Transform</source>
             <translation>Text Transform</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1045" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1049" />
             <source>Unfold</source>
             <translation>Unfold</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1045" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1049" />
             <source>Fold</source>
             <translation>Fold</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1046" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1050" />
             <source>Source</source>
             <translation>Source</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1047" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1051" />
             <source>Translation</source>
             <translation>Translation</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1251" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1257" />
             <source>Tate-chu-yoko cannot overlap Ruby.</source>
             <translation>Tate-chu-yoko cannot overlap Ruby.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1254" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1260" />
             <source>Unable to apply Tate-chu-yoko to this selection.</source>
             <translation>Unable to apply Tate-chu-yoko to this selection.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1287" />
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1295" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1293" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1301" />
             <source>Select base text to apply Ruby.</source>
             <translation>Select base text to apply Ruby.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1298" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1304" />
             <source>Ruby text cannot be empty.</source>
             <translation>Ruby text cannot be empty.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1301" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1307" />
             <source>Mono Ruby needs one whitespace-separated reading per base grapheme.</source>
             <translation>Mono Ruby needs one whitespace-separated reading per base grapheme.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1304" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1310" />
             <source>Ruby cannot partially overlap an existing container.</source>
             <translation>Ruby cannot partially overlap an existing container.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1307" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1313" />
             <source>Ruby cannot overlap Tate-chu-yoko.</source>
             <translation>Ruby cannot overlap Tate-chu-yoko.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1310" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1316" />
             <source>Ruby base text cannot contain paragraph or forced line breaks.</source>
             <translation>Ruby base text cannot contain paragraph or forced line breaks.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1316" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1322" />
             <source>Unable to apply Ruby to this selection.</source>
             <translation>Unable to apply Ruby to this selection.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1058" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1062" />
             <source>Click to expand or collapse this section</source>
             <translation>Click to expand or collapse this section</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1048" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1052" />
             <source>Collapse or expand the text editors</source>
             <translation>Collapse or expand the text editors</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="979" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="982" />
             <source>Drag to adjust letter spacing</source>
             <translation>Drag to adjust letter spacing</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="912" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="914" />
             <source>Drag to adjust line spacing</source>
             <translation>Drag to adjust line spacing</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1061" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1065" />
             <source>Hide this section</source>
             <translation>Hide this section</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="960" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="963" />
             <source>Keep Latin letters upright and centered in vertical text. Disable to rotate them clockwise.</source>
             <translation>Keep Latin letters upright and centered in vertical text. Disable to rotate them clockwise.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1049" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1053" />
             <source>Show or hide source text editors</source>
             <translation>Show or hide source text editors</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1050" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="1054" />
             <source>Show or hide translation text editors</source>
             <translation>Show or hide translation text editors</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="942" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="945" />
             <source>Toggle vertical writing</source>
             <translation>Toggle vertical writing</translation>
         </message>
@@ -2005,12 +2030,12 @@
     <context>
         <name>FontSizeBox</name>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="522" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="519" />
             <source>Decrease font size</source>
             <translation>Decrease font size</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="519" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="516" />
             <source>Increase font size</source>
             <translation>Increase font size</translation>
         </message>
@@ -2018,12 +2043,12 @@
     <context>
         <name>FontSizeDragLabel</name>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="478" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="526" />
             <source>Drag to resize text</source>
             <translation>Drag to resize text</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="479" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="527" />
             <source>Resize text</source>
             <translation>Resize text</translation>
         </message>
@@ -2031,47 +2056,47 @@
     <context>
         <name>FontWeightComboBox</name>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="585" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="587" />
             <source>Thin</source>
             <translation>Thin</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="586" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="588" />
             <source>Extra Light</source>
             <translation>Extra Light</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="587" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="589" />
             <source>Light</source>
             <translation>Light</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="588" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="590" />
             <source>Normal</source>
             <translation>Normal</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="589" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="591" />
             <source>Medium</source>
             <translation>Medium</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="590" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="592" />
             <source>Demi Bold</source>
             <translation>Demi Bold</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="591" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="593" />
             <source>Bold</source>
             <translation>Bold</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="592" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="594" />
             <source>Extra Bold</source>
             <translation>Extra Bold</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="593" />
+            <location filename="../../ballontranslator/ui/text_engine/formatting/panel.py" line="595" />
             <source>Black</source>
             <translation>Black</translation>
         </message>
@@ -2609,93 +2634,93 @@
     <context>
         <name>GlowEffectCard</name>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1515" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1536" />
             <source>Glow</source>
             <translation>Glow</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1546" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1567" />
             <source>Glow Type</source>
             <translation>Glow Type</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1548" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1569" />
             <source>Outer</source>
             <translation>Outer</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1549" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1570" />
             <source>Inner</source>
             <translation>Inner</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1565" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1586" />
             <source>Opacity</source>
             <translation>Opacity</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1569" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1590" />
             <source>Size</source>
             <translation>Size</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1573" />
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1684" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1594" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1705" />
             <source>Spread</source>
             <translation>Spread</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1577" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1598" />
             <source>Glow Blend</source>
             <translation>Glow Blend</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1594" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1615" />
             <source>Fill</source>
             <translation>Fill</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1603" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1624" />
             <source>Glow Fill</source>
             <translation>Glow Fill</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1607" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1628" />
             <source>Solid</source>
             <translation>Solid</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1609" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1630" />
             <source>Gradient</source>
             <translation>Gradient</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1682" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1703" />
             <source>Choke</source>
             <translation>Choke</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1699" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1720" />
             <source>Edit Glow Gradient</source>
             <translation>Edit Glow Gradient</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1701" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1722" />
             <source>Choose Glow Color</source>
             <translation>Choose Glow Color</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1783" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1804" />
             <source>Glow Color</source>
             <translation>Glow Color</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1604" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1625" />
             <source>Choose a solid color or linear gradient for this effect</source>
             <translation>Choose a solid color or linear gradient for this effect</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1547" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1568" />
             <source>Place the glow outside or inside the glyphs</source>
             <translation>Place the glow outside or inside the glyphs</translation>
         </message>
@@ -2745,176 +2770,176 @@
     <context>
         <name>ImageEffectCard</name>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2683" />
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2731" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2704" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2752" />
             <source>Image</source>
             <translation>Image</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2689" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2710" />
             <source>Hidden while editing so the caret and selection match the text.</source>
             <translation>Hidden while editing so the caret and selection match the text.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2691" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2712" />
             <source>Choose an image...</source>
             <translation>Choose an image...</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2728" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2749" />
             <source>Choose Image</source>
             <translation>Choose Image</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2738" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2759" />
             <source>Image Placement</source>
             <translation>Image Placement</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2741" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2762" />
             <source>In Front</source>
             <translation>In Front</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2744" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2765" />
             <source>Draws the Image over everything rendered before it.</source>
             <translation>Draws the Image over everything rendered before it.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2748" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2769" />
             <source>Behind</source>
             <translation>Behind</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2751" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2772" />
             <source>Draws the Image behind everything rendered before it.</source>
             <translation>Draws the Image behind everything rendered before it.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2766" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2787" />
             <source>Placement</source>
             <translation>Placement</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2778" />
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2840" />
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2998" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2799" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2861" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3019" />
             <source>Generate</source>
             <translation>Generate</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2783" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2804" />
             <source>Image Generation Model</source>
             <translation>Image Generation Model</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2789" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2810" />
             <source>Model</source>
             <translation>Model</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2797" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2818" />
             <source>Image Generation Context</source>
             <translation>Image Generation Context</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2803" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2824" />
             <source>Source</source>
             <translation>Source</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2804" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2825" />
             <source>Inpainted</source>
             <translation>Inpainted</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2805" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2826" />
             <source>Lettered</source>
             <translation>Lettered</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2806" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2827" />
             <source>None</source>
             <translation>None</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2811" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2832" />
             <source>Context</source>
             <translation>Context</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2816" />
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2821" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2837" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2842" />
             <source>Describe the image to generate or edit</source>
             <translation>Describe the image to generate or edit</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2819" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2840" />
             <source>Image Generation Prompt</source>
             <translation>Image Generation Prompt</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2826" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2847" />
             <source>Prompt</source>
             <translation>Prompt</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2894" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2915" />
             <source>No Image Selected</source>
             <translation>No Image Selected</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2902" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2923" />
             <source>Missing: {name}</source>
             <translation>Missing: {name}</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2998" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3019" />
             <source>Stop</source>
             <translation>Stop</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3011" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3032" />
             <source>Select exactly one text item to generate an Image.</source>
             <translation>Select exactly one text item to generate an Image.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3014" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3035" />
             <source>Select an available image generation model.</source>
             <translation>Select an available image generation model.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3017" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3038" />
             <source>Another Image generation request is in progress.</source>
             <translation>Another Image generation request is in progress.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3021" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3042" />
             <source>Waiting for the current image request to stop.</source>
             <translation>Waiting for the current image request to stop.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3024" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3045" />
             <source>Stop image generation</source>
             <translation>Stop image generation</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3026" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3047" />
             <source>Generate an image for this effect</source>
             <translation>Generate an image for this effect</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3029" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3050" />
             <source>Stop Image Generation</source>
             <translation>Stop Image Generation</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3031" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="3052" />
             <source>Generate Image</source>
             <translation>Generate Image</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2800" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2821" />
             <source>Choose the page image sent as generation context: original source, inpainted page, page with text, or no image.</source>
             <translation>Choose the page image sent as generation context: original source, inpainted page, page with text, or no image.</translation>
         </message>
@@ -2985,39 +3010,47 @@
     <context>
         <name>ImageGenerationModelSelector</name>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2497" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2518" />
             <source>Unavailable: {backend}</source>
             <translation>Unavailable: {backend}</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2501" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2522" />
             <source>Missing: {profile}</source>
             <translation>Missing: {profile}</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2509" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2530" />
             <source>No Models</source>
             <translation>No Models</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2531" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2552" />
             <source>LLM</source>
             <translation>LLM</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2535" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2556" />
             <source>No image profiles</source>
             <translation>No image profiles</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2551" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2572" />
             <source>Image Model</source>
             <translation>Image Model</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2573" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2594" />
             <source>No image models</source>
             <translation>No image models</translation>
+        </message>
+    </context>
+    <context>
+        <name>ImgSaveThread</name>
+        <message>
+            <location filename="../../ballontranslator/ui/io_thread.py" line="65" />
+            <source>Saving image...</source>
+            <translation>Saving image...</translation>
         </message>
     </context>
     <context>
@@ -3118,12 +3151,12 @@
     <context>
         <name>ImportDocThread</name>
         <message>
-            <location filename="../../ballontranslator/ui/io_thread.py" line="274" />
+            <location filename="../../ballontranslator/ui/io_thread.py" line="312" />
             <source>Import doc...</source>
             <translation>Import doc...</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/io_thread.py" line="281" />
+            <location filename="../../ballontranslator/ui/io_thread.py" line="319" />
             <source>Import *.docx</source>
             <translation>Import *.docx</translation>
         </message>
@@ -3543,7 +3576,7 @@
         </message>
         <message>
             <location filename="../../ballontranslator/ui/mainwindow.py" line="479" />
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="1038" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="1039" />
             <source>Updating: </source>
             <translation>Updating: </translation>
         </message>
@@ -3563,260 +3596,260 @@
             <translation>Keyword substitution for machine translation</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="1007" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="1008" />
             <source>Checking...</source>
             <translation>Checking...</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="1016" />
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="1030" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="1017" />
             <location filename="../../ballontranslator/ui/mainwindow.py" line="1031" />
             <location filename="../../ballontranslator/ui/mainwindow.py" line="1032" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="1033" />
             <source>Downloading update: </source>
             <translation>Downloading update: </translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="1029" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="1030" />
             <source>Backing up current version: </source>
             <translation>Backing up current version: </translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="1033" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="1034" />
             <source>Saving local changes: </source>
             <translation>Saving local changes: </translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="1034" />
             <location filename="../../ballontranslator/ui/mainwindow.py" line="1035" />
             <location filename="../../ballontranslator/ui/mainwindow.py" line="1036" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="1037" />
             <source>Installing update: </source>
             <translation>Installing update: </translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="1061" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="1062" />
             <source>Already up-to-date.</source>
             <translation>Already up-to-date.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="1074" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="1072" />
             <source>No BallonsTranslator-vibe releases have been published yet.</source>
             <translation>No BallonsTranslator-vibe releases have been published yet.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="1082" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="1096" />
             <source>Failed to check for updates.</source>
             <translation>Failed to check for updates.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="1167" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="1181" />
             <source>Failed to load project </source>
             <translation>Failed to load project </translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="1224" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="1238" />
             <source>Failed to load project from</source>
             <translation>Failed to load project from</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="1326" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="1340" />
             <source>Restart to apply changes?
 </source>
             <translation>Restart to apply changes?
 </translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="1792" />
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="1808" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="1806" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="1822" />
             <source>A pipeline operation is already running.</source>
             <translation>A pipeline operation is already running.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="1936" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="1951" />
             <source>No batch tasks were created.</source>
             <translation>No batch tasks were created.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2082" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2097" />
             <source>Failed to assign the global batch glossary.</source>
             <translation>Failed to assign the global batch glossary.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2187" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2202" />
             <source>Failed to save the current batch project.</source>
             <translation>Failed to save the current batch project.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2306" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2321" />
             <source>Batch processing was cancelled after {count} project(s).</source>
             <translation>Batch processing was cancelled after {count} project(s).</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2308" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2323" />
             <source>Batch processing stopped after an error ({count} project(s) completed).</source>
             <translation>Batch processing stopped after an error ({count} project(s) completed).</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2314" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2329" />
             <source>Batch processing completed: {count} project(s).</source>
             <translation>Batch processing completed: {count} project(s).</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2329" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2344" />
             <source>Failed to run the selected completion action.</source>
             <translation>Failed to run the selected completion action.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2333" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2348" />
             <source>The selected system action is only available on Windows.</source>
             <translation>The selected system action is only available on Windows.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2427" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2442" />
             <source>Open a project before upscaling project images.</source>
             <translation>Open a project before upscaling project images.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2357" />
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2437" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2372" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2452" />
             <source>Another pipeline or upscaling task is already running.</source>
             <translation>Another pipeline or upscaling task is already running.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="1706" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="1720" />
             <source>Open a project to view its pipeline history.</source>
             <translation>Open a project to view its pipeline history.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="1811" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="1825" />
             <source>Open a project before starting a benchmark.</source>
             <translation>Open a project before starting a benchmark.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2348" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2363" />
             <source>Open a project before re-running inpainting.</source>
             <translation>Open a project before re-running inpainting.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2362" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2377" />
             <source>No pipeline-eligible pages selected.</source>
             <translation>No pipeline-eligible pages selected.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2447" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2462" />
             <source>Upscale {count} page(s) to 2x and permanently replace the original image files?</source>
             <translation>Upscale {count} page(s) to 2x and permanently replace the original image files?</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2451" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2466" />
             <source>Replace Original Images</source>
             <translation>Replace Original Images</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2530" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2545" />
             <source>Batch image upscaling failed. Original images were not changed.</source>
             <translation>Batch image upscaling failed. Original images were not changed.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2545" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2560" />
             <source>Failed to activate upscaled batch images.</source>
             <translation>Failed to activate upscaled batch images.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2570" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2585" />
             <source>Project image upscaling failed. Original images were not changed.</source>
             <translation>Project image upscaling failed. Original images were not changed.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2582" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2597" />
             <source>Failed to activate upscaled project images.</source>
             <translation>Failed to activate upscaled project images.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2607" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2622" />
             <source>No project is open.</source>
             <translation>No project is open.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2617" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2632" />
             <source>The project could not be saved before opening Photoshop.</source>
             <translation>The project could not be saved before opening Photoshop.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2634" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2649" />
             <source>BallonsTranslator has unsaved changes. Save them, then check for the Photoshop update again.</source>
             <translation>BallonsTranslator has unsaved changes. Save them, then check for the Photoshop update again.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2641" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2656" />
             <source>The project file changed outside BallonsTranslator. Reload it before applying Photoshop changes.</source>
             <translation>The project file changed outside BallonsTranslator. Reload it before applying Photoshop changes.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2686" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2701" />
             <source>Failed to save Photoshop changes: {error}</source>
             <translation>Failed to save Photoshop changes: {error}</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2729" />
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2754" />
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2766" />
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2771" />
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2829" />
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2837" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2744" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2769" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2781" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2786" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2844" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2852" />
             <source>Warning</source>
             <translation>Warning</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2730" />
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2754" />
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="3616" />
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="3681" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2745" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2769" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="3659" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="3724" />
             <source>Open a project first.</source>
             <translation>Open a project first.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2739" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2754" />
             <source>Merge Text Boxes</source>
             <translation>Merge Text Boxes</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2741" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2756" />
             <source>Select at least two text boxes in text editing mode. Only neighboring groups matching Settings → Post-merge are combined.</source>
             <translation>Select at least two text boxes in text editing mode. Only neighboring groups matching Settings → Post-merge are combined.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2766" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2781" />
             <source>There is no current file.</source>
             <translation>There is no current file.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2771" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2786" />
             <source>The current page data does not exist.</source>
             <translation>The current page data does not exist.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2776" />
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2824" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2791" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2839" />
             <source>Notice</source>
             <translation>Notice</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2776" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2791" />
             <source>The current page has no text boxes.</source>
             <translation>The current page has no text boxes.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2798" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2813" />
             <source>Success</source>
             <translation>Success</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2800" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2815" />
             <source>Merge complete: {initial_count} -&gt; {final_count} boxes ({removed_count} removed)</source>
             <translation>Merge complete: {initial_count} -&gt; {final_count} boxes ({removed_count} removed)</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2812" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2827" />
             <source>No boxes were merged.
 The page contains {initial_count} text boxes.
 Label types: {labels}
@@ -3837,27 +3870,27 @@ Suggestions:
 4. Check whether the labels are in the blocklist.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2822" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2837" />
             <source>none</source>
             <translation>none</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2829" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2844" />
             <source>The project contains no images.</source>
             <translation>The project contains no images.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2838" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2853" />
             <source>Project JSON file not found: {path}</source>
             <translation>Project JSON file not found: {path}</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2893" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2908" />
             <source>Complete</source>
             <translation>Complete</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="2895" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="2910" />
             <source>Region merge complete
 Succeeded: {success_count}/{total}
 Failed: {fail_count}/{total}</source>
@@ -3866,274 +3899,279 @@ Succeeded: {success_count}/{total}
 Failed: {fail_count}/{total}</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="3367" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="3102" />
+            <source>Failed to save project files.</source>
+            <translation>Failed to save project files.</translation>
+        </message>
+        <message>
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="3410" />
             <source>Failed to save the re-inpainted project.</source>
             <translation>Failed to save the re-inpainted project.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="3372" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="3415" />
             <source>Re-inpainting completed for {count} page(s).</source>
             <translation>Re-inpainting completed for {count} page(s).</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="3573" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="3616" />
             <source>unsaved</source>
             <translation>unsaved</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="3573" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="3616" />
             <source>saved</source>
             <translation>saved</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="3636" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="3679" />
             <source>No existing translation line breaks were found.</source>
             <translation>No existing translation line breaks were found.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="3642" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="3685" />
             <source>Remove Existing Line Breaks</source>
             <translation>Remove Existing Line Breaks</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="3644" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="3687" />
             <source>Remove hard line breaks from {count} existing translation(s)? The project will be saved with a backup and the current undo history will be reset.</source>
             <translation>Remove hard line breaks from {count} existing translation(s)? The project will be saved with a backup and the current undo history will be reset.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="3666" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="3709" />
             <source>Failed to remove existing translation line breaks.</source>
             <translation>Failed to remove existing translation line breaks.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="3674" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="3717" />
             <source>Removed line breaks from {count} translation(s).</source>
             <translation>Removed line breaks from {count} translation(s).</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="3692" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="3735" />
             <source>The project contains no text boxes.</source>
             <translation>The project contains no text boxes.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="3697" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="3740" />
             <source>Apply Text Style to All Pages</source>
             <translation>Apply Text Style to All Pages</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="3699" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="3742" />
             <source>Apply the current global text style to {count} text box(es) on all pages? Existing per-character formatting will be replaced. Text, box geometry, and images will be preserved. The project will be saved with a backup and the current undo history will be reset.</source>
             <translation>Apply the current global text style to {count} text box(es) on all pages? Existing per-character formatting will be replaced. Text, box geometry, and images will be preserved. The project will be saved with a backup and the current undo history will be reset.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="3719" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="3762" />
             <source>All text boxes already use the current text style.</source>
             <translation>All text boxes already use the current text style.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="3731" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="3774" />
             <source>Failed to apply the current text style to all pages.</source>
             <translation>Failed to apply the current text style to all pages.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="3739" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="3782" />
             <source>Applied the current text style to {count} text box(es).</source>
             <translation>Applied the current text style to {count} text box(es).</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="3774" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="3817" />
             <source>Saving image...</source>
             <translation>Saving image...</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="3956" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4041" />
             <source>Import Text Styles</source>
             <translation>Import Text Styles</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="3966" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4051" />
             <source>Failed to load from {p}</source>
             <translation>Failed to load from {p}</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="3970" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4055" />
             <source>Save Text Styles</source>
             <translation>Save Text Styles</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="3987" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4072" />
             <source>Failed save to {savep}</source>
             <translation>Failed save to {savep}</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4013" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4098" />
             <source>Text file exported to </source>
             <translation>Text file exported to </translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4015" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4100" />
             <source>Failed to export as TEXT file</source>
             <translation>Failed to export as TEXT file</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4021" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4106" />
             <source>Import *.md/*.txt</source>
             <translation>Import *.md/*.txt</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4036" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4121" />
             <source>Translation imported and matched successfully.</source>
             <translation>Translation imported and matched successfully.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4038" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4123" />
             <source>Imported txt file not fully matched with current project, please make sure source txt file structured like results from "export TXT/markdown"</source>
             <translation>Imported txt file not fully matched with current project, please make sure source txt file structured like results from "export TXT/markdown"</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4040" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4125" />
             <source>Missing pages: </source>
             <translation>Missing pages: </translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4043" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4128" />
             <source>Unexpected pages: </source>
             <translation>Unexpected pages: </translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4046" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4131" />
             <source>Unmatched pages: </source>
             <translation>Unmatched pages: </translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4057" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4142" />
             <source>Failed to import translation from </source>
             <translation>Failed to import translation from </translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4158" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4243" />
             <source>Failed to update ignored page</source>
             <translation>Failed to update ignored page</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4189" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4274" />
             <source>Export to </source>
             <translation>Export to </translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4223" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4308" />
             <source>Failed to copy source text</source>
             <translation>Failed to copy source text</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4318" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4403" />
             <source>API key required</source>
             <translation>API key required</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4319" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4404" />
             <source>The selected LLM profile requires an API key.</source>
             <translation>The selected LLM profile requires an API key.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4321" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4406" />
             <source>Fill the API key before running this LLM task for: {profile_name}</source>
             <translation>Fill the API key before running this LLM task for: {profile_name}</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4323" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4408" />
             <source>Fill API Key</source>
             <translation>Fill API Key</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4344" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4429" />
             <source>Model required</source>
             <translation>Model required</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4345" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4430" />
             <source>Vision model required</source>
             <translation>Vision model required</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4346" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4431" />
             <source>Image model required</source>
             <translation>Image model required</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4349" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4434" />
             <source>model</source>
             <translation>model</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4350" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4435" />
             <source>vision model</source>
             <translation>vision model</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4351" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4436" />
             <source>image model</source>
             <translation>image model</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4355" />
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4405" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4440" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4490" />
             <source>LLM Profile</source>
             <translation>LLM Profile</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4360" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4445" />
             <source>The selected LLM profile requires a {field_name}.</source>
             <translation>The selected LLM profile requires a {field_name}.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4363" />
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4413" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4448" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4498" />
             <source>Fill the {field_name} before running this LLM task for: {profile_name}</source>
             <translation>Fill the {field_name} before running this LLM task for: {profile_name}</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4368" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4453" />
             <source>Fill Model</source>
             <translation>Fill Model</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4396" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4481" />
             <source>Base URL required</source>
             <translation>Base URL required</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4397" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4482" />
             <source>Image base URL required</source>
             <translation>Image base URL required</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4400" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4485" />
             <source>base URL</source>
             <translation>base URL</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4401" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4486" />
             <source>image base URL</source>
             <translation>image base URL</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4410" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4495" />
             <source>The selected LLM profile requires this field: {field_name}.</source>
             <translation>The selected LLM profile requires this field: {field_name}.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4418" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4503" />
             <source>Fill URL</source>
             <translation>Fill URL</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4074" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4159" />
             <source>Reset page data</source>
             <translation>Reset page data</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4076" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4161" />
             <source>Reset all data for page "{page}"?
 
 Text boxes, OCR text, translations, masks, inpainting, drawings and result images will be removed. The original image is preserved. Saved data is backed up in the project folder. The current page's undo history will be cleared if it is reset.</source>
@@ -4142,17 +4180,17 @@ Text boxes, OCR text, translations, masks, inpainting, drawings and result image
 Text boxes, OCR text, translations, masks, inpainting, drawings and result images will be removed. The original image is preserved. Saved data is backed up in the project folder. The current page's undo history will be cleared if it is reset.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4103" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4188" />
             <source>Wait for active processing and image saving to finish before resetting page data.</source>
             <translation>Wait for active processing and image saving to finish before resetting page data.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4120" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4205" />
             <source>Failed to reset page data</source>
             <translation>Failed to reset page data</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4136" />
+            <location filename="../../ballontranslator/ui/mainwindow.py" line="4221" />
             <source>Page data reset. Backup: {path}</source>
             <translation>Page data reset. Backup: {path}</translation>
         </message>
@@ -4378,12 +4416,12 @@ qipao,qipao2</translation>
     <context>
         <name>MergeThread</name>
         <message>
-            <location filename="../../ballontranslator/ui/io_thread.py" line="364" />
+            <location filename="../../ballontranslator/ui/io_thread.py" line="402" />
             <source>Region merge failed</source>
             <translation>Region merge failed</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/io_thread.py" line="365" />
+            <location filename="../../ballontranslator/ui/io_thread.py" line="403" />
             <source>Region merge: </source>
             <translation>Region merge: </translation>
         </message>
@@ -4531,7 +4569,7 @@ qipao,qipao2</translation>
         <message>
             <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="14" />
             <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="209" />
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="860" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="905" />
             <source>Delay</source>
             <translation>Delay</translation>
         </message>
@@ -4553,8 +4591,8 @@ qipao,qipao2</translation>
         <message>
             <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="26" />
             <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="215" />
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="866" />
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="962" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="911" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="1007" />
             <source>Max Requests Per Minute</source>
             <translation>Max Requests Per Minute</translation>
         </message>
@@ -4578,8 +4616,8 @@ qipao,qipao2</translation>
             <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="221" />
             <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="281" />
             <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="341" />
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="872" />
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="965" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="917" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="1010" />
             <source>Proxy</source>
             <translation>Proxy</translation>
         </message>
@@ -4602,21 +4640,21 @@ qipao,qipao2</translation>
         <message>
             <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="50" />
             <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="227" />
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="878" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="923" />
             <source>Retry Attempts</source>
             <translation>Retry Attempts</translation>
         </message>
         <message>
             <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="53" />
             <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="230" />
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="881" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="926" />
             <source>Delay between retries in seconds.</source>
             <translation>Delay between retries in seconds.</translation>
         </message>
         <message>
             <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="56" />
             <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="233" />
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="884" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="929" />
             <source>Retry Timeout</source>
             <translation>Retry Timeout</translation>
         </message>
@@ -4644,7 +4682,7 @@ qipao,qipao2</translation>
         </message>
         <message>
             <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="218" />
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="869" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="914" />
             <source>Proxy address used for LLM requests.</source>
             <translation>Proxy address used for LLM requests.</translation>
         </message>
@@ -4659,14 +4697,14 @@ qipao,qipao2</translation>
             <translation>OCR using Google Lens Protobuf API (requests backend)</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="818" />
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="824" />
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="839" />
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="851" />
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="887" />
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="977" />
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="980" />
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="1004" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="863" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="869" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="884" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="896" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="932" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="1022" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="1025" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="1049" />
             <source>delay</source>
             <translation>delay</translation>
         </message>
@@ -4736,8 +4774,8 @@ qipao,qipao2</translation>
         </message>
         <message>
             <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="311" />
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="833" />
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="974" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="878" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="1019" />
             <source>API Key</source>
             <translation>API Key</translation>
         </message>
@@ -4900,7 +4938,7 @@ qipao,qipao2</translation>
             <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="461" />
             <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="551" />
             <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="674" />
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="779" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="824" />
             <source>Confidence Threshold</source>
             <translation>Confidence Threshold</translation>
         </message>
@@ -5102,7 +5140,7 @@ qipao,qipao2</translation>
         <message>
             <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="710" />
             <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="752" />
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="797" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="842" />
             <source>Font Size Multiplier</source>
             <translation>Font Size Multiplier</translation>
         </message>
@@ -5112,12 +5150,12 @@ qipao,qipao2</translation>
             <translation>Font Size Offset</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="776" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="821" />
             <source>IoU Threshold</source>
             <translation>IoU Threshold</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="782" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="827" />
             <source>Detection Size</source>
             <translation>Detection Size</translation>
         </message>
@@ -5134,33 +5172,33 @@ qipao,qipao2</translation>
             <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="467" />
             <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="575" />
             <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="692" />
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="788" />
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="932" />
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="1010" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="833" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="977" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="1055" />
             <source>Device</source>
             <translation>Device</translation>
         </message>
         <message>
             <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="698" />
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="791" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="836" />
             <source>Maximum Font Size</source>
             <translation>Maximum Font Size</translation>
         </message>
         <message>
             <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="704" />
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="794" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="839" />
             <source>Minimum Font Size</source>
             <translation>Minimum Font Size</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="800" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="845" />
             <source>Label</source>
             <translation>Label</translation>
         </message>
         <message>
             <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="149" />
             <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="722" />
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="803" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="848" />
             <source>Mask Dilation Size</source>
             <translation>Mask Dilation Size</translation>
         </message>
@@ -5181,9 +5219,10 @@ qipao,qipao2</translation>
             <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="416" />
             <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="464" />
             <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="572" />
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="785" />
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="929" />
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="1007" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="794" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="830" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="974" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="1052" />
             <source>Processing backend. GPU options are usually faster but require compatible drivers and memory; CPU is slower and uses system RAM.</source>
             <translation>Processing backend. GPU options are usually faster but require compatible drivers and memory; CPU is slower and uses system RAM.</translation>
         </message>
@@ -5632,230 +5671,300 @@ qipao,qipao2</translation>
             <translation>Expands the detected text mask by this many pixels before inpainting. Use 0 to disable dilation; larger values cover more area around glyph edges.</translation>
         </message>
         <message>
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="776" />
+            <source>YSG text boxes with CTD glyph masks. Lines missed by CTD keep their box masks; CTD inference failure falls back to YSG masks. Settings are independent of ysgyolo and ctd.</source>
+            <translation>YSG text boxes with CTD glyph masks. Lines missed by CTD keep their box masks; CTD inference failure falls back to YSG masks. Settings are independent of ysgyolo and ctd.</translation>
+        </message>
+        <message>
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="779" />
+            <source>IoU阈值</source>
+            <translation>IoU阈值</translation>
+        </message>
+        <message>
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="782" />
+            <source>置信度阈值</source>
+            <translation>置信度阈值</translation>
+        </message>
+        <message>
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="785" />
+            <source>CTD Max split batch size</source>
+            <translation>CTD Max split batch size</translation>
+        </message>
+        <message>
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="788" />
+            <source>CTD input size on GPU; CPU uses the fixed 1024 ONNX model.</source>
+            <translation>CTD input size on GPU; CPU uses the fixed 1024 ONNX model.</translation>
+        </message>
+        <message>
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="791" />
+            <source>CTD Detect Size</source>
+            <translation>CTD Detect Size</translation>
+        </message>
+        <message>
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="797" />
+            <source>设备</source>
+            <translation>设备</translation>
+        </message>
+        <message>
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="800" />
+            <source>最大字号</source>
+            <translation>最大字号</translation>
+        </message>
+        <message>
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="803" />
+            <source>最小字号</source>
+            <translation>最小字号</translation>
+        </message>
+        <message>
             <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="806" />
+            <source>字号乘数</source>
+            <translation>字号乘数</translation>
+        </message>
+        <message>
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="809" />
+            <source>标签</source>
+            <translation>标签</translation>
+        </message>
+        <message>
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="812" />
+            <source>掩码扩张尺寸</source>
+            <translation>掩码扩张尺寸</translation>
+        </message>
+        <message>
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="815" />
+            <source>合并文本行</source>
+            <translation>合并文本行</translation>
+        </message>
+        <message>
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="818" />
+            <source>模型路径</source>
+            <translation>模型路径</translation>
+        </message>
+        <message>
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="851" />
             <source>Merge Text Lines</source>
             <translation>Merge Text Lines</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="809" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="854" />
             <source>Model Path</source>
             <translation>Model Path</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="812" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="857" />
             <source>Vertical Text</source>
             <translation>Vertical Text</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="815" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="860" />
             <source>appId</source>
             <translation>appId</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="821" />
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="827" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="866" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="872" />
             <source>token</source>
             <translation>token</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="830" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="875" />
             <source>Return source text as translation</source>
             <translation>Return source text as translation</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="836" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="881" />
             <source>context</source>
             <translation>context</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="842" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="887" />
             <source>formality</source>
             <translation>formality</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="845" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="890" />
             <source>Preserve Formatting</source>
             <translation>Preserve Formatting</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="848" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="893" />
             <source>API URL</source>
             <translation>API URL</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="854" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="899" />
             <source>Translate using the selected text-capable LLM profile.</source>
             <translation>Translate using the selected text-capable LLM profile.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="857" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="902" />
             <source>Delay between LLM requests in seconds.</source>
             <translation>Delay between LLM requests in seconds.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="863" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="908" />
             <source>Global request limit for LLM translation.</source>
             <translation>Global request limit for LLM translation.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="875" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="920" />
             <source>Retries for API or parsing failures.</source>
             <translation>Retries for API or parsing failures.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="890" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="935" />
             <source>api baseurl</source>
             <translation>api baseurl</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="893" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="938" />
             <source>dict path</source>
             <translation>dict path</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="896" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="941" />
             <source>Enlarge small kana to normal size</source>
             <translation>Enlarge small kana to normal size</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="899" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="944" />
             <source>do enlarge small kana</source>
             <translation>do enlarge small kana</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="902" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="947" />
             <source>Force apply the dictionary regardless of whether the terms appear in the original text
  DO NOT CHECK THIS IF YOU ARE NOT SURE WHAT IT MEANS</source>
             <translation>Force apply the dictionary regardless of whether the terms appear in the original text
  DO NOT CHECK THIS IF YOU ARE NOT SURE WHAT IT MEANS</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="905" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="950" />
             <source>force apply dict</source>
             <translation>force apply dict</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="908" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="953" />
             <source>check it if you're running it locally on a single device and encountered a crash due to vram OOM</source>
             <translation>check it if you're running it locally on a single device and encountered a crash due to vram OOM</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="911" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="956" />
             <source>low vram mode</source>
             <translation>low vram mode</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="914" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="959" />
             <source>max tokens</source>
             <translation>max tokens</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="917" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="962" />
             <source>repeat detect threshold</source>
             <translation>repeat detect threshold</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="920" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="965" />
             <source>retry attempts</source>
             <translation>retry attempts</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="923" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="968" />
             <source>timeout</source>
             <translation>timeout</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="926" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="971" />
             <source>version</source>
             <translation>version</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="935" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="980" />
             <source>Translate every selected page with Google or DeepL first, then review and refine all drafts with the selected local Ollama text profile.</source>
             <translation>Translate every selected page with Google or DeepL first, then review and refine all drafts with the selected local Ollama text profile.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="938" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="983" />
             <source>DeepL API Key</source>
             <translation>DeepL API Key</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="941" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="986" />
             <source>Ollama Request Delay</source>
             <translation>Ollama Request Delay</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="944" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="989" />
             <source>Use Draft If Ollama Fails</source>
             <translation>Use Draft If Ollama Fails</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="947" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="992" />
             <source>Delay after machine translation in seconds.</source>
             <translation>Delay after machine translation in seconds.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="950" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="995" />
             <source>First-Step Delay</source>
             <translation>First-Step Delay</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="953" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="998" />
             <source>First-Step Translator</source>
             <translation>First-Step Translator</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="956" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="1001" />
             <source>Google Auto-Detect Source Language</source>
             <translation>Google Auto-Detect Source Language</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="959" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="1004" />
             <source>Global request limit for Ollama refinement.</source>
             <translation>Global request limit for Ollama refinement.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="968" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="1013" />
             <source>Ollama Retry Attempts</source>
             <translation>Ollama Retry Attempts</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="971" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="1016" />
             <source>Ollama Retry Timeout</source>
             <translation>Ollama Retry Timeout</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="983" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="1028" />
             <source>Select the translation service from the FOSWLY library.</source>
             <translation>Select the translation service from the FOSWLY library.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="986" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="1031" />
             <source>service</source>
             <translation>service</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="989" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="1034" />
             <source>API Key for Yandex.Cloud. If empty, a keyless method will be attempted.</source>
             <translation>API Key for Yandex.Cloud. If empty, a keyless method will be attempted.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="992" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="1037" />
             <source>Yandex Cloud API Key</source>
             <translation>Yandex Cloud API Key</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="995" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="1040" />
             <source>DAT Path</source>
             <translation>DAT Path</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="998" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="1043" />
             <source>J2KEngine.dll Path</source>
             <translation>J2KEngine.dll Path</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="1001" />
+            <location filename="../../ballontranslator/ui/_generated/module_param_dialog_i18n_catalog.py" line="1046" />
             <source>ehnd-kor.dll Path (optional)</source>
             <translation>ehnd-kor.dll Path (optional)</translation>
         </message>
@@ -5931,12 +6040,12 @@ qipao,qipao2</translation>
     <context>
         <name>ModuleSettingsWidget</name>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="595" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="596" />
             <source>Module</source>
             <translation>Module</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/configpanel.py" line="607" />
+            <location filename="../../ballontranslator/ui/configpanel.py" line="608" />
             <source>No configurable settings.</source>
             <translation>No configurable settings.</translation>
         </message>
@@ -6037,7 +6146,7 @@ qipao,qipao2</translation>
     <context>
         <name>PageResetDialog</name>
         <message>
-            <location filename="../../ballontranslator/ui/io_thread.py" line="187" />
+            <location filename="../../ballontranslator/ui/io_thread.py" line="225" />
             <source>Resetting page data...</source>
             <translation>Resetting page data...</translation>
         </message>
@@ -7616,118 +7725,118 @@ Then restart Photoshop. Explorer will now open the source file and destination l
     <context>
         <name>ShadowEffectCard</name>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1126" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1147" />
             <source>Shadow</source>
             <translation>Shadow</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1159" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1180" />
             <source>Shadow Type</source>
             <translation>Shadow Type</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1164" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1185" />
             <source>Drop</source>
             <translation>Drop</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1165" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1186" />
             <source>Inner</source>
             <translation>Inner</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1166" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1187" />
             <source>Long / Extrude</source>
             <translation>Long / Extrude</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1185" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1206" />
             <source>Opacity</source>
             <translation>Opacity</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1189" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1210" />
             <source>Angle</source>
             <translation>Angle</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1193" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1214" />
             <source>Drag to set shadow angle</source>
             <translation>Drag to set shadow angle</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1194" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1215" />
             <source>Shadow Angle</source>
             <translation>Shadow Angle</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1211" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1232" />
             <source>Distance</source>
             <translation>Distance</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1216" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1237" />
             <source>Blur</source>
             <translation>Blur</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1221" />
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1336" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1242" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1357" />
             <source>Spread</source>
             <translation>Spread</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1226" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1247" />
             <source>Shadow Blend</source>
             <translation>Shadow Blend</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1241" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1262" />
             <source>Fill</source>
             <translation>Fill</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1250" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1271" />
             <source>Shadow Fill</source>
             <translation>Shadow Fill</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1254" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1275" />
             <source>Solid</source>
             <translation>Solid</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1256" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1277" />
             <source>Gradient</source>
             <translation>Gradient</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1334" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1355" />
             <source>Choke</source>
             <translation>Choke</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1355" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1376" />
             <source>Edit Shadow Gradient</source>
             <translation>Edit Shadow Gradient</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1357" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1378" />
             <source>Choose Shadow Color</source>
             <translation>Choose Shadow Color</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1466" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1487" />
             <source>Shadow Color</source>
             <translation>Shadow Color</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1161" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1182" />
             <source>Choose a drop shadow, an inner shadow, or a long extruded shadow.</source>
             <translation>Choose a drop shadow, an inner shadow, or a long extruded shadow.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1251" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1272" />
             <source>Choose a solid color or linear gradient for this effect</source>
             <translation>Choose a solid color or linear gradient for this effect</translation>
         </message>
@@ -7789,77 +7898,77 @@ Then restart Photoshop. Explorer will now open the source file and destination l
     <context>
         <name>StrokeEffectCard</name>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="818" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="839" />
             <source>Stroke</source>
             <translation>Stroke</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="852" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="873" />
             <source>Stroke Position</source>
             <translation>Stroke Position</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="857" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="878" />
             <source>Inside</source>
             <translation>Inside</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="858" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="879" />
             <source>Center</source>
             <translation>Center</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="859" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="880" />
             <source>Outside</source>
             <translation>Outside</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="878" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="899" />
             <source>Width</source>
             <translation>Width</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="882" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="903" />
             <source>Opacity</source>
             <translation>Opacity</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="886" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="907" />
             <source>Stroke Blend</source>
             <translation>Stroke Blend</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="892" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="913" />
             <source>Fill</source>
             <translation>Fill</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="901" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="922" />
             <source>Stroke Fill</source>
             <translation>Stroke Fill</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="905" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="926" />
             <source>Solid</source>
             <translation>Solid</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="906" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="927" />
             <source>Gradient</source>
             <translation>Gradient</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1077" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1098" />
             <source>Stroke Color</source>
             <translation>Stroke Color</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="902" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="923" />
             <source>Choose a solid color or linear gradient for this effect</source>
             <translation>Choose a solid color or linear gradient for this effect</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="854" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="875" />
             <source>Place the stroke inside, centered on, or outside the glyph edge.</source>
             <translation>Place the stroke inside, centered on, or outside the glyph edge.</translation>
         </message>
@@ -7867,37 +7976,37 @@ Then restart Photoshop. Explorer will now open the source file and destination l
     <context>
         <name>SyntheticBoldEffectCard</name>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="694" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="715" />
             <source>Synthetic Bold</source>
             <translation>Synthetic Bold</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="697" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="718" />
             <source>Expand glyphs before all other effects, without changing font weight or spacing. X and Y are percentages of font size.</source>
             <translation>Expand glyphs before all other effects, without changing font weight or spacing. X and Y are percentages of font size.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="705" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="726" />
             <source>Synthetic Bold Shape</source>
             <translation>Synthetic Bold Shape</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="706" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="727" />
             <source>Rectangle</source>
             <translation>Rectangle</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="707" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="728" />
             <source>Ellipse</source>
             <translation>Ellipse</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="725" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="746" />
             <source>X</source>
             <translation>X</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="729" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="750" />
             <source>Y</source>
             <translation>Y</translation>
         </message>
@@ -8065,138 +8174,173 @@ Then restart Photoshop. Explorer will now open the source file and destination l
         </message>
         <message>
             <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="115" />
+            <source>Ink Brush</source>
+            <translation>Ink Brush</translation>
+        </message>
+        <message>
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="118" />
+            <source>Start Density</source>
+            <translation>Start Density</translation>
+        </message>
+        <message>
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="121" />
+            <source>End Density</source>
+            <translation>End Density</translation>
+        </message>
+        <message>
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="124" />
+            <source>Gradient Direction</source>
+            <translation>Gradient Direction</translation>
+        </message>
+        <message>
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="127" />
+            <source>Streak Direction</source>
+            <translation>Streak Direction</translation>
+        </message>
+        <message>
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="130" />
+            <source>Grain Size</source>
+            <translation>Grain Size</translation>
+        </message>
+        <message>
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="133" />
+            <source>Streak</source>
+            <translation>Streak</translation>
+        </message>
+        <message>
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="136" />
             <source>Amount</source>
             <translation>Amount</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="118" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="139" />
             <source>Color</source>
             <translation>Color</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="121" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="142" />
             <source>Monochrome</source>
             <translation>Monochrome</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="124" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="145" />
             <source>Seed</source>
             <translation>Seed</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="127" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="148" />
             <source>Size</source>
             <translation>Size</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="130" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="151" />
             <source>Hardness</source>
             <translation>Hardness</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="133" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="154" />
             <source>Radius</source>
             <translation>Radius</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="136" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="157" />
             <source>Threshold</source>
             <translation>Threshold</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="139" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="160" />
             <source>Intensity</source>
             <translation>Intensity</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="142" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="163" />
             <source>Shift</source>
             <translation>Shift</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="145" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="166" />
             <source>Block Size</source>
             <translation>Block Size</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="148" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="169" />
             <source>Activity</source>
             <translation>Activity</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="151" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="172" />
             <source>RGB Split</source>
             <translation>RGB Split</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="360" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="381" />
             <source>Long / Extrude</source>
             <translation>Long / Extrude</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="397" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="418" />
             <source>Normal</source>
             <translation>Normal</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="401" />
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="405" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="422" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="426" />
             <source>Darken</source>
             <translation>Darken</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="407" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="428" />
             <source>Multiply</source>
             <translation>Multiply</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="411" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="432" />
             <source>Color Burn</source>
             <translation>Color Burn</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="415" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="436" />
             <source>Linear Burn</source>
             <translation>Linear Burn</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="419" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="440" />
             <source>Darker Color</source>
             <translation>Darker Color</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="426" />
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="431" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="447" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="452" />
             <source>Lighten</source>
             <translation>Lighten</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="434" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="455" />
             <source>Screen</source>
             <translation>Screen</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="436" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="457" />
             <source>Color Dodge</source>
             <translation>Color Dodge</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="440" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="461" />
             <source>Linear Dodge (Add)</source>
             <translation>Linear Dodge (Add)</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="446" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="467" />
             <source>Lighter Color</source>
             <translation>Lighter Color</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="504" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="525" />
             <source>Blends with earlier output in the text-effect stack, not the page image or backdrop.</source>
             <translation>Blends with earlier output in the text-effect stack, not the page image or backdrop.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="513" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="534" />
             <source>Blend</source>
             <translation>Blend</translation>
         </message>
@@ -8342,88 +8486,88 @@ Then restart Photoshop. Explorer will now open the source file and destination l
     <context>
         <name>TextFillEffectCard</name>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1839" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1860" />
             <source>Gradient</source>
             <translation>Gradient</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1842" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1863" />
             <source>Texture</source>
             <translation>Texture</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1910" />
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2079" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1931" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2100" />
             <source>Choose Texture Image</source>
             <translation>Choose Texture Image</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1914" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1935" />
             <source>Image</source>
             <translation>Image</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1924" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1945" />
             <source>Texture Mapping</source>
             <translation>Texture Mapping</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1930" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1951" />
             <source>Fill</source>
             <translation>Fill</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1931" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1952" />
             <source>Fit</source>
             <translation>Fit</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1932" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1953" />
             <source>Crop</source>
             <translation>Crop</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1933" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1954" />
             <source>Tile</source>
             <translation>Tile</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1940" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1961" />
             <source>Mapping</source>
             <translation>Mapping</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1943" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1964" />
             <source>Scale</source>
             <translation>Scale</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1948" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1969" />
             <source>Opacity</source>
             <translation>Opacity</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1963" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1984" />
             <source>{effect} Blend</source>
             <translation>{effect} Blend</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2022" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2043" />
             <source>Choose an image for this Texture</source>
             <translation>Choose an image for this Texture</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2023" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2044" />
             <source>No Texture Image Selected</source>
             <translation>No Texture Image Selected</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2030" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="2051" />
             <source>Missing: {name}</source>
             <translation>Missing: {name}</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1927" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="1948" />
             <source>Stretch, fit, crop, or tile the image within the text bounds.</source>
             <translation>Stretch, fit, crop, or tile the image within the text bounds.</translation>
         </message>
@@ -9494,12 +9638,12 @@ Status: {status}</translation>
     <context>
         <name>UpdateReleaseDialog</name>
         <message>
-            <location filename="../../ballontranslator/ui/update_dialog.py" line="139" />
+            <location filename="../../ballontranslator/ui/update_dialog.py" line="141" />
             <source>Update Available</source>
             <translation>Update Available</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/update_dialog.py" line="167" />
+            <location filename="../../ballontranslator/ui/update_dialog.py" line="169" />
             <source>A new version is available</source>
             <translation>A new version is available</translation>
         </message>
@@ -9514,32 +9658,32 @@ Status: {status}</translation>
             <translation>Updates and release notes are provided by %1.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/update_dialog.py" line="236" />
+            <location filename="../../ballontranslator/ui/update_dialog.py" line="232" />
             <source>What's new</source>
             <translation>What's new</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/update_dialog.py" line="265" />
+            <location filename="../../ballontranslator/ui/update_dialog.py" line="261" />
             <source>No release notes.</source>
             <translation>No release notes.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/update_dialog.py" line="279" />
+            <location filename="../../ballontranslator/ui/update_dialog.py" line="275" />
             <source>Updating will restart the app.</source>
             <translation>Updating will restart the app.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/update_dialog.py" line="293" />
+            <location filename="../../ballontranslator/ui/update_dialog.py" line="289" />
             <source>Cancel</source>
             <translation>Cancel</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/update_dialog.py" line="298" />
+            <location filename="../../ballontranslator/ui/update_dialog.py" line="294" />
             <source>Update</source>
             <translation>Update</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/update_dialog.py" line="298" />
+            <location filename="../../ballontranslator/ui/update_dialog.py" line="294" />
             <source>Close</source>
             <translation>Close</translation>
         </message>
@@ -9597,7 +9741,7 @@ Status: {status}</translation>
 </translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="550" />
+            <location filename="../../ballontranslator/ui/text_engine/effects/cards.py" line="571" />
             <source>Images (*.png *.jpg *.jpeg *.webp *.bmp *.jxl)</source>
             <translation>Images (*.png *.jpg *.jpeg *.webp *.bmp *.jxl)</translation>
         </message>

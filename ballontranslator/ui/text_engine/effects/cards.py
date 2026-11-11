@@ -112,6 +112,27 @@ def _filter_ui_text(spec: FilterSpec, text: str) -> str:
         'Glitch': lambda: QCoreApplication.translate(
             'TextEffectPanel', 'Glitch'
         ),
+        'Ink Brush': lambda: QCoreApplication.translate(
+            'TextEffectPanel', 'Ink Brush'
+        ),
+        'Start Density': lambda: QCoreApplication.translate(
+            'TextEffectPanel', 'Start Density'
+        ),
+        'End Density': lambda: QCoreApplication.translate(
+            'TextEffectPanel', 'End Density'
+        ),
+        'Gradient Direction': lambda: QCoreApplication.translate(
+            'TextEffectPanel', 'Gradient Direction'
+        ),
+        'Streak Direction': lambda: QCoreApplication.translate(
+            'TextEffectPanel', 'Streak Direction'
+        ),
+        'Grain Size': lambda: QCoreApplication.translate(
+            'TextEffectPanel', 'Grain Size'
+        ),
+        'Streak': lambda: QCoreApplication.translate(
+            'TextEffectPanel', 'Streak'
+        ),
         'Amount': lambda: QCoreApplication.translate(
             'TextEffectPanel', 'Amount'
         ),
@@ -3225,6 +3246,9 @@ class AlphaMaskCard(_EffectCard):
         size_layout.setSpacing(8)
         size_layout.addWidget(self.size_label)
         size_layout.addWidget(self.diameter_editor, 1)
+        size_widget.setToolTip(
+            self.tr('Alt+drag on the canvas to resize the brush.')
+        )
 
         self.clear_button = QToolButton(self)
         self.clear_button.setObjectName('TextAlphaMaskClearButton')

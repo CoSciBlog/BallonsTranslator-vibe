@@ -53,6 +53,9 @@ class PairWidgetInteractionTest(unittest.TestCase):
                 (args, kwargs)
             ),
             cancel_text_transform_edits_for_scene_change=lambda: None,
+            text_transform_session=SimpleNamespace(
+                _sync_transform_controller=lambda: None,
+            ),
         )
         self.manager = _ManagerHarness()
         self.manager.app = self.app
@@ -64,6 +67,7 @@ class PairWidgetInteractionTest(unittest.TestCase):
         self.manager.formatpanel = formatpanel
         self.manager._text_move_snapshot = {}
         self.manager.hovering_transwidget = None
+        self.manager.clear_benchmark_preview = lambda: None
         for name in (
             "_update_selection_panels",
             "clearSceneTextitems",

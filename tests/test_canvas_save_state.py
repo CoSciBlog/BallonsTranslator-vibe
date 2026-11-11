@@ -1,7 +1,11 @@
+import gc
 import os
 import tempfile
+import threading
 import unittest
 import weakref
+from itertools import product
+from types import MethodType
 from unittest.mock import Mock, patch
 
 import numpy as np
@@ -9,21 +13,29 @@ import numpy as np
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 
 from PIL import Image
-from qtpy.QtCore import QCoreApplication, QEvent, Qt
-from qtpy.QtGui import QColor, QImage, QTextCursor
+from qtpy.QtCore import QCoreApplication, QEvent, QMimeData, QPoint, QPointF, Qt, QTimer
+from qtpy.QtGui import QColor, QDragEnterEvent, QDropEvent, QImage, QTextCursor
 from qtpy.QtTest import QTest
-from qtpy.QtWidgets import QApplication, QHBoxLayout, QWidget
+from qtpy.QtWidgets import QApplication, QHBoxLayout, QListWidget, QStackedWidget, QTextEdit, QWidget
 
 from ballontranslator.ui import shared_widget as SW
 from ballontranslator.ui.canvas import Canvas
-from ballontranslator.ui.drawing_commands import RunBlkTransCommand, StrokeItemUndoCommand
+from ballontranslator.ui.drawing_commands import InpaintUndoCommand, RunBlkTransCommand, StrokeItemUndoCommand
+from ballontranslator.ui.custom_widget import ProgressMessageBox
+from ballontranslator.ui.io_thread import ImgSaveThread
 from ballontranslator.ui.mainwindow import MainWindow
+from ballontranslator.ui.mainwindowbars import BottomBar
+from ballontranslator.ui.misc import pixmap2ndarray
+from ballontranslator.ui.module_manager import ModuleManager
 from ballontranslator.ui.text_engine.editing.manager import (
     SceneTextManager, SceneTextReplacementReason, TextPanel,
 )
 from ballontranslator.ui.text_engine.editing.widgets import SourceTextEdit
+from ballontranslator.ui.text_engine.transforms import grid_control
+from ballontranslator.ui.text_engine.transforms.controls import TransformParameterPanel
 from ballontranslator.utils import config as C, shared
 from ballontranslator.utils.fontformat import FontFormat
+from ballontranslator.utils.io_utils import imread, imwrite
 from ballontranslator.utils.proj_imgtrans import ProjImgTrans
 from ballontranslator.utils.textblock import TextBlock
 
@@ -74,6 +86,10 @@ class CanvasSaveStateTests(unittest.TestCase):
         self.host.canvas = self.canvas
         self.host.opening_dir = False
         self.host._llm_context_dirty = False
+        self.host.benchmark_results_widget = Mock()
+        self.host.benchmark_results_widget.selected_run_index.return_value = -1
+        self.host._apply_translation_benchmark_preview = Mock()
+        self.host._update_project_title = Mock()
         # Exercise the actual page-change dirty check; isolate image rendering.
         self.host.saveCurrentPage = Mock(side_effect=self._save_page)
         self._save_page()
@@ -115,6 +131,702 @@ class CanvasSaveStateTests(unittest.TestCase):
         edit.setFocus()
         self.app.processEvents()
         return edit
+
+    def _add_transform(self, kind: str) -> TransformParameterPanel:
+        self.panel.formatpanel.text_transform_session.add_transform(kind)
+        panel = self.panel.formatpanel.texttransform_panel
+        panel.set_expend_area(True, set_config=False)
+        self.host.resize(1200, 900)
+        self.app.processEvents()
+        return panel.transform_panels[0]
+
+    def _drag_canvas(self, start: QPoint, end: QPoint) -> None:
+        viewport = self.canvas.gv.viewport()
+        QTest.mousePress(viewport, Qt.MouseButton.LeftButton,
+                         Qt.KeyboardModifier.NoModifier, start)
+        QTest.mouseMove(viewport, end)
+        QTest.mouseRelease(viewport, Qt.MouseButton.LeftButton,
+                           Qt.KeyboardModifier.NoModifier, end)
+        self.app.processEvents()
+
+    def test_transform_enter_keeps_focus_and_both_controls(self) -> None:
+        control = self._add_transform('projective').controls['rotation_x']
+        initial = self.item.blk.fontformat.text_transform
+        control.editor.setFocus()
+        control.editor.selectAll()
+        QTest.keyClicks(control.editor, '12')
+        self.assertTrue(self.canvas.txtblkProjectiveControl.isVisible())
+        self.assertEqual(self.item.blk.fontformat.text_transform, initial)
+        QTest.keyClick(control.editor, Qt.Key.Key_Return)
+        changed = self.item.blk.fontformat.text_transform
+        self.assertEqual(changed[0].rotation_x, 12)
+        self.assertTrue(control.editor.hasFocus())
+        self.assertTrue(self.canvas.txtblkShapeControl.isVisible())
+        self.assertTrue(self.canvas.txtblkProjectiveControl.isVisible())
+        self.assertEqual(self.panel.formatpanel.text_transform_session.selected_index, 0)
+        self.canvas.undo_textedit()
+        self.assertEqual(self.item.blk.fontformat.text_transform, initial)
+        self.canvas.redo_textedit()
+        self.assertEqual(self.item.blk.fontformat.text_transform, changed)
+        control.editor.selectAll()
+        QTest.keyClicks(control.editor, '15')
+        self.assertTrue(self.canvas.txtblkProjectiveControl.isVisible())
+        QTest.keyClick(control.editor, Qt.Key.Key_Escape)
+        self.assertEqual(self.item.blk.fontformat.text_transform, changed)
+
+    def test_transform_panel_drag_keeps_both_controls(self) -> None:
+        control = self._add_transform('grid').controls['horizontal_divisions']
+        initial = self.item.blk.fontformat.text_transform
+        label = control.label
+        QTest.mousePress(label, Qt.MouseButton.LeftButton)
+        label.size_ctrl_changed.emit(8)
+        self.assertTrue(self.canvas.txtblkGridControl.isVisible())
+        self.assertEqual(self.item.blk.fontformat.text_transform, initial)
+        QTest.mouseRelease(label, Qt.MouseButton.LeftButton)
+        changed = self.item.blk.fontformat.text_transform
+        self.assertNotEqual(changed, initial)
+        self.assertTrue(self.canvas.txtblkGridControl.isVisible())
+        self.assertTrue(self.canvas.txtblkShapeControl.isVisible())
+        self.assertEqual(self.panel.formatpanel.text_transform_session.selected_index, 0)
+        self.canvas.undo_textedit()
+        self.assertEqual(self.item.blk.fontformat.text_transform, initial)
+        self.canvas.redo_textedit()
+        self.assertEqual(self.item.blk.fontformat.text_transform, changed)
+
+    def test_pending_transform_value_preserves_clicked_canvas_handle(self) -> None:
+        session = self.panel.formatpanel.text_transform_session
+        cases = (
+            ('projective', 'rotation_x', '12'),
+            ('projective', 'rotation_x', '0'),
+            ('grid', 'horizontal_divisions', '2'),
+            ('grid', 'horizontal_divisions', '1'),
+        )
+        for kind, parameter, value in cases:
+            with self.subTest(kind=kind, value=value):
+                control = self._add_transform(kind).controls[parameter]
+                control.editor.setFocus()
+                control.editor.selectAll()
+                QTest.keyClicks(control.editor, value)
+                self.app.processEvents()
+                if kind == 'projective':
+                    overlay = self.canvas.txtblkProjectiveControl
+                    point = overlay.mapToScene(
+                        overlay.rings['z'].path().pointAtPercent(0.0)
+                    )
+                else:
+                    overlay = self.canvas.txtblkGridControl
+                    point = overlay.handles[0].scenePos()
+                view = self.canvas.gv
+                view.centerOn(overlay)
+                self.app.processEvents()
+                start = view.mapFromScene(point)
+                self.assertTrue(view.viewport().rect().contains(start))
+                self.assertTrue(control.editor.hasFocus())
+                before_position = QPointF(self.item.pos())
+                before_angle = self.item.rotation()
+                self._drag_canvas(start, start + QPoint(20, 20))
+                self.assertEqual(self.item.pos(), before_position)
+                self.assertEqual(self.item.rotation(), before_angle)
+                transform = self.item.blk.fontformat.text_transform[0]
+                self.assertEqual(getattr(transform, parameter), int(value))
+                if kind == 'projective':
+                    self.assertNotEqual(transform.rotation_z, 0)
+                else:
+                    self.assertNotEqual(transform.control_points[0], (0, 0))
+                self.canvas.undo_textedit()
+                transform = self.item.blk.fontformat.text_transform[0]
+                self.assertEqual(getattr(transform, parameter), int(value))
+                if kind == 'projective':
+                    self.assertEqual(transform.rotation_z, 0)
+                else:
+                    self.assertEqual(transform.control_points[0], (0, 0))
+                session.remove_transform(0)
+
+    def test_text_editing_suspends_gizmo_without_deselecting_card(self) -> None:
+        session = self.panel.formatpanel.text_transform_session
+        for kind in ('projective', 'grid'):
+            with self.subTest(kind=kind):
+                self._add_transform(kind)
+                overlay = self.canvas.active_text_transform_control()
+                view = self.canvas.gv
+                view.centerOn(overlay)
+                self.app.processEvents()
+                self.item.startEdit()
+                self.app.processEvents()
+                self.assertTrue(self.item.isEditing())
+                self.assertEqual(session.selected_index, 0)
+                self.assertFalse(overlay.isVisible())
+                before = self.item.toPlainText()
+                view.setFocus()
+                QTest.keyClicks(view.viewport(), 'gsr')
+                self.assertNotEqual(self.item.toPlainText(), before)
+                self.assertFalse(overlay.isVisible())
+                self.item.endEdit(keep_focus=False)
+                self.assertEqual(session.selected_index, 0)
+                self.assertTrue(overlay.isVisible())
+                self.assertTrue(self.canvas.txtblkShapeControl.isVisible())
+                self.assertTrue(all(handle.isVisible() for handle in
+                                    self.canvas.txtblkShapeControl.ctrlblock_group))
+                session.remove_transform(0)
+
+    def test_rectangle_gestures_keep_selected_transform(self) -> None:
+        session = self.panel.formatpanel.text_transform_session
+        for kind in ('projective', 'grid'):
+            self._add_transform(kind)
+            overlay = self.canvas.active_text_transform_control()
+            view = self.canvas.gv
+            view.centerOn(overlay)
+            self.app.processEvents()
+            for gesture in ('resize', 'rotate'):
+                with self.subTest(kind=kind, gesture=gesture):
+                    shape = self.canvas.txtblkShapeControl
+                    handle = shape.ctrlblock_group[1]
+                    local = handle.visible_rect.center()
+                    if gesture == 'rotate':
+                        local.setX(handle.rect().right() - 2)
+                    point = handle.mapToScene(local)
+                    if kind == 'projective':
+                        self.assertTrue(any(ring.contains(ring.mapFromScene(point))
+                                            for ring in overlay.rings.values()))
+                    start = view.mapFromScene(point)
+                    initial = self.item.blk.fontformat.text_transform
+                    before = (self.item.rotation(), tuple(self.item.absBoundingRect()))
+                    self._drag_canvas(start, start + QPoint(20, -20))
+                    after = (self.item.rotation(), tuple(self.item.absBoundingRect()))
+                    self.assertNotEqual(after, before)
+                    self.assertEqual(after[0] == before[0], gesture == 'resize')
+                    self.assertEqual(self.item.blk.fontformat.text_transform, initial)
+                    self.assertEqual(session.selected_index, 0)
+                    self.assertTrue(overlay.isVisible())
+                    self.assertTrue(shape.isVisible())
+                    self.canvas.undo_textedit()
+                    self.assertEqual((self.item.rotation(),
+                                      tuple(self.item.absBoundingRect())), before)
+            session.remove_transform(0)
+
+    def test_save_preserves_text_editing_and_selected_eraser(self) -> None:
+        self.project.inpainted_array = self.project.img_array.copy()
+        self.canvas.updateCanvas()
+        self.item.setSelected(True)
+        self.manager._update_selection_panels([self.item])
+        self.host.st_manager = self.manager
+        self.host.imgtrans_proj = self.project
+        self.host.rightComicTransStackPanel = Mock()
+        self.host.rightComicTransStackPanel.isHidden.return_value = False
+        self.host.imsave_thread = Mock()
+        session = self.panel.formatpanel.text_transform_session
+        eraser = self.panel.formatpanel.texteffect_panel.mask_brush_button
+        for kind, erasing in product(('projective', 'grid'), (False, True)):
+            with self.subTest(kind=kind, erasing=erasing):
+                self._add_transform(kind)
+                overlay = self.canvas.active_text_transform_control()
+                self.item.startEdit()
+                self.assertTrue(self.item.isEditing())
+                if erasing:
+                    eraser.click()
+                    self.assertTrue(self.canvas.alpha_mask_edit_session.active)
+                with (
+                    patch.object(C.pcfg, 'imgtrans_textblock', False),
+                    patch.object(grid_control, 'GridControlPointItem',
+                                 wraps=grid_control.GridControlPointItem) as handles,
+                ):
+                    MainWindow.saveCurrentPage(self.host, restore_interface=True)
+                    handles.assert_not_called()
+                self.app.processEvents()
+                self.assertTrue(self.item.isEditing())
+                self.assertEqual(session.selected_index, 0)
+                self.assertFalse(overlay.isVisible())
+                self.assertEqual(self.canvas.alpha_mask_edit_session.active, erasing)
+                self.item.endEdit()
+                self.assertEqual(overlay.isVisible(), not erasing)
+                self.canvas.alpha_mask_edit_session.deactivate()
+                session.remove_transform(0)
+
+    def _setup_render_pipeline(self) -> ImgSaveThread:
+        self.host.imgtrans_proj = self.project
+        self.host.st_manager = self.manager
+        self.host.textPanel = self.panel
+        self.host.backup_blkstyles = []
+        self.host._run_imgtrans_wo_textstyle_update = True
+        self.host.save_on_page_changed = True
+        self.host.rightComicTransStackPanel = self.panel
+        self.host.bottomBar = Mock()
+        self.host.bottomBar.textblockChecker.isChecked.return_value = False
+        self.host.llmContextEditor = Mock()
+        self.host.titleBar = Mock()
+        self.host.drawingPanel = Mock()
+        self.host.pageList = QListWidget(self.host)
+        self.host.pageList.addItems(self.project.pages)
+        self.host.pageList.setCurrentRow(0)
+        self.host.imsave_thread = writer = ImgSaveThread(self.host)
+        self.host.module_manager = ModuleManager(self.project, self.host)
+        self.host.module_manager.terminateRunningThread = Mock()
+        self.host.module_manager.handle_page_changed = Mock()
+        for name in (
+            'saveCurrentPage', 'conditional_save', 'pageListCurrentItemChanged',
+            'on_pagtrans_finished', 'postprocess_translations',
+            '_save_before_render',
+        ):
+            setattr(self.host, name, MethodType(getattr(MainWindow, name), self.host))
+        self.host.pageList.currentItemChanged.connect(self.host.pageListCurrentItemChanged)
+        self.host.module_manager.page_trans_finished.connect(self.host.on_pagtrans_finished)
+        return writer
+
+    def _check_render_preserves_manual_edits(
+        self, page: str, *, pending_save: bool = False, render_only: bool = True,
+    ) -> None:
+        writer = self._setup_render_pipeline()
+        with patch.multiple(
+            C.pcfg, intermediate_imgsave_ext='.png', imgsave_ext='.png',
+            imgtrans_textblock=False,
+        ), patch.multiple(
+            C.pcfg.module, enable_detect=render_only, enable_ocr=render_only,
+            enable_translate=render_only, enable_inpaint=render_only,
+        ):
+            if page != '01.png':
+                self.project.pages[page] = [self.project.pages['01.png'].pop()]
+                self.host.pageList.setCurrentRow(self.project.pagename2idx(page))
+            self.item = self.manager.textblk_item_list[0]
+            self.project.inpainted_array[:] = 210
+            self.project.mask_array[:] = 255
+            self.project.save_inpainted(page, self.project.inpainted_array)
+            self.project.save_mask(page, self.project.mask_array)
+            self.canvas.updateCanvas()
+            # Restore one region, erase another, and paint a translucent stroke.
+            for x, color, mask in ((10, 255, 0), (30, 90, 255)):
+                self.canvas.push_draw_command(InpaintUndoCommand(
+                    self.canvas, np.full((10, 10, 3), color, np.uint8),
+                    np.full((10, 10), mask, np.uint8), [x, 150, x + 10, 160],
+                ))
+            stroke = QImage(10, 10, QImage.Format.Format_ARGB32_Premultiplied)
+            stroke.fill(QColor(200, 30, 50, 128))
+            self.canvas.push_draw_command(StrokeItemUndoCommand(
+                self.canvas.drawingLayer, (50, 150, 10, 10), stroke,
+            ))
+            self.item.setPos(24, 16)
+            self.item.setPlainText('Manually edited translation')
+            expected_rect = self.item.absBoundingRect()
+            expected_mask = self.project.mask_array.copy()
+            expected = pixmap2ndarray(self.canvas.render_result_img(), keep_alpha=False)
+
+            started = threading.Event()
+            release = threading.Event()
+            wait = writer.wait
+            timer = QTimer(self.host)
+            timer.setSingleShot(True)
+            timer.timeout.connect(release.set)
+
+            def delayed_write(*args, **kwargs) -> None:
+                started.set()
+                if not release.wait(5):
+                    raise TimeoutError('Image save was not released')
+                imwrite(*args, **kwargs)
+
+            with patch('ballontranslator.ui.io_thread.imwrite', side_effect=delayed_write), \
+                    patch.object(writer, 'saveImg', wraps=writer.saveImg) as enqueue:
+                try:
+                    if pending_save:
+                        self.host.saveCurrentPage()
+                        self.assertTrue(started.wait(5))
+                        self.assertFalse(self.canvas.projstate_unsaved)
+                        enqueue.reset_mock()
+                    timer.start(10)
+                    MainWindow.on_run_imgtrans(self.host, render_only=render_only)
+                    self.assertTrue(release.is_set(), 'Qt must keep processing events while saving')
+                finally:
+                    release.set()
+                    self.assertTrue(wait(5000))
+
+                paths = [call.args[0] for call in enqueue.call_args_list]
+                self.assertEqual(paths.count(self.project.get_result_path(page)), 1)
+                self.assertEqual(paths.count(self.project.get_inpainted_path(page)), int(not pending_save))
+                self.assertEqual(paths.count(self.project.get_mask_path(page)), int(not pending_save))
+
+            np.testing.assert_array_equal(imread(self.project.get_result_path(page)), expected)
+            self.host.pageList.setCurrentRow(self.project.pagename2idx(page))
+            np.testing.assert_array_equal(self.project.mask_array, expected_mask)
+            np.testing.assert_array_equal(self.project.inpainted_array[140:], expected[140:])
+            np.testing.assert_array_equal(
+                pixmap2ndarray(self.canvas.render_result_img(), keep_alpha=False), expected,
+            )
+            self.assertEqual(self.manager.textblk_item_list[0].absBoundingRect(), expected_rect)
+            reloaded = ProjImgTrans(self.directory.name)
+            reloaded.set_current_img(page)
+            np.testing.assert_array_equal(reloaded.mask_array, expected_mask)
+            np.testing.assert_array_equal(reloaded.inpainted_array[140:], expected[140:])
+            self.assertTrue(np.all(reloaded.img_array == 255))
+
+    def test_render_only_preserves_manual_edits_on_first_page(self) -> None:
+        self._check_render_preserves_manual_edits('01.png')
+
+    def test_render_only_preserves_manual_edits_on_later_page(self) -> None:
+        self._check_render_preserves_manual_edits('02.png')
+
+    def test_render_only_waits_for_pending_save_on_clean_page(self) -> None:
+        self._check_render_preserves_manual_edits('01.png', pending_save=True)
+
+    def test_render_with_all_modules_disabled_preserves_manual_edits(self) -> None:
+        self._check_render_preserves_manual_edits('01.png', render_only=False)
+
+    def test_render_aborts_on_save_failure_and_can_retry(self) -> None:
+        writer = self._setup_render_pipeline()
+        self.canvas.updateCanvas()
+        self.canvas.push_draw_command(InpaintUndoCommand(
+            self.canvas, np.full((10, 10, 3), 80, np.uint8),
+            np.full((10, 10), 255, np.uint8), [10, 150, 20, 160],
+        ))
+        expected = self.project.inpainted_array.copy()
+        with patch.object(self.host.module_manager, 'runImgtransPipeline') as pipeline, \
+                patch('ballontranslator.ui.mainwindow.create_error_dialog') as project_error, \
+                patch('ballontranslator.ui.io_thread.create_error_dialog') as image_error:
+            with patch.object(self.project, 'save', side_effect=OSError('Disk full')):
+                self.assertFalse(self.host.saveCurrentPage())
+                self.assertTrue(writer.wait(5000))
+                self.assertTrue(self.canvas.draw_change_unsaved())
+                self.assertTrue(self.canvas.projstate_unsaved)
+                MainWindow.on_run_imgtrans(self.host, render_only=True)
+            project_error.assert_called_once()
+            pipeline.assert_not_called()
+            self.assertTrue(self.canvas.draw_change_unsaved())
+            np.testing.assert_array_equal(self.project.inpainted_array, expected)
+
+            with patch('ballontranslator.ui.io_thread.imwrite', side_effect=OSError('Disk full')):
+                MainWindow.on_run_imgtrans(self.host, render_only=True)
+            self.assertTrue(image_error.called)
+            pipeline.assert_not_called()
+            self.assertTrue(self.canvas.projstate_unsaved)
+            self.assertTrue(writer.failed_paths)
+            np.testing.assert_array_equal(self.project.inpainted_array, expected)
+
+            MainWindow.on_run_imgtrans(self.host, render_only=True)
+            pipeline.assert_called_once()
+            self.assertFalse(writer.failed_paths)
+            self.assertFalse(self.canvas.projstate_unsaved)
+            reloaded = ProjImgTrans(self.directory.name)
+            reloaded.set_current_img('01.png')
+            np.testing.assert_array_equal(reloaded.inpainted_array, expected)
+
+    def test_render_cancels_if_worker_edits_arrive_while_saving(self) -> None:
+        writer = self._setup_render_pipeline()
+        self.canvas.updateCanvas()
+        self.canvas.setProjSaveState(True)
+        self.canvas.draw_undo_stack.resetClean()
+        command = InpaintUndoCommand(
+            self.canvas, np.full((10, 10, 3), 80, np.uint8),
+            np.full((10, 10), 255, np.uint8), [10, 150, 20, 160],
+        )
+
+        def finish_with_edit(parent: QWidget) -> bool:
+            self.assertTrue(writer.wait(5000))
+            self.canvas.push_draw_command(command)
+            return True
+
+        with patch.object(writer, 'wait_for_saves', side_effect=finish_with_edit), \
+                patch.object(self.host.module_manager, 'runImgtransPipeline') as pipeline:
+            MainWindow.on_run_imgtrans(self.host, render_only=True)
+        pipeline.assert_not_called()
+        self.assertTrue(self.canvas.draw_change_unsaved())
+        np.testing.assert_array_equal(self.project.inpainted_array[150:160, 10:20], 80)
+
+    def test_render_save_wait_drains_queue_and_releases_dialog(self) -> None:
+        image = np.full((8, 8, 3), 80, np.uint8)
+        first = os.path.join(self.directory.name, 'saved.png')
+        second = os.path.join(self.directory.name, 'queued.png')
+        for headless in (False, True):
+            with self.subTest(headless=headless):
+                writer = ImgSaveThread(self.host)
+                drained, release = threading.Event(), threading.Event()
+                save = writer._save_img
+                dialogs = []
+
+                def progress(*args) -> ProgressMessageBox:
+                    dialog = ProgressMessageBox(*args)
+                    dialogs.append(weakref.ref(dialog))
+                    return dialog
+
+                def finish_later() -> None:
+                    save()
+                    drained.set()
+                    if not release.wait(5):
+                        raise TimeoutError('Writer was not released')
+
+                with patch.object(writer, '_save_img', side_effect=finish_later), \
+                        patch.object(shared, 'HEADLESS', headless), \
+                        patch('ballontranslator.ui.io_thread.ProgressMessageBox', side_effect=progress):
+                    try:
+                        writer.saveImg(first, image)
+                        self.assertTrue(drained.wait(5))
+                        writer.saveImg(second, image + 1)
+                        if headless:
+                            release.set()
+                        else:
+                            QTimer.singleShot(10, release.set)
+                        self.assertTrue(writer.wait_for_saves(self.host))
+                        self.assertFalse(writer.im_save_list)
+                    finally:
+                        release.set()
+                        self.assertTrue(writer.wait(5000))
+                np.testing.assert_array_equal(imread(first), image)
+                np.testing.assert_array_equal(imread(second), image + 1)
+                self.assertEqual(len(dialogs), int(not headless))
+                QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+                gc.collect()
+                self.assertTrue(all(ref() is None for ref in dialogs))
+                self.assertEqual(writer.receivers(writer.finished), 0)
+
+    def test_explicit_transform_edits_exit_eraser(self) -> None:
+        session = self.panel.formatpanel.text_transform_session
+        eraser = self.panel.formatpanel.texteffect_panel.mask_brush_button
+        for kind, parameter, value in (
+            ('projective', 'rotation_x', '12'),
+            ('grid', 'horizontal_divisions', '2'),
+        ):
+            with self.subTest(kind=kind):
+                card = self._add_transform(kind)
+                overlay = self.canvas.active_text_transform_control()
+                eraser.click()
+                self.assertTrue(self.canvas.alpha_mask_edit_session.active)
+                card.card_clicked.emit(0)
+                self.assertTrue(self.canvas.alpha_mask_edit_session.active)
+                card.card_clicked.emit(0)
+                self.assertFalse(self.canvas.alpha_mask_edit_session.active)
+                self.assertTrue(overlay.isVisible())
+                eraser.click()
+                control = card.controls[parameter]
+                control.editor.setFocus()
+                control.editor.selectAll()
+                QTest.keyClicks(control.editor, value)
+                QTest.keyClick(control.editor, Qt.Key.Key_Return)
+                self.assertFalse(self.canvas.alpha_mask_edit_session.active)
+                self.assertTrue(overlay.isVisible())
+                self.assertEqual(getattr(self.item.blk.fontformat.text_transform[0],
+                                         parameter), int(value))
+                session.remove_transform(0)
+
+    def test_leaving_text_mode_clears_transform_controls(self) -> None:
+        self.project.inpainted_array = self.project.img_array.copy()
+        self.canvas.updateCanvas()
+        self.host.st_manager = self.manager
+        self.host.bottomBar = BottomBar(self.host)
+        self.host.rightComicTransStackPanel = QStackedWidget(self.host)
+        self.host.rightComicTransStackPanel.addWidget(QWidget())
+        self.host.rightComicTransStackPanel.addWidget(self.panel)
+        self.host.rightComicTransStackPanel.setCurrentIndex(1)
+        self.host.layout().addWidget(self.host.rightComicTransStackPanel)
+        self.host.layout().addWidget(self.host.bottomBar)
+        self.host.setTextEditMode = MethodType(MainWindow.setTextEditMode, self.host)
+        self.host.setTextBlockMode = MethodType(MainWindow.setTextBlockMode, self.host)
+        self.host.setPaintMode = MethodType(MainWindow.setPaintMode, self.host)
+        self.host.bottomBar.textedit_checkchanged.connect(self.host.setTextEditMode)
+        self.host.bottomBar.paintmode_checkchanged.connect(self.host.setPaintMode)
+        self.host.rightComicTransStackPanel.currentChanged.connect(
+            MethodType(MainWindow.on_transpanel_changed, self.host)
+        )
+        checker = self.host.bottomBar.texteditChecker
+        checker.setChecked(True)
+        self.host.resize(1200, 900)
+        session = self.panel.formatpanel.text_transform_session
+        shape = self.canvas.txtblkShapeControl
+        view = self.canvas.gv
+        with (
+            patch.object(C.pcfg, 'imgtrans_textedit', True),
+            patch.object(C.pcfg, 'imgtrans_textblock', False),
+            patch.object(C.pcfg, 'imgtrans_paintmode', False),
+        ):
+            for kind, editing, mode in product(
+                ('projective', 'grid'), (False, True), ('off', 'paint'),
+            ):
+                with self.subTest(kind=kind, editing=editing, mode=mode):
+                    self.manager._update_selection_panels([self.item])
+                    self._add_transform(kind)
+                    handle = shape.ctrlblock_group[1]
+                    start = view.mapFromScene(
+                        handle.mapToScene(handle.visible_rect.center())
+                    )
+                    before = tuple(self.item.absBoundingRect())
+                    if editing:
+                        self.item.startEdit()
+                        self.assertTrue(self.item.isEditing())
+                    button = self.host.bottomBar.paintChecker if mode == 'paint' else checker
+                    QTest.mouseClick(button, Qt.MouseButton.LeftButton)
+                    self.app.processEvents()
+                    self.assertFalse(self.canvas.textLayer.isVisible())
+                    self.assertFalse(shape.isVisible())
+                    self.assertIsNone(shape.blk_item)
+                    self.assertIsNone(self.canvas.active_text_transform_control())
+                    self.assertFalse(self.item.isEditing())
+                    if mode == 'off':
+                        self._drag_canvas(start, start + QPoint(20, -20))
+                        self.assertEqual(tuple(self.item.absBoundingRect()), before)
+                    QTest.mouseClick(checker, Qt.MouseButton.LeftButton)
+                    self.item.setSelected(True)
+                    self.manager._update_selection_panels([self.item])
+                    session.remove_transform(0)
+
+    def test_transform_hover_and_deselection_restore_rectangle_owner(self) -> None:
+        other = self.manager.addTextBlock(TextBlock(
+            [320, 0, 400, 100], _bounding_rect=[320, 0, 80, 100],
+            translation='Other block', fontformat=FontFormat(font_size=18),
+        ))
+        session = self.panel.formatpanel.text_transform_session
+        shape = self.canvas.txtblkShapeControl
+        for kind in ('projective', 'grid'):
+            with self.subTest(kind=kind):
+                self._add_transform(kind)
+                for hovered in (self.item, other, self.item, other):
+                    self.manager.onTextBlkItemHoverEnter(hovered.idx)
+                    self.assertIs(shape.blk_item, hovered)
+                    self.assertTrue(shape.isVisible())
+                    self.assertIs(self.canvas.active_transform_control_item(), self.item)
+                session.select_transform(-1)
+                self.assertIsNone(self.canvas.active_text_transform_control())
+                self.assertIs(shape.blk_item, self.item)
+                self.assertTrue(shape.isVisible())
+                session.remove_transform(0)
+
+    def test_failed_export_does_not_rebuild_suspended_grid(self) -> None:
+        self.project.inpainted_array = self.project.img_array.copy()
+        self.canvas.updateCanvas()
+        self._add_transform('grid')
+        self.item.startEdit()
+        self.assertTrue(self.item.isEditing())
+        with (
+            patch.object(self.canvas, 'render', side_effect=RuntimeError('export failed')),
+            patch.object(grid_control, 'GridControlPointItem',
+                         wraps=grid_control.GridControlPointItem) as handles,
+        ):
+            with self.assertRaisesRegex(RuntimeError, 'export failed'):
+                self.canvas.render_result_img()
+            handles.assert_not_called()
+        self.assertTrue(self.canvas.txtblkShapeControl.isVisible())
+        self.assertFalse(self.canvas.txtblkGridControl.isVisible())
+        self.assertEqual(self.panel.formatpanel.text_transform_session.selected_index, 0)
+        self.item.startEdit()
+        self.item.endEdit()
+        self.assertTrue(self.canvas.txtblkGridControl.isVisible())
+
+    def test_rectangle_press_batches_multi_selection_refresh(self) -> None:
+        items = [self.item]
+        for index in range(1, 40):
+            items.append(self.manager.addTextBlock(TextBlock(
+                [20 * index, 0, 20 * index + 150, 80],
+                _bounding_rect=[20 * index, 0, 150, 80],
+                translation='Some comic text', fontformat=FontFormat(font_size=18),
+            )))
+        self.manager.set_blkitems_selection(True, items)
+        shape = self.canvas.txtblkShapeControl
+        shape.setBlkItem(self.item)
+        view = self.canvas.gv
+        view.setFocus()
+        self.app.processEvents()
+        handle = shape.ctrlblock_group[0]
+        point = view.mapFromScene(handle.mapToScene(handle.visible_rect.center()))
+        with patch.object(self.manager, '_update_selection_panels',
+                          wraps=self.manager._update_selection_panels) as refresh:
+            QTest.mouseClick(view.viewport(), Qt.MouseButton.LeftButton,
+                             Qt.KeyboardModifier.NoModifier, point)
+            self.assertEqual(self.canvas.selected_text_items(), [self.item])
+            self.assertLessEqual(refresh.call_count, 2)
+
+    def _drop_text(self, edit: SourceTextEdit, position: int, text: str) -> None:
+        cursor = QTextCursor(edit.document())
+        cursor.setPosition(position)
+        point = edit.cursorRect(cursor).center()
+        mime = QMimeData()
+        mime.setText(text)
+        enter = QDragEnterEvent(
+            point, Qt.DropAction.CopyAction, mime,
+            Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier,
+        )
+        self.app.sendEvent(edit.viewport(), enter)
+        event = QDropEvent(
+            QPointF(point), Qt.DropAction.CopyAction, mime,
+            Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier,
+        )
+        self.app.sendEvent(edit.viewport(), event)
+        self.assertTrue(event.isAccepted())
+
+    def test_unfocused_drops_are_saved_and_undoable(self) -> None:
+        for source in (False, True):
+            with self.subTest(source=source):
+                edit = self._edit(source)
+                before = edit.toPlainText()
+                self.canvas.gv.setFocus()
+                self.app.processEvents()
+                self.assertFalse(edit.hasFocus())
+                self._save_page()
+                count = self.canvas.text_undo_stack.count()
+                self._drop_text(edit, 0, '\U0001f600new\n')
+                after = '\U0001f600new\n' + before
+                self.assertEqual(edit.toPlainText(), after)
+                self.assertEqual(self.canvas.text_undo_stack.count(), count + 1)
+                self.assertTrue(self.canvas.projstate_unsaved)
+                if not source:
+                    self.assertEqual(self.item.toPlainText(), after)
+                self.canvas.undo_textedit()
+                self.assertEqual(edit.toPlainText(), before)
+                self.assertFalse(self.canvas.projstate_unsaved)
+                if not source:
+                    self.assertEqual(self.item.toPlainText(), before)
+                self.canvas.redo_textedit()
+                self._save_page()
+                reopened = ProjImgTrans(self.directory.name).pages['01.png'][0]
+                saved = reopened.get_text() if source else reopened.translation
+                self.assertEqual(saved, after)
+
+    def test_internal_drops_keep_paired_undo_and_redo_synchronized(self) -> None:
+        def move_selection(edit: QTextEdit, event: QDropEvent) -> None:
+            target = QTextCursor(edit.document())
+            target.movePosition(QTextCursor.MoveOperation.End)
+            target.beginEditBlock()
+            edit.textCursor().removeSelectedText()
+            edit.setTextCursor(target)
+            edit.insertFromMimeData(event.mimeData())
+            target.endEditBlock()
+            event.acceptProposedAction()
+
+        edit = self._edit()
+        for before, after in (('abcd', 'bcda'), ('aaaa', 'aaaa')):
+            with self.subTest(before=before):
+                previous = edit.toPlainText()
+                edit.selectAll()
+                edit.insertPlainText(before)
+                cursor = edit.textCursor()
+                cursor.setPosition(0)
+                cursor.setPosition(1, QTextCursor.MoveMode.KeepAnchor)
+                edit.setTextCursor(cursor)
+                # Offscreen Qt cannot start native drags; retain its grouped move.
+                with patch.object(QTextEdit, 'dropEvent', move_selection):
+                    self._drop_text(edit, len(before), before[0])
+                for operation, expected in (
+                    (self.canvas.undo_textedit, before),
+                    (self.canvas.undo_textedit, previous),
+                    (self.canvas.redo_textedit, before),
+                    (self.canvas.redo_textedit, after),
+                ):
+                    operation()
+                    self.assertEqual(edit.toPlainText(), expected)
+                    self.assertEqual(self.item.toPlainText(), expected)
+
+    def test_repeated_text_drop_preserves_inline_formatting(self) -> None:
+        edit = self._edit()
+        edit.selectAll()
+        edit.insertPlainText('aabb')
+        self.item.startEdit()
+        cursor = self.item.textCursor()
+        cursor.setPosition(1)
+        cursor.setPosition(2, QTextCursor.MoveMode.KeepAnchor)
+        self.item.setTextCursor(cursor)
+        self.item.setFontColor((255, 0, 0), set_selected=True)
+        self.item.endEdit()
+        edit.setFocus()
+        self.app.processEvents()
+        self._drop_text(edit, 1, 'a')
+        self.assertEqual(self.item.toPlainText(), 'aaabb')
+        for position, color in enumerate(('black', 'black', 'red', 'black', 'black')):
+            cursor.setPosition(position)
+            cursor.setPosition(position + 1, QTextCursor.MoveMode.KeepAnchor)
+            self.assertEqual(cursor.charFormat().foreground().color(), QColor(color))
 
     def test_replacement_color_is_saved_when_undo_branch_is_replaced(self) -> None:
         self.item.setFontColor((255, 0, 0))

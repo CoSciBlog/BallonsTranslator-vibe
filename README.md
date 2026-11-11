@@ -39,6 +39,7 @@
   
 * Text editing
   - Supports WYSIWYG rich-text editing and [text style presets](https://github.com/dmMaze/BallonsTranslator/pull/311), including a theme-aware preset context menu in both light and dark modes. Use **Text Transform → Text Case** to select **Normal**, **Uppercase**, or **Lowercase** directly. This changes the displayed capitalization without replacing the stored source or translation.
+  - The upstream `v1.5.21` text-engine updates are integrated: **Ink Brush** adds directional dry-brush erosion, letter and line spacing preview live while their labels are dragged, dropped sidebar text participates in Undo/Redo immediately, and transform/rectangle handles remain available after panel edits.
   - Select text boxes and use **Merge Selected Text Boxes** in the sidebar or canvas context menu, or press **Ctrl+Alt+M**, to merge only compatible neighboring groups using **Settings → Post-merge** direction, gap, and overlap rules. Separate groups remain separate, isolated boxes stay untouched, and a neighbor chain cannot merge the entire selection. Each resulting region uses the union of its visible original boxes and retains source/translation page order with one blank line between boxes. One Undo restores the complete original selection.
   - Use **Separate overlapping text boxes** in the canvas context menu to jointly reposition selected boxes in available page space with an 8 px gap. Earlier boxes may move when that makes room for the rest; unselected boxes remain fixed, Undo restores positions, and boxes stay unchanged when no valid placement exists.
   - The left sidebar also provides direct access to **Re-run Inpainting Current Page**, **Glossary Manager**, and **Pipeline History**, matching the corresponding Tools-menu actions and safeguards.
@@ -74,6 +75,8 @@
 
 * Integrated module settings and page workflow
   - **Settings → Modules** now includes dedicated **Text Detector**, **OCR**, **Inpaint**, **Translator**, and **Glossary** pages. These pages edit the same selected-module parameters used by the pipeline, without loading models merely by opening Settings.
+  - Select `ysg_ctd` to combine YSG text boxes with CTD glyph masks and independent detector settings. CTBD now preserves glyphs at detection-box edges and bubble borders while avoiding false joins on tall pages, and CTD mask refinement uses the upstream vectorized implementation.
+  - On Windows and macOS, **Settings → General → Typesetting** can select the Qt font backend; changing it exposes a restart action. Vertical text alignment and whitespace around tate-chu-yoko include the upstream `v1.5.20` corrections.
   - ComicTextDetector offers stride-compatible detection resolutions from 896 through 2496 px, plus confidence, NMS, and optional GPU FP16 controls. Higher GPU resolutions improve small-text detection at increased processing-time and VRAM cost; detailed tooltips explain every CTD setting and the fixed 1024 px CPU/ONNX behavior.
   - OCR and inpainting modules expose their supported quality, batching, resolution, generation, confidence, method, and precision controls with localized explanations. LaMa Large additionally offers mask closing, bounded pinhole filling, dilation size/shape, and crop-context controls, including re-inpainting. Closing defaults to a conservative 7 px ellipse with one pass; repaired gaps are saved while temporary outer dilation is not accumulated across repeated runs.
   - Each text-capable LLM profile can optionally translate all selected pages with Google Translate first and then refine the saved drafts with that profile. Auto-detection, request delay, and safe draft fallback are profile-specific; LLM refinement starts only after the complete Google stage has finished.
@@ -286,9 +289,10 @@ This project is heavily dependent upon [manga-image-translator](https://github.c
  * Support English and Japanese text detection, training code and more details can be found at [comic-text-detector](https://github.com/dmMaze/comic-text-detector)
  * Support using text detection from [Starriver Cloud (Tuanzi Manga OCR)](https://cloud.stariver.org.cn/). Username and password need to be filled in, and automatic login will be performed each time the program is launched.
 
-   * Detailed Tuanzi OCR instructions are currently available in [Chinese](doc/团子OCR说明.md).
+   * Detailed Tuanzi OCR instructions are currently available in [Chinese](doc/团子OCR说明.md) and [Brazilian Portuguese](doc/Manual_TuanziOCR_pt-BR.md).
 
  * `YSGDetector` models are trained by [lhj5426](https://github.com/lhj5426), these models would filter out onomatopoeia in CGs/Manga, download checkpoints from [YSGYoloDetector](https://huggingface.co/YSGforMTL/YSGYoloDetector) and put into `data/models`.
+ * Select `ysg_ctd` to combine YSG text boxes with CTD glyph masks. Lines missed by CTD keep their box masks; CTD inference failure falls back to YSG masks. Its settings are independent of `ysgyolo` and `ctd`, and selecting it prepares both models.
 
 
 ## OCR

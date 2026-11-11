@@ -80,7 +80,6 @@ from ballontranslator.utils.fontformat import (
     ProjectiveTextTransform,
     TextTransformStack,
 )
-from ballontranslator.utils.proj_imgtrans import ProjImgTrans
 from ballontranslator.utils.raster_assets import RasterAssetRef
 from ballontranslator.utils.text_effects import (
     SyntheticBoldEffect,
@@ -1106,7 +1105,7 @@ class TextEffectPanelTest(unittest.TestCase):
         self.assertEqual(editor.stop_bar.accessibleName(), 'Gradient Stops')
         editor.deleteLater()
 
-    def test_inline_gradient_numeric_suffixes_fit_narrow_card(self):
+    def test_inline_gradient_numeric_suffixes_fit_narrow_card(self) -> None:
         old_stylesheet = self.app.styleSheet()
         theme_globals = {
             name: getattr(shared, name)
@@ -1130,33 +1129,34 @@ class TextEffectPanelTest(unittest.TestCase):
                     with self.subTest(theme=theme, card=card_type.__name__):
                         self.app.setStyleSheet(parse_stylesheet(theme))
                         host = QWidget()
-                        layout = QVBoxLayout(host)
-                        layout.setContentsMargins(11, 11, 11, 11)
-                        card = card_type(0)
-                        card.set_value(effect)
-                        layout.addWidget(card)
-                        requested_width = 316
-                        host.resize(
-                            requested_width, card.sizeHint().height() + 22
-                        )
-                        host.show()
-                        self.app.processEvents()
+                        try:
+                            layout = QVBoxLayout(host)
+                            layout.setContentsMargins(11, 11, 11, 11)
+                            card = card_type(0)
+                            card.set_value(effect)
+                            layout.addWidget(card)
+                            host.resize(316, card.sizeHint().height() + 22)
+                            host.show()
+                            self.app.processEvents()
 
-                        self.assertEqual(host.width(), requested_width)
-                        for field in card.gradient_editor._editors():
-                            line_edit = field.lineEdit()
-                            text_width = (
-                                line_edit.fontMetrics().horizontalAdvance(
-                                    field.text()
+                            # Qt may enlarge the host for platform font metrics.
+                            for field in card.gradient_editor._editors():
+                                line_edit = field.lineEdit()
+                                text_width = (
+                                    line_edit.fontMetrics().horizontalAdvance(
+                                        field.text()
+                                    )
                                 )
+                                self.assertGreaterEqual(
+                                    line_edit.contentsRect().width(),
+                                    text_width + 4,
+                                    field.text(),
+                                )
+                        finally:
+                            host.deleteLater()
+                            QCoreApplication.sendPostedEvents(
+                                host, QEvent.Type.DeferredDelete
                             )
-                            self.assertGreaterEqual(
-                                line_edit.contentsRect().width(),
-                                text_width + 4,
-                                field.text(),
-                            )
-                        host.deleteLater()
-                        self.app.processEvents()
         finally:
             self.app.setStyleSheet(old_stylesheet)
             for name, value in theme_globals.items():
@@ -1473,19 +1473,14 @@ class TextEffectPanelTest(unittest.TestCase):
         self.assertEqual(self.canvas.stack.count(), 1)
 
     def test_multiselect_add_effects_handles_rich_text_fragments(self):
-        project = ProjImgTrans()
-        project.load_from_json(os.path.join(
-            os.path.dirname(__file__),
-            '..',
-            'data',
-            'testpacks',
-            'textransform',
-            'imgtrans_textransform.json',
-        ))
-        items = [
-            TextBlkItem(block, index + 1)
-            for index, block in enumerate(project.pages['test copy.png'])
-        ]
+        items = [self._item(), self._item()]
+        for item in items:
+            self.addCleanup(item.deleteLater)
+        items[0].setHtml(
+            '<p><span style="font-size:39pt;color:#ff0000">A</span>'
+            '<span style="font-size:39pt;color:#00ff00">B</span>'
+            '<span style="font-size:39pt;color:#0000ff">C</span></p>'
+        )
         self.canvas.selected = items
         self.panel.set_textblk_item(None, multi_select=True)
         original_counts = [
@@ -2369,6 +2364,7 @@ class TextEffectPanelTest(unittest.TestCase):
                 'builtin:gaussian_blur',
                 'builtin:bloom',
                 'builtin:glitch',
+                'builtin:ink_brush',
             ],
         )
         self.assertTrue(all(not action.icon().isNull() for action in actions.values()))

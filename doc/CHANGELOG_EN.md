@@ -1,5 +1,12 @@
 # Changelogs
 
+### 2026-11-11 — 1.5.21+vibe.73
+- Integrated upstream BallonsTranslator `v1.5.20` and `v1.5.21` while retaining the fork's LLM profiles, translation benchmarks and editor sidebar previews, batch processing, thumbnail controls, updater target, and text-format extensions.
+- Added the hybrid `ysg_ctd` detector, configurable Qt font backends, Ink Brush text filter, live letter/line-spacing drag previews, vertical text and tate-chu-yoko corrections, text-eraser interaction improvements, and Escape handling for side-panel editors.
+- Imported CTBD edge, tall-page, and bubble-border fixes plus vectorized CTD mask refinement. Dropped sidebar text now synchronizes with its text block and Undo/Redo, and rectangle/transform controls remain usable after panel edits.
+- Rendering now saves pending text and drawing changes and waits for background image saves before consuming project files. The fork's benchmark preview is restored after this pre-render save, and existing intermediate-image quality settings remain effective.
+- Updated Korean and Chinese catalogs from their merged translation sources and credited the upstream contributors in `CREDITS.md`.
+
 ### 2026-11-10 — 1.5.19+vibe.72
 - Update checks, release links, cached release metadata, source downloads, and the in-app release notice now target the `CoSciBlog/BallonsTranslator-vibe` fork instead of the upstream project. An unpublished fork release is handled as a normal “no release yet” state, and cached upstream metadata is rejected.
 - Before saving a configuration that contains fewer custom LLM profiles, the previous configuration is copied to `config/llm_profile_backups` so accidentally removed profiles remain recoverable.
