@@ -459,10 +459,11 @@ def recover_context_length(
 def recover_output_limit(
     request_context: Optional[RequestContext],
 ) -> Optional[RequestContext]:
-    """Keep only the glossary when retrying an output-limited request.
+    """Progressively remove project context from an output-limited request.
 
     The current source text and image are assembled outside ``RequestContext``.
-    Returning ``None`` means that no optional project context can be removed.
+    The first recovery keeps the glossary; a second recovery removes it too.
+    Returning ``None`` means that no optional context can be removed.
 
     >>> recover_output_limit(RequestContext(())) is None
     True
@@ -473,12 +474,16 @@ def recover_output_limit(
     >>> recovered.history, recovered.glossary
     ((), (GlossaryEntry(source='name', translation='Name', note=''),))
     """
-    if request_context is None or not any((
+    if request_context is None:
+        return None
+
+    has_project_context = any((
         request_context.history,
         request_context.memory is not None,
         request_context.page_summaries,
         request_context.adjacent_pages,
-    )):
+    ))
+    if not has_project_context and not request_context.glossary:
         return None
 
     diagnostic = ContextDiagnostic(
@@ -492,7 +497,7 @@ def recover_output_limit(
     )
     return RequestContext(
         history=(),
-        glossary=request_context.glossary,
+        glossary=(request_context.glossary if has_project_context else ()),
         glossary_mode=request_context.glossary_mode,
         history_budget=request_context.history_budget,
         window_key=request_context.window_key,

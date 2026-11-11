@@ -80,9 +80,10 @@ class TaskProgressBar(Widget):
             self.start_time = 0
             self.verbose_label = QLabel(self)
             hl = QHBoxLayout()
+            hl.setSpacing(8)
             hl.addWidget(self.textlabel)
-            hl.addStretch(1)
             hl.addWidget(self.verbose_label)
+            hl.addStretch(1)
             layout.addLayout(hl)
         else:
             layout.addWidget(self.textlabel)
@@ -93,12 +94,9 @@ class TaskProgressBar(Widget):
     def updateProgress(self, progress: int, msg: str = '', verbose_msg: str = None):
         self.progressbar.setValue(progress)
         if self.description:
-            msg = self.description + msg
+            msg = (self.description + msg).rstrip()
         if len(msg) > self.text_len - 3:
             msg = msg[:self.text_len - 3] + '...'
-        elif len(msg) < self.text_len:
-            pads = self.text_len - len(msg)
-            msg = msg + ' ' * pads
         self.textlabel.setText(msg)
         self.progressbar.setValue(progress)
 
@@ -139,6 +137,14 @@ class ProgressMessageBox(QDialog):
         layout.setSpacing(0)
         layout.setContentsMargins(20, 10, 20, 30)
 
+        self.batch_progress_bar = TaskProgressBar(
+            self.tr('Batch processing: '),
+            True,
+            self,
+        )
+        self.batch_progress_bar.hide()
+        layout.addWidget(self.batch_progress_bar)
+
         self.task_progress_bar: TaskProgressBar = None
         if task_name is not None:
             self.task_progress_bar = TaskProgressBar(task_name, True)
@@ -168,6 +174,35 @@ class ProgressMessageBox(QDialog):
     def setTaskName(self, task_name: str):
         if self.task_progress_bar is not None:
             self.task_progress_bar.description = task_name
+
+    def set_batch_project_progress(self, completed: int, total: int) -> None:
+        """Show project-level progress for an active batch run."""
+        total = max(0, int(total))
+        if total == 0:
+            self.clear_batch_project_progress()
+            return
+        completed = max(0, min(int(completed), total))
+        remaining = total - completed
+        self.batch_progress_bar.updateProgress(
+            int(round(completed / total * 100)),
+            verbose_msg=self.tr(
+                '{completed}/{total} completed, {remaining} remaining'
+            ).format(
+                completed=completed,
+                total=total,
+                remaining=remaining,
+            ),
+        )
+        self.batch_progress_bar.show()
+        if self.isVisible():
+            self.fit_to_content()
+
+    def clear_batch_project_progress(self) -> None:
+        """Hide project counts when no GUI batch owns this dialog."""
+        self.batch_progress_bar.updateProgress(0, verbose_msg='')
+        self.batch_progress_bar.hide()
+        if self.isVisible():
+            self.fit_to_content()
     
     def zero_progress(self):
         if self.task_progress_bar is not None:
@@ -198,6 +233,8 @@ class ProgressMessageBox(QDialog):
 
 class ImgtransProgressMessageBox(ProgressMessageBox):
     stop_clicked = Signal()
+    MINIMUM_CONTENT_WIDTH = 520
+    MAXIMUM_CONTENT_WIDTH = 760
     
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(None, False, *args, **kwargs)
@@ -230,7 +267,18 @@ class ImgtransProgressMessageBox(ProgressMessageBox):
         button_layout.addStretch()
         layout.addLayout(button_layout)
 
-        self.setFixedWidth(self.sizeHint().width())
+        self._fit_width_to_content()
+
+    def _fit_width_to_content(self) -> None:
+        """Keep the pipeline popup compact while leaving labels readable."""
+        layout = self.layout()
+        content_width = layout.sizeHint().width() if layout is not None else 0
+        self.setFixedWidth(
+            max(
+                self.MINIMUM_CONTENT_WIDTH,
+                min(content_width, self.MAXIMUM_CONTENT_WIDTH),
+            )
+        )
 
     def fit_to_content(self):
         # Hidden stage bars affect height, so recompute before each RUN display.
@@ -238,7 +286,7 @@ class ImgtransProgressMessageBox(ProgressMessageBox):
         if layout is not None:
             layout.invalidate()
             layout.activate()
-        self.setFixedWidth(self.sizeHint().width())
+        self._fit_width_to_content()
         super().fit_to_content()
     
     def on_stop_clicked(self):

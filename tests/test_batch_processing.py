@@ -8,7 +8,7 @@ from ballontranslator.utils.batch_processing import (
     BatchResumeStore,
     BatchOptions,
     ORDER_STAGED,
-    batch_resume_plan,
+    batch_project_resume_plan,
     batch_task_key,
     build_batch_tasks,
     collect_batch_project_dirs,
@@ -159,22 +159,22 @@ def test_windows_completion_commands_are_argument_lists():
 
 
 def test_batch_resume_checkpoint_round_trips_only_for_matching_plan(tmp_path: Path):
-    projects = [str(tmp_path / 'chapter1'), str(tmp_path / 'chapter2')]
+    project = str(tmp_path / 'chapter1')
     options = _options(root_directory=str(tmp_path), upscale_first=True)
-    tasks = build_batch_tasks(projects, options)
-    plan = batch_resume_plan(options, projects, tasks)
-    store = BatchResumeStore(str(tmp_path))
+    tasks = build_batch_tasks([project], options)
+    plan = batch_project_resume_plan(options, project, tasks)
+    store = BatchResumeStore(project)
 
     assert store.prepare(plan, resume=True) == set()
     completed_key = batch_task_key(tasks[0])
     store.mark_completed(plan, completed_key)
 
     assert store.prepare(plan, resume=True) == {completed_key}
-    changed_plan = batch_resume_plan(
+    changed_plan = batch_project_resume_plan(
         _options(root_directory=str(tmp_path), enable_translate=False),
-        projects,
+        project,
         build_batch_tasks(
-            projects,
+            [project],
             _options(root_directory=str(tmp_path), enable_translate=False),
         ),
     )
@@ -185,8 +185,8 @@ def test_batch_resume_can_explicitly_start_over_and_clear_checkpoint(tmp_path: P
     projects = [str(tmp_path / 'chapter')]
     options = _options(root_directory=str(tmp_path))
     tasks = build_batch_tasks(projects, options)
-    plan = batch_resume_plan(options, projects, tasks)
-    store = BatchResumeStore(str(tmp_path))
+    plan = batch_project_resume_plan(options, projects[0], tasks)
+    store = BatchResumeStore(projects[0])
     store.prepare(plan, resume=True)
     store.mark_completed(plan, batch_task_key(tasks[0]))
 
@@ -206,19 +206,31 @@ def test_batch_resume_plan_distinguishes_selected_llm_profile():
         translator_llm_id='profile-b',
     )
 
-    first_plan = batch_resume_plan(
+    first_plan = batch_project_resume_plan(
         first,
-        ['chapter'],
+        'chapter',
         build_batch_tasks(['chapter'], first),
     )
-    second_plan = batch_resume_plan(
+    second_plan = batch_project_resume_plan(
         second,
-        ['chapter'],
+        'chapter',
         build_batch_tasks(['chapter'], second),
     )
 
     assert first_plan['pipeline']['translator_llm_id'] == 'profile-a'
     assert first_plan != second_plan
+
+
+def test_project_resume_plan_does_not_depend_on_parent_batch_folder():
+    first = _options(root_directory='first-parent')
+    moved = _options(root_directory='second-parent')
+    tasks = build_batch_tasks(['chapter'], first)
+
+    assert batch_project_resume_plan(
+        first, 'chapter', tasks,
+    ) == batch_project_resume_plan(
+        moved, 'chapter', tasks,
+    )
 
 
 def test_batch_uses_selected_llm_profile_and_restores_previous_one(tmp_path: Path):
@@ -245,6 +257,7 @@ def test_batch_uses_selected_llm_profile_and_restores_previous_one(tmp_path: Pat
         module_manager=manager,
         conditional_save=Mock(),
         _run_next_batch_task=Mock(),
+        _update_batch_project_progress=Mock(),
         _batch_options=None,
         _batch_config_snapshot=None,
     )
@@ -260,16 +273,67 @@ def test_batch_uses_selected_llm_profile_and_restores_previous_one(tmp_path: Pat
         assert pcfg.module.translator_llm_id == selected.id
         assert owner._batch_config_snapshot['translator_llm_id'] == previous.id
         manager.selectTranslator.assert_called_once_with(LLM_TRANSLATOR_KEY)
+        owner._update_batch_project_progress.assert_called_once_with()
         schedule.assert_called_once_with(0, owner._run_next_batch_task)
-        payload = json.loads(
-            (tmp_path / 'pipeline_history.json').read_text(encoding='utf-8')
-        )
-        assert payload['entries'][0]['details']['translation_llm'] == {
-            'profile_id': selected.id,
-            'profile_name': selected.name,
-            'backend': selected.backend,
-            'model': selected.model,
-        }
+        assert not (tmp_path / 'pipeline_history.json').exists()
+        assert not (tmp_path / BatchResumeStore.filename).exists()
+        assert (project / BatchResumeStore.filename).is_file()
+        assert set(owner._batch_resume_stores) == {str(project)}
+        assert set(owner._batch_resume_plans) == {str(project)}
 
         MainWindow._restore_batch_config(owner)
         assert pcfg.module.translator_llm_id == previous.id
+
+
+def test_batch_restart_reads_completed_tasks_from_project_folder(tmp_path: Path):
+    project = tmp_path / 'chapter'
+    project.mkdir()
+    options = _options(root_directory=str(tmp_path))
+    tasks = build_batch_tasks([str(project)], options)
+    plan = batch_project_resume_plan(options, str(project), tasks)
+    store = BatchResumeStore(str(project))
+    store.prepare(plan, resume=True)
+    store.mark_completed(plan, batch_task_key(tasks[0]))
+    manager = SimpleNamespace(
+        selectTextDetector=Mock(),
+        selectOCR=Mock(),
+        selectInpainter=Mock(),
+        selectTranslator=Mock(),
+        configure_ocr_fallback=Mock(),
+    )
+    owner = SimpleNamespace(
+        module_manager=manager,
+        conditional_save=Mock(),
+        _run_next_batch_task=Mock(),
+        _update_batch_project_progress=Mock(),
+        _batch_options=None,
+        _batch_config_snapshot=None,
+    )
+
+    with patch('ballontranslator.ui.mainwindow.QTimer.singleShot') as schedule:
+        MainWindow.start_batch_processing(owner, options, [str(project)])
+
+    assert owner._batch_tasks == []
+    assert owner._batch_finished_projects == {str(project)}
+    owner._update_batch_project_progress.assert_called_once_with()
+    schedule.assert_called_once_with(0, owner._run_next_batch_task)
+    assert not (tmp_path / BatchResumeStore.filename).exists()
+    assert not (tmp_path / 'pipeline_history.json').exists()
+
+    MainWindow._restore_batch_config(owner)
+
+
+def test_batch_project_progress_updates_pipeline_and_upscale_windows():
+    pipeline_progress = Mock()
+    upscale_progress = Mock()
+    owner = SimpleNamespace(
+        _batch_project_count=12,
+        _batch_finished_projects={'first', 'second', 'third'},
+        imgtrans_progress_msgbox=pipeline_progress,
+        project_upscale_progress=upscale_progress,
+    )
+
+    MainWindow._update_batch_project_progress(owner)
+
+    pipeline_progress.set_batch_project_progress.assert_called_once_with(3, 12)
+    upscale_progress.set_batch_project_progress.assert_called_once_with(3, 12)

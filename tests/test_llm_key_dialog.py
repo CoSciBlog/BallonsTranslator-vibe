@@ -41,8 +41,16 @@ class FakeTranslateThread:
     def isRunning(self):
         return False
 
-    def runTranslatePipeline(self, project, stop_event):
-        self.pipeline_calls.append((project, stop_event))
+    def runTranslatePipeline(
+        self,
+        project,
+        stop_event,
+        *,
+        continue_on_output_limit=False,
+    ):
+        self.pipeline_calls.append(
+            (project, stop_event, continue_on_output_limit)
+        )
 
     def push_pagekey_queue(self, page_key):
         self.queued_page_keys.append(page_key)
@@ -167,6 +175,26 @@ class StagedTwoStepTranslator(SuccessfulTranslator):
 
 class OutputLimitedTranslator(SuccessfulTranslator):
     def on_page_translation_finished(self, project, page_key):
+        raise LLMOutputLimitError('profile-1', 'Profile 1', 8192, 'low')
+
+
+class AlwaysOutputLimitedTranslator(SuccessfulTranslator):
+    def __init__(self):
+        super().__init__()
+        self.reset_calls = 0
+
+    def reset_translation_context(self):
+        self.reset_calls += 1
+
+    def translate_textblk_lst(
+        self,
+        blk_list,
+        *,
+        project=None,
+        page_key=None,
+        full_page=False,
+    ):
+        self.calls.append((blk_list, project, page_key, full_page))
         raise LLMOutputLimitError('profile-1', 'Profile 1', 8192, 'low')
 
 
@@ -482,6 +510,44 @@ class LLMKeyDialogDedupTest(unittest.TestCase):
         self.assertIsInstance(show_error.call_args.args[0], LLMOutputLimitError)
         self.assertIn('increase Max Tokens', str(show_error.call_args.args[0]))
 
+    def test_unattended_output_limit_skips_page_without_dialog_or_stop(self):
+        translator = AlwaysOutputLimitedTranslator()
+        thread = module_manager.ImgtransThread(
+            SimpleNamespace(textdetector=None),
+            FakeOCRThread(None),
+            FakeTranslateThread(translator),
+            SimpleNamespace(inpainter=None),
+        )
+        thread.continue_on_output_limit = True
+        page = [TextBlock(text=['source'], translation='old')]
+        project = ProjImgTrans()
+        project.pages = {'page-1': page}
+        project._image_info = {
+            'page-1': {'finish_code': RunStatus.FIN_TRANSLATE},
+        }
+        previous_policy = pcfg.module.translation_failure_policy
+        pcfg.module.translation_failure_policy = 'abort'
+        try:
+            with mock.patch(
+                'ballontranslator.ui.module_manager.create_error_dialog',
+            ) as show_error:
+                success = thread._translate_full_page(
+                    project,
+                    'page-1',
+                    page,
+                )
+        finally:
+            pcfg.module.translation_failure_policy = previous_policy
+
+        self.assertFalse(success)
+        self.assertFalse(thread.isStopRequested())
+        self.assertEqual(translator.reset_calls, 1)
+        self.assertFalse(
+            project._image_info['page-1']['finish_code']
+            & RunStatus.FIN_TRANSLATE
+        )
+        show_error.assert_not_called()
+
     def test_imgtrans_full_page_forwards_context_and_marks_only_success(self):
         for translator_type, expected_success in (
             (SuccessfulTranslator, True),
@@ -569,7 +635,7 @@ class LLMKeyDialogDedupTest(unittest.TestCase):
                     if mode == 'parallel':
                         self.assertEqual(
                             translate_thread.pipeline_calls,
-                            [(project, thread.stop_event)],
+                            [(project, thread.stop_event, False)],
                         )
                         self.assertEqual(
                             translate_thread.queued_page_keys,

@@ -555,6 +555,14 @@ class TitleBar(Widget):
         batchProcessingAction = QAction(self.tr('Batch Processing...'), self)
         batchProcessingAction.setShortcut(QKeySequence('Ctrl+Shift+B'))
         self.batch_processing_trigger = batchProcessingAction.triggered
+        self.batchProcessingToolBtn = TitleBarToolBtn(self)
+        self.batchProcessingToolBtn.setText(self.tr('Batch Processing'))
+        self.batchProcessingToolBtn.setToolTip(
+            f'{self.tr("Batch Processing")} (Ctrl+Shift+B)'
+        )
+        self.batchProcessingToolBtn.clicked.connect(
+            batchProcessingAction.trigger
+        )
 
         translationBenchmarkAction = QAction(
             self.tr('Translation Benchmark...'),
@@ -619,6 +627,7 @@ class TitleBar(Widget):
         hlayout.addWidget(self.viewToolBtn)
         hlayout.addWidget(self.goToolBtn)
         hlayout.addWidget(self.toolsToolBtn)
+        hlayout.addWidget(self.batchProcessingToolBtn)
         hlayout.addStretch()
         hlayout.addWidget(self.titleLabel)
         hlayout.addStretch()

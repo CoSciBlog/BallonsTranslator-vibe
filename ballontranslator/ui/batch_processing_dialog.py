@@ -150,15 +150,15 @@ class BatchProcessingDialog(QDialog):
         form.addRow(self.tr('Processing order'), self.order_combo)
 
         self.resume_check = QCheckBox(
-            self.tr('Continue saved progress after an interrupted batch'),
+            self.tr('Skip completed batch steps and pages'),
             self,
         )
         self.resume_check.setChecked(True)
         self.resume_check.setToolTip(self.tr(
-            'Skip saved completed pages and completed batch tasks from a '
-            'matching interrupted run. Disable this to process everything again.'
+            'Read progress saved in each project folder and skip completed '
+            'batch steps and pages. Disable this to process everything again.'
         ))
-        form.addRow(self.tr('Resume'), self.resume_check)
+        form.addRow(self.tr('Completed work'), self.resume_check)
 
         self.completion_combo = QComboBox(self)
         for label, value in (

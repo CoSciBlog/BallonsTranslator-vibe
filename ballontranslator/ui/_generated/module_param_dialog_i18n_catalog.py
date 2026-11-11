@@ -106,11 +106,53 @@ MODULE_PARAM_CATALOG = {
     ('inpainter', 'lama_large_512px', 'device', 'display_name'): {
         "source": 'Device', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Device'),
     },
+    ('inpainter', 'lama_large_512px', 'inpaint_enlarge_ratio', 'description'): {
+        "source": 'Expands each text-region crop to include surrounding artwork. Higher values provide more context but use more memory.', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Expands each text-region crop to include surrounding artwork. Higher values provide more context but use more memory.'),
+    },
+    ('inpainter', 'lama_large_512px', 'inpaint_enlarge_ratio', 'display_name'): {
+        "source": 'Inpaint Context Ratio', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Inpaint Context Ratio'),
+    },
     ('inpainter', 'lama_large_512px', 'inpaint_size', 'description'): {
         "source": 'Maximum input width or height. Higher values preserve small lines and screentones but use substantially more VRAM.', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Maximum input width or height. Higher values preserve small lines and screentones but use substantially more VRAM.'),
     },
     ('inpainter', 'lama_large_512px', 'inpaint_size', 'display_name'): {
         "source": 'Inpaint Size', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Inpaint Size'),
+    },
+    ('inpainter', 'lama_large_512px', 'mask_closing_iterations', 'description'): {
+        "source": 'Number of closing passes. One is safest; additional passes join larger gaps but may cover nearby artwork.', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Number of closing passes. One is safest; additional passes join larger gaps but may cover nearby artwork.'),
+    },
+    ('inpainter', 'lama_large_512px', 'mask_closing_iterations', 'display_name'): {
+        "source": 'Mask Closing Passes', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Mask Closing Passes'),
+    },
+    ('inpainter', 'lama_large_512px', 'mask_closing_kernel', 'description'): {
+        "source": 'Shape used to close mask gaps. Ellipse is the safest default for rounded and vertical comic glyphs.', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Shape used to close mask gaps. Ellipse is the safest default for rounded and vertical comic glyphs.'),
+    },
+    ('inpainter', 'lama_large_512px', 'mask_closing_kernel', 'display_name'): {
+        "source": 'Mask Closing Kernel', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Mask Closing Kernel'),
+    },
+    ('inpainter', 'lama_large_512px', 'mask_closing_size', 'description'): {
+        "source": 'Closes small gaps and dark specks inside fragmented text masks without permanently expanding their outer edge. Use 0 to disable.', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Closes small gaps and dark specks inside fragmented text masks without permanently expanding their outer edge. Use 0 to disable.'),
+    },
+    ('inpainter', 'lama_large_512px', 'mask_closing_size', 'display_name'): {
+        "source": 'Mask Closing Size', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Mask Closing Size'),
+    },
+    ('inpainter', 'lama_large_512px', 'mask_dilation_kernel', 'description'): {
+        "source": 'Shape used to expand the mask. Ellipse gives smooth edges, rectangle covers corners, and cross expands mainly by axis.', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Shape used to expand the mask. Ellipse gives smooth edges, rectangle covers corners, and cross expands mainly by axis.'),
+    },
+    ('inpainter', 'lama_large_512px', 'mask_dilation_kernel', 'display_name'): {
+        "source": 'Mask Dilation Kernel', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Mask Dilation Kernel'),
+    },
+    ('inpainter', 'lama_large_512px', 'mask_dilation_size', 'description'): {
+        "source": 'Expands the mask before LaMa inference. Use 0 to keep the original mask; larger odd values cover more glyph-edge residue.', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Expands the mask before LaMa inference. Use 0 to keep the original mask; larger odd values cover more glyph-edge residue.'),
+    },
+    ('inpainter', 'lama_large_512px', 'mask_dilation_size', 'display_name'): {
+        "source": 'Mask Dilation Size', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Mask Dilation Size'),
+    },
+    ('inpainter', 'lama_large_512px', 'mask_hole_fill_area', 'description'): {
+        "source": 'Fills enclosed black pinholes up to this source-image pixel area. Exterior background is never filled; use 0 to disable.', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Fills enclosed black pinholes up to this source-image pixel area. Exterior background is never filled; use 0 to disable.'),
+    },
+    ('inpainter', 'lama_large_512px', 'mask_hole_fill_area', 'display_name'): {
+        "source": 'Maximum Mask Hole Area', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Maximum Mask Hole Area'),
     },
     ('inpainter', 'lama_large_512px', 'precision', 'description'): {
         "source": 'BF16 reduces CUDA memory use and is faster on supported GPUs. Use FP32 for maximum compatibility or if BF16 produces errors.', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'BF16 reduces CUDA memory use and is faster on supported GPUs. Use FP32 for maximum compatibility or if BF16 produces errors.'),
@@ -493,6 +535,12 @@ MODULE_PARAM_CATALOG = {
     ('ocr', 'stariver_ocr', 'update_token_btn', 'display_name'): {
         "source": 'Refresh Token', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Refresh Token'),
     },
+    ('ocr', 'windows_ocr', 'language', 'description'): {
+        "source": 'Installed Windows OCR language pack used for recognition.', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Installed Windows OCR language pack used for recognition.'),
+    },
+    ('ocr', 'windows_ocr', 'language', 'display_name'): {
+        "source": 'Recognition Language', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Recognition Language'),
+    },
     ('textdetector', 'ctbd', '', 'description'): {
         "source": 'RT-DETR-V2 (ogkalu/comic-text-and-bubble-detector) for text/bubble detection.', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'RT-DETR-V2 (ogkalu/comic-text-and-bubble-detector) for text/bubble detection.'),
     },
@@ -613,6 +661,18 @@ MODULE_PARAM_CATALOG = {
     ('textdetector', 'ctd', '', 'description'): {
         "source": 'ComicTextDetector locates comic text regions, estimates their font size, and creates masks for OCR and inpainting.', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'ComicTextDetector locates comic text regions, estimates their font size, and creates masks for OCR and inpainting.'),
     },
+    ('textdetector', 'ctd', 'NMS threshold', 'description'): {
+        "source": 'Overlap threshold used to merge competing detections. Lower values remove more overlapping boxes; higher values retain more.', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Overlap threshold used to merge competing detections. Lower values remove more overlapping boxes; higher values retain more.'),
+    },
+    ('textdetector', 'ctd', 'NMS threshold', 'display_name'): {
+        "source": 'NMS Threshold', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'NMS Threshold'),
+    },
+    ('textdetector', 'ctd', 'confidence threshold', 'description'): {
+        "source": 'Minimum confidence required for a detected text region. Lower values find more faint text but can add false positives.', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Minimum confidence required for a detected text region. Lower values find more faint text but can add false positives.'),
+    },
+    ('textdetector', 'ctd', 'confidence threshold', 'display_name'): {
+        "source": 'Confidence Threshold', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Confidence Threshold'),
+    },
     ('textdetector', 'ctd', 'det_rearrange_max_batches', 'description'): {
         "source": 'Maximum number of square tiles processed together for very tall or wide pages. Higher values can improve speed but use more VRAM or RAM; lower this value after an out-of-memory error.', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Maximum number of square tiles processed together for very tall or wide pages. Higher values can improve speed but use more VRAM or RAM; lower this value after an out-of-memory error.'),
     },
@@ -648,6 +708,12 @@ MODULE_PARAM_CATALOG = {
     },
     ('textdetector', 'ctd', 'font size multiplier', 'display_name'): {
         "source": 'Font Size Multiplier', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Font Size Multiplier'),
+    },
+    ('textdetector', 'ctd', 'half precision', 'description'): {
+        "source": 'Uses FP16 inference on supported GPUs to reduce VRAM use and often improve speed. CPU inference always uses full precision.', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Uses FP16 inference on supported GPUs to reduce VRAM use and often improve speed. CPU inference always uses full precision.'),
+    },
+    ('textdetector', 'ctd', 'half precision', 'display_name'): {
+        "source": 'Half Precision', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Half Precision'),
     },
     ('textdetector', 'ctd', 'mask dilate size', 'description'): {
         "source": 'Expands the detected text mask by this many pixels before inpainting. Use 0 to disable dilation; larger values cover more area around glyph edges.', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Expands the detected text mask by this many pixels before inpainting. Use 0 to disable dilation; larger values cover more area around glyph edges.'),

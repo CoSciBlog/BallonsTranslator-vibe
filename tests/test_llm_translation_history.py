@@ -95,6 +95,38 @@ class LLMTranslationHistoryTest(
         self.assertIn('hero', retry_messages)
         self.assertIn('hero current source', retry_messages)
 
+    def test_output_limit_retries_without_glossary_after_minimal_retry(self) -> None:
+        context = RequestContext(
+            history=(RenderedHistoryPage(
+                HistoryPage('001.png', ('old',), ('translated',)), (), 4,
+            ),),
+            glossary=(GlossaryEntry('hero', 'Held'),),
+            glossary_mode=LLMGlossaryMode.All,
+            request_page_key='002.png',
+        )
+        error = LLMOutputLimitError(
+            'profile-1', 'Profile 1', 36864, 'enabled'
+        )
+
+        with mock.patch.object(
+            self.translator,
+            '_request_translation',
+            side_effect=(error, error, '{"1":"translated"}'),
+        ) as request:
+            translated = self._translate(
+                ['hero current source'],
+                profile=self.profile,
+                request_context=context,
+            )
+
+        self.assertEqual(translated, ['translated'])
+        self.assertEqual(request.call_count, 3)
+        glossary_retry = json.dumps(request.call_args_list[1].args[1])
+        input_only_retry = json.dumps(request.call_args_list[2].args[1])
+        self.assertIn('Held', glossary_retry)
+        self.assertNotIn('Held', input_only_retry)
+        self.assertIn('hero current source', input_only_retry)
+
     def test_output_limit_recovery_is_not_repeated(self) -> None:
         context = RequestContext(
             history=(RenderedHistoryPage(

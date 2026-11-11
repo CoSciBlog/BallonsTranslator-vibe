@@ -31,7 +31,7 @@ _GENERATED_DIRECTORIES = {
 }
 
 BATCH_RESUME_FILENAME = '.ballontranslator_batch_resume.json'
-BATCH_RESUME_SCHEMA_VERSION = 1
+BATCH_RESUME_SCHEMA_VERSION = 2
 
 
 @dataclass(frozen=True)
@@ -81,23 +81,21 @@ def batch_task_key(task: BatchTask) -> str:
     )
 
 
-def batch_resume_plan(
+def batch_project_resume_plan(
     options: BatchOptions,
-    project_directories: Iterable[str],
+    project_directory: str,
     tasks: Iterable[BatchTask],
 ) -> Dict[str, Any]:
-    """Describe work whose completed tasks may safely be reused.
+    """Describe project-local work whose completed tasks may be reused.
 
     UI-only choices such as the completion action are deliberately excluded.
-    Changing a module, stage, order, glossary scope, or project list starts a
-    different plan instead of borrowing unrelated completion state.
+    Changing a module, stage, order, or glossary scope starts a different plan.
+    Parent-folder location and sibling projects do not invalidate this project's
+    saved progress.
     """
 
     return {
-        'root_directory': _canonical_path(options.root_directory),
-        'project_directories': [
-            _canonical_path(directory) for directory in project_directories
-        ],
+        'project_directory': _canonical_path(project_directory),
         'pipeline': {
             'textdetector': options.textdetector,
             'ocr': options.ocr,
@@ -119,7 +117,7 @@ def batch_resume_plan(
 
 
 class BatchResumeStore:
-    """Atomically persist completed tasks for one interrupted batch plan.
+    """Atomically persist completed tasks inside one project folder.
 
     >>> BatchResumeStore.filename
     '.ballontranslator_batch_resume.json'

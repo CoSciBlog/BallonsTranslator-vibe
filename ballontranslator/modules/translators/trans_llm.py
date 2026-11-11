@@ -1684,7 +1684,6 @@ class LLMTranslator(LLMChatRequester, BaseTranslator):
             else 0
         )
         recovery_attempts = 0
-        output_limit_recovered = False
         codex_turn = None
         if profile.backend == 'codex':
             from ..codex import CodexTurnState
@@ -1762,23 +1761,25 @@ class LLMTranslator(LLMChatRequester, BaseTranslator):
                 continue
             except LLMOutputLimitError as error:
                 # A provider can consume its output allowance while reasoning.
-                # Retry once with current input, image, and glossary only. This
-                # keeps batch runs moving when accumulated project context was
-                # the trigger, while a genuinely insufficient profile limit is
-                # still reported after the minimal retry.
-                if output_limit_recovered:
-                    raise
+                # First discard accumulated project context, then the glossary
+                # if the provider also exhausts the reduced request. Each step
+                # removes real input, so recovery is bounded without a counter.
                 recovered_context = recover_output_limit(active_context)
                 if recovered_context is None:
                     raise
                 safe_error = str(error).replace('\r', ' ').replace('\n', ' ')
+                retained_context = (
+                    'glossary and current input'
+                    if recovered_context.glossary
+                    else 'current input only'
+                )
                 self.logger.warning(
                     'LLM output-limit recovery: provider_attempt=%s, '
-                    'trigger=%r; retrying with glossary and current input only.',
+                    'trigger=%r; retrying with %s.',
                     provider_attempt,
                     safe_error,
+                    retained_context,
                 )
-                output_limit_recovered = True
                 self._history_window = None
                 self._translation_codex_response = None
                 active_context = recovered_context

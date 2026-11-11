@@ -23,6 +23,14 @@
 ### 2026-11-02 — 1.5.19+vibe.66
 - LLM translation processes every non-empty text region on the current page together in one structured request. Added default-off **Use previous and next page as context** to each text profile; when enabled, the immediately adjacent pages' source text is sent as read-only story context to improve continuity and reference resolution. Neighboring text is never translated, written to the current page, or added to reusable history, and context recovery removes it before required current-page input.
 
+### 2026-10-27 — 1.5.19+vibe.65
+- LaMa Large can now close fragmented masks and fill only bounded pinholes before inpainting. The configurable 7 px elliptical default consolidates text-mask specks without filling exterior background; stable repairs are saved for re-inpainting while temporary dilation remains non-cumulative.
+- Restored the missing ComicTextDetector confidence, NMS, and half-precision settings and wired them to inference. LaMa Large now exposes mask dilation size/shape and crop-context controls; its mask policy also applies to complete-mask re-inpainting without losing the expanded pixels during compositing.
+- Batch Processing now adds a project-level progress bar to the compact movable pipeline window. It matches the stage bars and shows completed and remaining project counts, including resumed completion state. Status and ETA are placed directly beside their labels.
+- Batch checkpoints and history are now stored inside each project instead of the selected parent folder. The renamed completed-work option reloads project-local checkpoints and page state after restart to skip completed batch phases, pipelines, and pages. A direct Batch Processing entry in the title bar opens the dialog without navigating the Tools menu.
+- LLM output-limit recovery now removes project context and then the glossary in bounded retries. If a current-input-only request still exhausts the output allowance, unattended Batch Processing leaves that page resumable and continues without a blocking error dialog. Reusable LLM context is also cleared between project folders.
+- Re-inpainting now splits the complete saved mask into local context regions. Nearby character strokes are processed together and distant regions separately, preventing high-resolution pages from being reduced to the model input size as one request while still preserving every manually extended mask pixel.
+
 ### 2026-10-27 — 1.5.19+vibe.64
 - The pipeline progress display is now a separate native window with a draggable title bar. It remains protected from accidental closing while processing; use its Stop button to cancel safely.
 

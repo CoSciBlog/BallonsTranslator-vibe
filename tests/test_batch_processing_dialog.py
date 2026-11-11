@@ -93,6 +93,11 @@ class BatchProcessingDialogTest(unittest.TestCase):
     def test_resume_completed_progress_is_enabled_by_default(self) -> None:
         self.assertTrue(self.dialog.resume_check.isChecked())
         self.assertTrue(self.dialog.options().resume)
+        self.assertEqual(
+            self.dialog.resume_check.text(),
+            'Skip completed batch steps and pages',
+        )
+        self.assertIn('project folder', self.dialog.resume_check.toolTip())
 
         self.dialog.resume_check.setChecked(False)
 

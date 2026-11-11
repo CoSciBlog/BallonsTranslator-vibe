@@ -1864,6 +1864,15 @@ class RunPipelineDialogTests(unittest.TestCase):
             'Upscale Current Page 2x...',
             [action.text() for action in tools_actions],
         )
+        self.assertEqual(
+            title_bar.batchProcessingToolBtn.text(),
+            'Batch Processing',
+        )
+        self.assertIsNone(title_bar.batchProcessingToolBtn.menu())
+        batch_requests = []
+        title_bar.batch_processing_trigger.connect(batch_requests.append)
+        title_bar.batchProcessingToolBtn.click()
+        self.assertEqual(batch_requests, [False])
 
         emitted = []
         title_bar.show_module.connect(lambda idx, checked: emitted.append((idx, checked)))
@@ -2004,6 +2013,47 @@ class RunPipelineDialogTests(unittest.TestCase):
                 (
                     (['002.png'],),
                     {'render_only': False},
+                )
+            ],
+        )
+
+    def test_batch_run_enables_unattended_output_limit_recovery(self):
+        project = ProjImgTrans()
+        project.pages = {'001.png': [TextBlock(text=['source'])]}
+        project._image_info = {'001.png': {'finish_code': 0}}
+        calls = []
+        owner = SimpleNamespace(
+            _batch_options=object(),
+            backup_blkstyles=[],
+            _run_imgtrans_wo_textstyle_update=False,
+            _render_only=False,
+            _render_global_format=None,
+            textPanel=SimpleNamespace(
+                formatpanel=SimpleNamespace(global_format=FontFormat())
+            ),
+            bottomBar=SimpleNamespace(
+                textblockChecker=SimpleNamespace(isChecked=lambda: False)
+            ),
+            imgtrans_proj=project,
+            st_manager=SimpleNamespace(updateTextBlkList=lambda: None),
+            module_manager=SimpleNamespace(
+                runImgtransPipeline=lambda *args, **kwargs: calls.append(
+                    (args, kwargs)
+                )
+            ),
+        )
+
+        MainWindow.on_run_imgtrans(owner, pages_to_process=['001.png'])
+
+        self.assertEqual(
+            calls,
+            [
+                (
+                    (['001.png'],),
+                    {
+                        'render_only': False,
+                        'continue_on_output_limit': True,
+                    },
                 )
             ],
         )

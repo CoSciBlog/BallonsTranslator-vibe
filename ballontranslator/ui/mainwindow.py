@@ -1,6 +1,6 @@
 import os.path as osp
-import os, re, shutil, traceback, sys
-from typing import List, Optional, Tuple, Union
+import os, re, shutil, traceback, sys, uuid
+from typing import Dict, List, Optional, Tuple, Union
 from pathlib import Path
 import subprocess
 from functools import partial
@@ -49,7 +49,7 @@ from ballontranslator.utils.batch_processing import (
     COMPLETION_CLOSE,
     GLOSSARY_GLOBAL,
     ORDER_STAGED,
-    batch_resume_plan,
+    batch_project_resume_plan,
     batch_task_key,
     build_batch_tasks,
     windows_completion_command,
@@ -379,7 +379,6 @@ class MainWindow(mainwindow_cls):
         self.glossary_window: Optional[GlossaryWindow] = None
         self.pipeline_history_window: Optional[PipelineHistoryWindow] = None
         self._active_history = None
-        self._batch_history = None
         self._batch_task_history = None
         self._batch_id = ''
         self._batch_options: Optional[BatchOptions] = None
@@ -387,8 +386,8 @@ class MainWindow(mainwindow_cls):
         self._batch_task: Optional[BatchTask] = None
         self._batch_project_count = 0
         self._batch_finished_projects = set()
-        self._batch_resume_store: Optional[BatchResumeStore] = None
-        self._batch_resume_plan = None
+        self._batch_resume_stores: Dict[str, BatchResumeStore] = {}
+        self._batch_resume_plans: Dict[str, dict] = {}
         self._batch_config_snapshot = None
         self._batch_cancel_requested = False
         self._batch_failed = False
@@ -1921,6 +1920,24 @@ class MainWindow(mainwindow_cls):
                 self.pageList if pcfg.show_page_list else None
             )
 
+    def _update_batch_project_progress(self) -> None:
+        completed = len(self._batch_finished_projects)
+        for progress_dialog in (
+            self.imgtrans_progress_msgbox,
+            self.project_upscale_progress,
+        ):
+            progress_dialog.set_batch_project_progress(
+                completed,
+                self._batch_project_count,
+            )
+
+    def _clear_batch_project_progress(self) -> None:
+        for progress_dialog in (
+            self.imgtrans_progress_msgbox,
+            self.project_upscale_progress,
+        ):
+            progress_dialog.clear_batch_project_progress()
+
     def start_batch_processing(
         self,
         options: BatchOptions,
@@ -1946,17 +1963,34 @@ class MainWindow(mainwindow_cls):
                 'project_glossary_series_path',
             )
         }
-        resume_store = BatchResumeStore(options.root_directory)
-        resume_plan = batch_resume_plan(options, project_directories, all_tasks)
-        try:
-            completed_tasks = resume_store.prepare(
-                resume_plan,
-                resume=options.resume,
+        resume_stores: Dict[str, BatchResumeStore] = {}
+        resume_plans: Dict[str, dict] = {}
+        completed_tasks = set()
+        for project_directory in project_directories:
+            project_tasks = [
+                task for task in all_tasks
+                if task.project_directory == project_directory
+            ]
+            resume_store = BatchResumeStore(project_directory)
+            resume_plan = batch_project_resume_plan(
+                options,
+                project_directory,
+                project_tasks,
             )
-        except OSError as error:
-            LOGGER.warning('Could not save the batch resume checkpoint: %s', error)
-            resume_store = None
-            completed_tasks = set()
+            try:
+                completed_tasks.update(resume_store.prepare(
+                    resume_plan,
+                    resume=options.resume,
+                ))
+            except OSError as error:
+                LOGGER.warning(
+                    'Could not save the batch resume checkpoint for %s: %s',
+                    project_directory,
+                    error,
+                )
+                continue
+            resume_stores[project_directory] = resume_store
+            resume_plans[project_directory] = resume_plan
         self._batch_options = options
         self._batch_tasks = [
             task for task in all_tasks
@@ -1972,8 +2006,9 @@ class MainWindow(mainwindow_cls):
                 if task.project_directory == directory
             )
         }
-        self._batch_resume_store = resume_store
-        self._batch_resume_plan = resume_plan
+        self._update_batch_project_progress()
+        self._batch_resume_stores = resume_stores
+        self._batch_resume_plans = resume_plans
         self._batch_cancel_requested = False
         self._batch_failed = False
         module.empty_runcache = False
@@ -1999,54 +2034,9 @@ class MainWindow(mainwindow_cls):
         self.module_manager.selectInpainter(options.inpainter)
         self.module_manager.selectTranslator(options.translator)
         self.module_manager.configure_ocr_fallback(options.fallback_ocr)
-        try:
-            batch_store = PipelineHistoryStore(options.root_directory)
-            details = {
-                'root_directory': options.root_directory,
-                'project_directories': list(project_directories),
-                'project_count': len(project_directories),
-                'order': options.order,
-                'glossary_mode': options.glossary_mode,
-                'upscale_first': options.upscale_first,
-                'rerun_inpaint': options.rerun_inpaint,
-                'completion_action': options.completion_action,
-                'pipeline': {
-                    'stages': [
-                        name for name, enabled in (
-                            ('detect', options.enable_detect),
-                            ('ocr', options.enable_ocr),
-                            ('inpaint', options.enable_inpaint),
-                            ('translate', options.enable_translate),
-                        ) if enabled
-                    ],
-                    'modules': {
-                        'textdetector': options.textdetector,
-                        'ocr': options.ocr,
-                        'fallback_ocr': options.fallback_ocr,
-                        'inpainter': options.inpainter,
-                        'translator': options.translator,
-                    },
-                },
-            }
-            if is_llm_text_translator(options.translator):
-                profile = profile_by_id(
-                    module.llm_profiles,
-                    module.translator_llm_id,
-                )
-                if profile is not None:
-                    details['translation_llm'] = {
-                        'profile_id': profile.id,
-                        'profile_name': profile.name,
-                        'backend': profile.backend,
-                        'model': profile.model,
-                    }
-            batch_id = batch_store.start('batch', details)
-            self._batch_id = batch_id
-            self._batch_history = (batch_store, batch_id)
-        except Exception as error:
-            LOGGER.warning('Could not start batch history entry: %s', error)
-            self._batch_id = ''
-            self._batch_history = None
+        # Project-local task and pipeline history entries share this in-memory
+        # identifier without creating a history file in the parent folder.
+        self._batch_id = str(uuid.uuid4())
         QTimer.singleShot(0, self._run_next_batch_task)
 
     def _run_next_batch_task(self) -> None:
@@ -2212,14 +2202,33 @@ class MainWindow(mainwindow_cls):
             )
             self._batch_failed = True
 
+        output_limited_pages = tuple(getattr(
+            self.module_manager,
+            'output_limited_pages',
+            (),
+        ))
+        task_partial = bool(output_limited_pages)
         self._finish_batch_task_history(
-            'failed' if self._batch_failed else 'completed'
+            'failed'
+            if self._batch_failed
+            else ('partial' if task_partial else 'completed')
         )
 
-        if not self._batch_failed and self._batch_resume_store is not None:
+        resume_store = self._batch_resume_stores.get(
+            self._batch_task.project_directory
+        )
+        resume_plan = self._batch_resume_plans.get(
+            self._batch_task.project_directory
+        )
+        if (
+            not self._batch_failed
+            and not task_partial
+            and resume_store is not None
+            and resume_plan is not None
+        ):
             try:
-                self._batch_resume_store.mark_completed(
-                    self._batch_resume_plan,
+                resume_store.mark_completed(
+                    resume_plan,
                     batch_task_key(self._batch_task),
                 )
             except (OSError, ValueError) as error:
@@ -2230,6 +2239,7 @@ class MainWindow(mainwindow_cls):
         directory = self._batch_task.project_directory
         if not any(task.project_directory == directory for task in self._batch_tasks):
             self._batch_finished_projects.add(directory)
+            self._update_batch_project_progress()
             reset_context = getattr(
                 self.module_manager.translator,
                 'reset_translation_context',
@@ -2288,32 +2298,22 @@ class MainWindow(mainwindow_cls):
         status = 'completed' if successful else ('cancelled' if cancelled else 'failed')
         if self._batch_task_history is not None:
             self._finish_batch_task_history(status)
-        if self._batch_history is not None:
-            store, entry_id = self._batch_history
-            try:
-                store.finish(entry_id, status)
-            except Exception as error:
-                LOGGER.warning('Could not finish batch history entry: %s', error)
+        self._clear_batch_project_progress()
         self._restore_batch_config()
         self._batch_options = None
         self._batch_tasks = []
         self._batch_task = None
+        self._batch_project_count = 0
+        self._batch_finished_projects = set()
         self._batch_config_snapshot = None
         self._batch_upscale_active = False
         self._batch_running_reinpaint = False
         self._batch_task_reinpaint_done = False
         self._scheduled_batch_reinpaint_pages = []
-        self._batch_history = None
         self._batch_task_history = None
         self._batch_id = ''
-
-        if successful and self._batch_resume_store is not None:
-            try:
-                self._batch_resume_store.clear()
-            except OSError as error:
-                LOGGER.warning('Could not remove the batch resume checkpoint: %s', error)
-        self._batch_resume_store = None
-        self._batch_resume_plan = None
+        self._batch_resume_stores = {}
+        self._batch_resume_plans = {}
 
         if not successful:
             message = (
@@ -3949,9 +3949,12 @@ class MainWindow(mainwindow_cls):
             history_kind,
             requested_pages,
         )
+        pipeline_kwargs = {'render_only': render_only}
+        if getattr(self, '_batch_options', None) is not None:
+            pipeline_kwargs['continue_on_output_limit'] = True
         self.module_manager.runImgtransPipeline(
             pipeline_pages,
-            render_only=render_only,
+            **pipeline_kwargs,
         )
 
     def on_transpanel_changed(self) -> None:

@@ -15,7 +15,11 @@ from qtpy.QtWidgets import QApplication
 import numpy as np
 
 from ballontranslator.utils.io_utils import imread, imwrite
-from ballontranslator.utils.batch_processing import BatchOptions, build_batch_tasks
+from ballontranslator.utils.batch_processing import (
+    BatchOptions,
+    batch_task_key,
+    build_batch_tasks,
+)
 from ballontranslator.utils.config import pcfg
 from ballontranslator.utils.proj_imgtrans import ProjImgTrans
 from ballontranslator.utils.textblock import TextBlock
@@ -102,6 +106,52 @@ class ProjectUpscaleTest(unittest.TestCase):
                             pages_to_process=['002.png']
                         )
                         schedule.assert_not_called()
+
+    def test_batch_task_history_is_created_inside_project_only(self) -> None:
+        with tempfile.TemporaryDirectory() as parent_directory:
+            project_directory = osp.join(parent_directory, 'chapter')
+            os.makedirs(project_directory)
+            imwrite(
+                osp.join(project_directory, '001.png'),
+                np.zeros((3, 4, 3), np.uint8),
+                ext='.png',
+            )
+            project = ProjImgTrans(project_directory)
+            self.addCleanup(project.close_project_glossary)
+            options = BatchOptions(
+                parent_directory,
+                'detector',
+                'ocr',
+                '',
+                'inpainter',
+                'translator',
+            )
+            owner = SimpleNamespace(
+                imgtrans_proj=project,
+                _batch_options=options,
+                _batch_tasks=build_batch_tasks(
+                    [project_directory], options
+                ),
+                _batch_task=None,
+                _batch_cancel_requested=False,
+                _batch_failed=False,
+                _batch_task_history=None,
+                _history_details=Mock(return_value={}),
+                _run_current_batch_pipeline=Mock(),
+                _finish_batch_processing=Mock(),
+                module_manager=Mock(),
+            )
+
+            MainWindow._run_next_batch_task(owner)
+
+            self.assertTrue(osp.isfile(osp.join(
+                project_directory,
+                'pipeline_history.json',
+            )))
+            self.assertFalse(osp.exists(osp.join(
+                parent_directory,
+                'pipeline_history.json',
+            )))
 
     def test_batch_upscale_phase_completes_without_starting_pipeline(self) -> None:
         owner = SimpleNamespace(
@@ -193,6 +243,8 @@ class ProjectUpscaleTest(unittest.TestCase):
 
     def test_completed_batch_project_resets_llm_context_before_next(self) -> None:
         reset_context = Mock()
+        resume_store = Mock()
+        resume_plan = {'project_directory': 'first-project'}
         current_task = SimpleNamespace(
             project_directory='first-project',
             phase='complete',
@@ -205,8 +257,8 @@ class ProjectUpscaleTest(unittest.TestCase):
                 phase='complete',
             )],
             _batch_failed=False,
-            _batch_resume_store=None,
-            _batch_resume_plan=None,
+            _batch_resume_stores={'first-project': resume_store},
+            _batch_resume_plans={'first-project': resume_plan},
             _batch_finished_projects=set(),
             _batch_task_history=None,
             imgtrans_proj=SimpleNamespace(
@@ -219,6 +271,7 @@ class ProjectUpscaleTest(unittest.TestCase):
                 ),
             ),
             _finish_batch_task_history=Mock(),
+            _update_batch_project_progress=Mock(),
             _run_next_batch_task=Mock(),
         )
 
@@ -226,8 +279,51 @@ class ProjectUpscaleTest(unittest.TestCase):
             MainWindow._complete_batch_task(owner)
 
         reset_context.assert_called_once_with()
+        resume_store.mark_completed.assert_called_once_with(
+            resume_plan,
+            batch_task_key(current_task),
+        )
+        owner._update_batch_project_progress.assert_called_once_with()
         self.assertEqual(owner._batch_finished_projects, {'first-project'})
         schedule.assert_called_once_with(0, owner._run_next_batch_task)
+
+    def test_output_limited_batch_page_remains_resumable(self) -> None:
+        reset_context = Mock()
+        resume_store = Mock()
+        resume_plan = {'project_directory': 'first-project'}
+        current_task = SimpleNamespace(
+            project_directory='first-project',
+            phase='complete',
+        )
+        owner = SimpleNamespace(
+            _batch_options=SimpleNamespace(glossary_mode='individual'),
+            _batch_task=current_task,
+            _batch_tasks=[],
+            _batch_failed=False,
+            _batch_resume_stores={'first-project': resume_store},
+            _batch_resume_plans={'first-project': resume_plan},
+            _batch_finished_projects=set(),
+            _batch_task_history=None,
+            imgtrans_proj=SimpleNamespace(
+                glossary_workspace=None,
+                save=Mock(),
+            ),
+            module_manager=SimpleNamespace(
+                output_limited_pages=('37_x2.jpg',),
+                translator=SimpleNamespace(
+                    reset_translation_context=reset_context,
+                ),
+            ),
+            _finish_batch_task_history=Mock(),
+            _update_batch_project_progress=Mock(),
+            _run_next_batch_task=Mock(),
+        )
+
+        with patch('ballontranslator.ui.mainwindow.QTimer.singleShot'):
+            MainWindow._complete_batch_task(owner)
+
+        resume_store.mark_completed.assert_not_called()
+        owner._finish_batch_task_history.assert_called_once_with('partial')
 
     def test_batch_project_context_is_kept_between_its_phases(self) -> None:
         reset_context = Mock()
@@ -243,8 +339,8 @@ class ProjectUpscaleTest(unittest.TestCase):
                 phase='complete',
             )],
             _batch_failed=False,
-            _batch_resume_store=None,
-            _batch_resume_plan=None,
+            _batch_resume_stores={},
+            _batch_resume_plans={},
             _batch_finished_projects=set(),
             _batch_task_history=None,
             imgtrans_proj=SimpleNamespace(
@@ -257,6 +353,7 @@ class ProjectUpscaleTest(unittest.TestCase):
                 ),
             ),
             _finish_batch_task_history=Mock(),
+            _update_batch_project_progress=Mock(),
             _run_next_batch_task=Mock(),
         )
 
@@ -284,8 +381,12 @@ class ProjectUpscaleTest(unittest.TestCase):
                 pageList=page_list,
                 st_manager=Mock(), canvas=Mock(), llmContextEditor=Mock(),
                 leftBar=Mock(), module_manager=Mock(), drawingPanel=Mock(),
+                benchmark_results_widget=SimpleNamespace(
+                    selected_run_index=lambda: -1,
+                ),
                 project_upscale_progress=Mock(),
                 glossary_window=None, pipeline_history_window=None,
+                _dismiss_translation_benchmark_preview=Mock(),
                 _batch_upscale_active=True, _batch_cancel_requested=False,
                 _batch_failed=False, opening_dir=False, save_on_page_changed=True,
                 conditional_save=Mock(), _update_project_title=Mock(),

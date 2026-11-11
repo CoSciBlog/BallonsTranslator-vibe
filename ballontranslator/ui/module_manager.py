@@ -23,6 +23,7 @@ from ballontranslator.modules.exceptions import (
     LLMApiKeyRequiredError,
     LLMBaseURLRequiredError,
     LLMModelRequiredError,
+    LLMOutputLimitError,
     LLMRequestStopped,
     LLMUserActionRequiredError,
     ModuleRunError,
@@ -552,6 +553,9 @@ class TranslateThread(ModuleThread):
     def __init__(self, *args, **kwargs) -> None:
         super().__init__('translator', TRANSLATORS, *args, **kwargs)
         self.translator: BaseTranslator = self.module
+        self.continue_on_output_limit = False
+        self.last_translation_output_limited = False
+        self.output_limited_pages: List[str] = []
 
     def _set_translator(self, translator: str):
         
@@ -681,6 +685,7 @@ class TranslateThread(ModuleThread):
         # old page eligible as history.
         project.begin_full_page_translation(page_key)
         success = True
+        self.last_translation_output_limited = False
         if hasattr(self.translator, 'set_stop_event'):
             self.translator.set_stop_event(self.pipeline_stop_event)
         try:
@@ -691,6 +696,35 @@ class TranslateThread(ModuleThread):
                 full_page=True,
             )
             _mark_translation_finished(project, page_key, self.translator)
+        except LLMOutputLimitError as e:
+            success = False
+            if self.continue_on_output_limit:
+                self.last_translation_output_limited = True
+                if page_key and page_key not in self.output_limited_pages:
+                    self.output_limited_pages.append(page_key)
+                reset_context = getattr(
+                    self.translator,
+                    'reset_translation_context',
+                    None,
+                )
+                if callable(reset_context):
+                    reset_context()
+                LOGGER.warning(
+                    'Skipping output-limited batch page %s after context '
+                    'recovery was exhausted: %s',
+                    page_key,
+                    e,
+                )
+            else:
+                _show_llm_user_action_required_dialog(
+                    e,
+                    self.tr('Translation Failed.'),
+                    'TranslationFailed',
+                    page_key,
+                    self.tr('Page'),
+                )
+                if self.pipeline_stop_event is not None:
+                    self.pipeline_stop_event.set()
         except LLMUserActionRequiredError as e:
             success = False
             _show_llm_user_action_required_dialog(
@@ -719,8 +753,16 @@ class TranslateThread(ModuleThread):
     def push_pagekey_queue(self, page_key: str):
         self.pipeline_pagekey_queue.append(page_key)
 
-    def runTranslatePipeline(self, imgtrans_proj: ProjImgTrans, stop_event: threading.Event):
+    def runTranslatePipeline(
+        self,
+        imgtrans_proj: ProjImgTrans,
+        stop_event: threading.Event,
+        *,
+        continue_on_output_limit: bool = False,
+    ):
         self.initImgtransPipeline(imgtrans_proj, stop_event)
+        self.continue_on_output_limit = continue_on_output_limit
+        self.output_limited_pages = []
         self.job = self._run_translate_pipeline
         self.start()
 
@@ -765,6 +807,10 @@ class TranslateThread(ModuleThread):
                 not success
                 and cfg_module.translation_failure_policy
                 == TranslationFailurePolicy.ABORT
+                and not (
+                    self.continue_on_output_limit
+                    and self.last_translation_output_limited
+                )
                 and not stop_event.is_set()
             ):
                 stop_event.set()
@@ -816,6 +862,9 @@ class ImgtransThread(QThread):
         self.reinpaint_only = False
         self.ocr_fallback_name = ''
         self._ocr_fallback = None
+        self.continue_on_output_limit = False
+        self.last_translation_output_limited = False
+        self.output_limited_pages: List[str] = []
         register_global_callback('user_request_stop', self.isStopRequested)
 
     def on_module_thread_stopped(self):
@@ -858,6 +907,8 @@ class ImgtransThread(QThread):
         self,
         imgtrans_proj: ProjImgTrans,
         pages_to_process=None,
+        *,
+        continue_on_output_limit: bool = False,
     ):
         self.imgtrans_proj = imgtrans_proj
         self.reinpaint_only = False
@@ -865,6 +916,8 @@ class ImgtransThread(QThread):
             pages_to_process
         )
         self.num_pages = len(self.pages_to_process)
+        self.continue_on_output_limit = continue_on_output_limit
+        self.output_limited_pages = []
         self.clearStopRequest()
         # 创建处理索引到实际页面索引的映射
         self.process_idx_to_page_idx = {}
@@ -1035,6 +1088,7 @@ class ImgtransThread(QThread):
             return False
         if hasattr(translator, 'set_stop_event'):
             translator.set_stop_event(self.stop_event)
+        self.last_translation_output_limited = False
         try:
             translate_method = getattr(translator, method_name)
             translate_method(
@@ -1044,6 +1098,33 @@ class ImgtransThread(QThread):
                 full_page=full_page,
             )
             return True
+        except LLMOutputLimitError as e:
+            if self.continue_on_output_limit:
+                self.last_translation_output_limited = True
+                if page_key and page_key not in self.output_limited_pages:
+                    self.output_limited_pages.append(page_key)
+                reset_context = getattr(
+                    translator,
+                    'reset_translation_context',
+                    None,
+                )
+                if callable(reset_context):
+                    reset_context()
+                LOGGER.warning(
+                    'Skipping output-limited batch page %s after context '
+                    'recovery was exhausted: %s',
+                    page_key,
+                    e,
+                )
+            else:
+                _show_llm_user_action_required_dialog(
+                    e,
+                    self.tr('Translation Failed.'),
+                    'TranslationFailed',
+                    page_key,
+                    self.tr('Page'),
+                )
+                self.requestStop()
         except LLMUserActionRequiredError as e:
             _show_llm_user_action_required_dialog(
                 e,
@@ -1096,6 +1177,10 @@ class ImgtransThread(QThread):
         elif (
             cfg_module.translation_failure_policy
             == TranslationFailurePolicy.ABORT
+            and not (
+                self.continue_on_output_limit
+                and self.last_translation_output_limited
+            )
             and not self.isStopRequested()
         ):
             self.requestStop()
@@ -1363,7 +1448,11 @@ class ImgtransThread(QThread):
         else:
             self.parallel_trans = False
         if self.parallel_trans and cfg_module.enable_translate:
-            self.translate_thread.runTranslatePipeline(self.imgtrans_proj, self.stop_event)
+            self.translate_thread.runTranslatePipeline(
+                self.imgtrans_proj,
+                self.stop_event,
+                continue_on_output_limit=self.continue_on_output_limit,
+            )
 
         for imgname in pages_to_iterate:
             
@@ -2358,6 +2447,14 @@ class ModuleManager(QObject):
         return self.translate_thread.translator
 
     @property
+    def output_limited_pages(self) -> tuple:
+        """Pages skipped after exhausting unattended output-limit recovery."""
+        return tuple(dict.fromkeys(
+            self.imgtrans_thread.output_limited_pages
+            + self.translate_thread.output_limited_pages
+        ))
+
+    @property
     def inpainter(self) -> InpainterBase:
         return self.inpaint_thread.inpainter
 
@@ -2449,6 +2546,7 @@ class ModuleManager(QObject):
         self,
         pages_to_process=None,
         render_only=False,
+        continue_on_output_limit: bool = False,
     ):
         _reset_llm_key_required_dialogs()
         self.pipeline_preparation_failed = False
@@ -2506,6 +2604,7 @@ class ModuleManager(QObject):
             required_modules,
             lambda: self._startImgtransPipeline(
                 pages_to_process,
+                continue_on_output_limit=continue_on_output_limit,
             ),
             # Callers such as the GUI batch controller also need a terminal
             # signal when preparation is cancelled or fails before the worker
@@ -2559,6 +2658,8 @@ class ModuleManager(QObject):
     def _startImgtransPipeline(
         self,
         pages_to_process=None,
+        *,
+        continue_on_output_limit: bool = False,
     ):
         if self.prepare_msgbox is not None and self.prepare_msgbox.isVisible():
             self.prepare_msgbox.done(0)
@@ -2571,6 +2672,7 @@ class ModuleManager(QObject):
         self.imgtrans_thread.runImgtransPipeline(
             self.imgtrans_proj,
             pages_to_process,
+            continue_on_output_limit=continue_on_output_limit,
         )
     
     def stopImgtransPipeline(self):
