@@ -117,6 +117,22 @@ class _Translator:
         pass
 
 
+class _PreparedImageTranslator(_Translator):
+    images = []
+
+    def translate_textblk_lst(
+        self,
+        blocks,
+        *,
+        project,
+        page_key,
+        **kwargs,
+    ) -> None:
+        image = project.read_img(page_key)
+        self.images.append((self.profile.id, page_key, int(image[0, 0, 0])))
+        super().translate_textblk_lst(blocks, **kwargs)
+
+
 class _ModuleManager:
     textdetector = None
     ocr = None
@@ -218,6 +234,49 @@ class TranslationBenchmarkTest(unittest.TestCase):
         )
         self.assertEqual(project.pages['001.png'][0].get_text(), 'original-001.png')
         self.assertEqual(project.pages['001.png'][0].translation, 'keep-me')
+
+    def test_all_shared_stages_run_once_and_freeze_inpaint_for_variants(self) -> None:
+        project = self._project(self.temp_directory.name)
+        detector = _Detector()
+        ocr = _OCR()
+        inpainter = _Inpainter()
+        variants = [
+            TranslationBenchmarkVariant.from_profile(_profile('one', 'm1')),
+            TranslationBenchmarkVariant.from_profile(_profile('two', 'm2')),
+        ]
+        _Translator.calls = []
+        _PreparedImageTranslator.images = []
+        worker = TranslationBenchmarkWorker(
+            project,
+            list(project.pages),
+            variants,
+            detector,
+            ocr,
+            '日本語',
+            'English',
+            inpainter=inpainter,
+            enable_inpaint=True,
+        )
+
+        with mock.patch(
+            'ballontranslator.ui.translation_benchmark_dialog.LLMTranslator',
+            _PreparedImageTranslator,
+        ):
+            worker.execute()
+
+        self.assertEqual(detector.calls, 2)
+        self.assertEqual(ocr.calls, 2)
+        self.assertEqual(inpainter.calls, 2)
+        self.assertEqual(
+            _PreparedImageTranslator.images,
+            [
+                ('one', '001.png', 255),
+                ('one', '002.png', 255),
+                ('two', '001.png', 255),
+                ('two', '002.png', 255),
+            ],
+        )
+        self.assertEqual(int(project.read_img('001.png')[0, 0, 0]), 0)
 
     def test_selected_shared_stages_can_run_without_translation(self) -> None:
         directory = self.temp_directory.name

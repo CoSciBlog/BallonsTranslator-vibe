@@ -304,7 +304,7 @@
     <context>
         <name>BenchmarkPagePreview</name>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="206" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="208" />
             <source>The page image could not be loaded.</source>
             <translation>The page image could not be loaded.</translation>
         </message>
@@ -3476,160 +3476,160 @@ Safety backup: {path}</translation>
     <context>
         <name>LLMProfilesWidget</name>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2216" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2215" />
             <source>New</source>
             <translation>New</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2220" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2219" />
             <source>New Empty Profile</source>
             <translation>New Empty Profile</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2221" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2220" />
             <source>Import from Clipboard</source>
             <translation>Import from Clipboard</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2225" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2224" />
             <source>Restore Built-ins...</source>
             <translation>Restore Built-ins...</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2228" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2227" />
             <source>Import…</source>
             <translation>Import…</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2232" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2231" />
             <source>Import one or more LLM profiles from a JSON file.</source>
             <translation>Import one or more LLM profiles from a JSON file.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2234" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2233" />
             <source>Export All…</source>
             <translation>Export All…</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2238" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2237" />
             <source>Export all LLM profiles and their settings to a JSON file.</source>
             <translation>Export all LLM profiles and their settings to a JSON file.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2244" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2243" />
             <source>Filter profiles</source>
             <translation>Filter profiles</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2245" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2244" />
             <source>Filter displayed profiles by name, model, or base URL.</source>
             <translation>Filter displayed profiles by name, model, or base URL.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2373" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2372" />
             <source>New Profile</source>
             <translation>New Profile</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2388" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2387" />
             <source>Copy Profile as JSON</source>
             <translation>Copy Profile as JSON</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2407" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2406" />
             <source>API keys are private credentials. Choose whether to include them in this export.</source>
             <translation>API keys are private credentials. Choose whether to include them in this export.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2411" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2410" />
             <source>Export without API keys</source>
             <translation>Export without API keys</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2415" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2414" />
             <source>Include API keys</source>
             <translation>Include API keys</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2434" />
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2440" />
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2457" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2433" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2439" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2456" />
             <source>Export LLM Profile</source>
             <translation>Export LLM Profile</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2442" />
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2473" />
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2499" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2441" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2472" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2498" />
             <source>JSON files (*.json)</source>
             <translation>JSON files (*.json)</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2458" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2457" />
             <source>The profile could not be exported: {error}</source>
             <translation>The profile could not be exported: {error}</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2465" />
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2471" />
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2488" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2464" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2470" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2487" />
             <source>Export All LLM Profiles</source>
             <translation>Export All LLM Profiles</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2489" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2488" />
             <source>The profiles could not be exported: {error}</source>
             <translation>The profiles could not be exported: {error}</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2497" />
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2509" />
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2518" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2496" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2508" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2517" />
             <source>Import LLM Profiles</source>
             <translation>Import LLM Profiles</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2510" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2509" />
             <source>The profile file could not be read: {error}</source>
             <translation>The profile file could not be read: {error}</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2519" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2518" />
             <source>The file does not contain valid LLM profiles.</source>
             <translation>The file does not contain valid LLM profiles.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2529" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2528" />
             <source>Import Profiles</source>
             <translation>Import Profiles</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2530" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2529" />
             <source>The clipboard does not contain valid LLM profile JSON.</source>
             <translation>The clipboard does not contain valid LLM profile JSON.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2596" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2595" />
             <source>Restore Built-in Profiles</source>
             <translation>Restore Built-in Profiles</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2597" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2596" />
             <source>Restore built-in LLM profiles to their default values?</source>
             <translation>Restore built-in LLM profiles to their default values?</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2599" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2598" />
             <source>This may overwrite current built-in profile settings such as base URL, model, and prompts. Filled API keys will be kept.</source>
             <translation>This may overwrite current built-in profile settings such as base URL, model, and prompts. Filled API keys will be kept.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2602" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2601" />
             <source>Restore</source>
             <translation>Restore</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2653" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2652" />
             <source>Image Base URL</source>
             <translation>Image Base URL</translation>
         </message>
@@ -6784,539 +6784,539 @@ Then restart Photoshop. Explorer will now open the source file and destination l
     <context>
         <name>ProfileCardWidget</name>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="555" />
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1422" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="554" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1421" />
             <source>Double click the name to edit. Right click for profile actions.</source>
             <translation>Double click the name to edit. Right click for profile actions.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="572" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="571" />
             <source>Base URL</source>
             <translation>Base URL</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="573" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="572" />
             <source>Image Base URL</source>
             <translation>Image Base URL</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="574" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="573" />
             <source>Require API Key</source>
             <translation>Require API Key</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="575" />
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="810" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="574" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="809" />
             <source>Vision Model</source>
             <translation>Vision Model</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="576" />
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="862" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="575" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="861" />
             <source>Image Model</source>
             <translation>Image Model</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="577" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="576" />
             <source>Vision Detail Level</source>
             <translation>Vision Detail Level</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="578" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="577" />
             <source>Thinking Level</source>
             <translation>Thinking Level</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="579" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="578" />
             <source>Max Tokens</source>
             <translation>Max Tokens</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="580" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="579" />
             <source>Ollama Context Length</source>
             <translation>Ollama Context Length</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="581" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="580" />
             <source>Temperature</source>
             <translation>Temperature</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="582" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="581" />
             <source>Top P</source>
             <translation>Top P</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="583" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="582" />
             <source>Frequency Penalty</source>
             <translation>Frequency Penalty</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="584" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="583" />
             <source>Presence Penalty</source>
             <translation>Presence Penalty</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="585" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="584" />
             <source>JSON Schema Response</source>
             <translation>JSON Schema Response</translation>
         </message>
         <message>
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="585" />
             <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="586" />
             <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="587" />
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="588" />
             <source>Prompt</source>
             <translation>Prompt</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="589" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="588" />
             <source>Low VRAM Mode</source>
             <translation>Low VRAM Mode</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="590" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="589" />
             <source>Use Glossary for Translation</source>
             <translation>Use Glossary for Translation</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="591" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="590" />
             <source>Review and optimize translation with LLM</source>
             <translation>Review and optimize translation with LLM</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="592" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="591" />
             <source>Use previous and next page as context</source>
             <translation>Use previous and next page as context</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="627" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="626" />
             <source>Runs an extra LLM review for natural wording, source accuracy, pronouns, speaker/addressee references, gendered wording, and formality. Adds LLM requests.</source>
             <translation>Runs an extra LLM review for natural wording, source accuracy, pronouns, speaker/addressee references, gendered wording, and formality. Adds LLM requests.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="632" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="631" />
             <source>Include source text from the immediately previous and next page as read-only context when translating the current page. This can improve continuity but uses more input tokens.</source>
             <translation>Include source text from the immediately previous and next page as read-only context when translating the current page. This can improve continuity but uses more input tokens.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="593" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="592" />
             <source>Translate with Google First</source>
             <translation>Translate with Google First</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="594" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="593" />
             <source>Google Auto-Detect Source Language</source>
             <translation>Google Auto-Detect Source Language</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="595" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="594" />
             <source>Keep Google Draft If LLM Fails</source>
             <translation>Keep Google Draft If LLM Fails</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="596" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="595" />
             <source>Google Request Delay</source>
             <translation>Google Request Delay</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="599" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="598" />
             <source>OpenAI-compatible API base URL.</source>
             <translation>OpenAI-compatible API base URL.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="600" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="599" />
             <source>OpenAI-compatible image API base URL used only by LLMInpaint.</source>
             <translation>OpenAI-compatible image API base URL used only by LLMInpaint.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="601" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="600" />
             <source>Require API key before running this LLM task.</source>
             <translation>Require API key before running this LLM task.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="602" />
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="814" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="601" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="813" />
             <source>Model used by LLMOCR for image OCR.</source>
             <translation>Model used by LLMOCR for image OCR.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="603" />
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="866" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="602" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="865" />
             <source>Model used by LLMInpaint for image cleanup.</source>
             <translation>Model used by LLMInpaint for image cleanup.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="604" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="603" />
             <source>Image detail level sent to vision-capable providers.</source>
             <translation>Image detail level sent to vision-capable providers.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="606" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="605" />
             <source>Auto uses the provider default. Disabled requests no reasoning; explicit levels set the reasoning effort.</source>
             <translation>Auto uses the provider default. Disabled requests no reasoning; explicit levels set the reasoning effort.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="609" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="608" />
             <source>Additional translation instructions for style and wording.</source>
             <translation>Additional translation instructions for style and wording.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="610" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="609" />
             <source>Instructions sent to the vision model for OCR.</source>
             <translation>Instructions sent to the vision model for OCR.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="611" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="610" />
             <source>Instructions sent to the image model for cleanup.</source>
             <translation>Instructions sent to the image model for cleanup.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="612" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="611" />
             <source>Maximum generated response tokens, not input/context tokens.</source>
             <translation>Maximum generated response tokens, not input/context tokens.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="614" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="613" />
             <source>Context tokens requested from a local Ollama server. Use 0 to keep the Ollama default.</source>
             <translation>Context tokens requested from a local Ollama server. Use 0 to keep the Ollama default.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="617" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="616" />
             <source>Sampling temperature.</source>
             <translation>Sampling temperature.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="618" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="617" />
             <source>Top-p sampling.</source>
             <translation>Top-p sampling.</translation>
         </message>
         <message>
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="618" />
             <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="619" />
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="620" />
             <source>Sent only when greater than 0. Some OpenAI-compatible providers may ignore or reject it.</source>
             <translation>Sent only when greater than 0. Some OpenAI-compatible providers may ignore or reject it.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="621" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="620" />
             <source>Request responses with the translation JSON schema. Useful for LM Studio; disable it if a provider rejects json_schema response_format.</source>
             <translation>Request responses with the translation JSON schema. Useful for LM Studio; disable it if a provider rejects json_schema response_format.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="622" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="621" />
             <source>Preserved compatibility flag for local profiles.</source>
             <translation>Preserved compatibility flag for local profiles.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="624" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="623" />
             <source>Include matching project, series, reference, and selected file glossary entries in translation requests.</source>
             <translation>Include matching project, series, reference, and selected file glossary entries in translation requests.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="637" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="636" />
             <source>Translate every selected page completely with Google Translate before the LLM begins reviewing and refining any page.</source>
             <translation>Translate every selected page completely with Google Translate before the LLM begins reviewing and refining any page.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="641" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="640" />
             <source>Let Google detect the source language instead of using the pipeline source-language selection.</source>
             <translation>Let Google detect the source language instead of using the pipeline source-language selection.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="645" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="644" />
             <source>Keep the saved Google translation when LLM refinement fails.</source>
             <translation>Keep the saved Google translation when LLM refinement fails.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="648" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="647" />
             <source>Delay after each Google translation request in seconds (0–300).</source>
             <translation>Delay after each Google translation request in seconds (0–300).</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="658" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="657" />
             <source>Use a plain name or [Name](https://example.com).</source>
             <translation>Use a plain name or [Name](https://example.com).</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="686" />
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1374" />
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1527" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="685" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1373" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1526" />
             <source>Edit</source>
             <translation>Edit</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="694" />
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1524" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="693" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1523" />
             <source>Duplicate profile</source>
             <translation>Duplicate profile</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="701" />
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1523" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="700" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1522" />
             <source>Delete</source>
             <translation>Delete</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="720" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="719" />
             <source>API Key</source>
             <translation>API Key</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="754" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="753" />
             <source>Text Model</source>
             <translation>Text Model</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="758" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="757" />
             <source>Text translation model used by LLMTranslator.</source>
             <translation>Text translation model used by LLMTranslator.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="762" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="761" />
             <source>Add model</source>
             <translation>Add model</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="768" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="767" />
             <source>Delete current model</source>
             <translation>Delete current model</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="772" />
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1082" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="771" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1081" />
             <source>Download</source>
             <translation>Download</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="778" />
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1155" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="777" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1154" />
             <source>Check the local Ollama server and download missing text and vision models used by this profile.</source>
             <translation>Check the local Ollama server and download missing text and vision models used by this profile.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="818" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="817" />
             <source>Add vision model</source>
             <translation>Add vision model</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="824" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="823" />
             <source>Delete current vision model</source>
             <translation>Delete current vision model</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="870" />
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1796" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="869" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1795" />
             <source>Add image model</source>
             <translation>Add image model</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="876" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="875" />
             <source>Delete current image model and all its reasoning combinations</source>
             <translation>Delete current image model and all its reasoning combinations</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="933" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="932" />
             <source>Text</source>
             <translation>Text</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="934" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="933" />
             <source>Vision</source>
             <translation>Vision</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="935" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="934" />
             <source>Image</source>
             <translation>Image</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1090" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1089" />
             <source>Checking…</source>
             <translation>Checking…</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1108" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1107" />
             <source>Downloading {percent}%</source>
             <translation>Downloading {percent}%</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1111" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1110" />
             <source>Downloading {model} with Ollama.</source>
             <translation>Downloading {model} with Ollama.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1126" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1125" />
             <source>Downloaded: {models}</source>
             <translation>Downloaded: {models}</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1130" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1129" />
             <source>Already installed: {models}</source>
             <translation>Already installed: {models}</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1135" />
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1144" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1134" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1143" />
             <source>Ollama Models</source>
             <translation>Ollama Models</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1136" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1135" />
             <source>All selected models are installed.</source>
             <translation>All selected models are installed.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1145" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1144" />
             <source>Could not download the Ollama models: {error}</source>
             <translation>Could not download the Ollama models: {error}</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1417" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1416" />
             <source>Right click to edit the name or link.</source>
             <translation>Right click to edit the name or link.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1430" />
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1444" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1429" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1443" />
             <source>LLM Profile</source>
             <translation>LLM Profile</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1522" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1521" />
             <source>Edit name</source>
             <translation>Edit name</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1525" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1524" />
             <source>Copy Profile as JSON</source>
             <translation>Copy Profile as JSON</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1526" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1525" />
             <source>Export Profile…</source>
             <translation>Export Profile…</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1528" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1527" />
             <source>Set for Translator</source>
             <translation>Set for Translator</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1529" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1528" />
             <source>Set for OCR</source>
             <translation>Set for OCR</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1530" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1529" />
             <source>Set for Inpainter</source>
             <translation>Set for Inpainter</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1623" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1622" />
             <source>Model name</source>
             <translation>Model name</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1690" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1689" />
             <source>Vision model name</source>
             <translation>Vision model name</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1768" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1767" />
             <source>Image model name</source>
             <translation>Image model name</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1797" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1796" />
             <source>Enter an image model ID. Reasoning combinations are added automatically from vision models.</source>
             <translation>Enter an image model ID. Reasoning combinations are added automatically from vision models.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1951" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1950" />
             <source>Text translation model used by LLMTranslator. Click to disable text translation for this profile.</source>
             <translation>Text translation model used by LLMTranslator. Click to disable text translation for this profile.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1953" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1952" />
             <source>Text translation model used by LLMTranslator. Click to enable text translation for this profile.</source>
             <translation>Text translation model used by LLMTranslator. Click to enable text translation for this profile.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1965" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1964" />
             <source>Vision OCR model used by LLMOCR. Click to disable vision OCR for this profile.</source>
             <translation>Vision OCR model used by LLMOCR. Click to disable vision OCR for this profile.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1967" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1966" />
             <source>Vision OCR model used by LLMOCR. Click to enable vision OCR for this profile.</source>
             <translation>Vision OCR model used by LLMOCR. Click to enable vision OCR for this profile.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1979" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1978" />
             <source>Image cleanup model used by LLMInpaint. Click to disable image cleanup for this profile.</source>
             <translation>Image cleanup model used by LLMInpaint. Click to disable image cleanup for this profile.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1981" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="1980" />
             <source>Image cleanup model used by LLMInpaint. Click to enable image cleanup for this profile.</source>
             <translation>Image cleanup model used by LLMInpaint. Click to enable image cleanup for this profile.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2081" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2080" />
             <source>Auto</source>
             <translation>Auto</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2176" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2175" />
             <source>Required API key is configured.</source>
             <translation>Required API key is configured.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2180" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2179" />
             <source>Required API key is missing.</source>
             <translation>Required API key is missing.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="967" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="966" />
             <source>Detect</source>
             <translation>Detect</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="974" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="973" />
             <source>Read the selected model’s supported reasoning controls from the local Ollama server.</source>
             <translation>Read the selected model’s supported reasoning controls from the local Ollama server.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2063" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2062" />
             <source>Select a text model before detection.</source>
             <translation>Select a text model before detection.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2066" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2065" />
             <source>Reasoning support has not been checked.</source>
             <translation>Reasoning support has not been checked.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2069" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2068" />
             <source>Reasoning is not supported by this model.</source>
             <translation>Reasoning is not supported by this model.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2073" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2072" />
             <source>No reasoning metadata was reported; Auto is used.</source>
             <translation>No reasoning metadata was reported; Auto is used.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2083" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2082" />
             <source>Supported: {values} · Default: {default}</source>
             <translation>Supported: {values} · Default: {default}</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2094" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2093" />
             <source>Checking Ollama model metadata…</source>
             <translation>Checking Ollama model metadata…</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2157" />
+            <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2156" />
             <source>Detection failed: {error}</source>
             <translation>Detection failed: {error}</translation>
         </message>
@@ -9399,198 +9399,203 @@ Then restart Photoshop. Explorer will now open the source file and destination l
     <context>
         <name>TranslationBenchmarkDialog</name>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="538" />
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="932" />
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="957" />
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1186" />
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1194" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="547" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="942" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="967" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1196" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1204" />
             <source>Translation Benchmark</source>
             <translation>Translation Benchmark</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="552" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="553" />
+            <source>Each selected Text detector, OCR, and Inpaint stage runs once per page before translation. Every selected LLM profile then translates an isolated copy of the same prepared text and image; the open project and its translation history are not changed.</source>
+            <translation>Each selected Text detector, OCR, and Inpaint stage runs once per page before translation. Every selected LLM profile then translates an isolated copy of the same prepared text and image; the open project and its translation history are not changed.</translation>
+        </message>
+        <message>
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="562" />
             <source>Pages</source>
             <translation>Pages</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="554" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="564" />
             <source>Current page</source>
             <translation>Current page</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="555" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="565" />
             <source>All non-ignored pages</source>
             <translation>All non-ignored pages</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="564" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="574" />
             <source>Text detector</source>
             <translation>Text detector</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="571" />
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="988" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="581" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="998" />
             <source>OCR</source>
             <translation>OCR</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="575" />
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="989" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="585" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="999" />
             <source>Inpaint</source>
             <translation>Inpaint</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="581" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="591" />
             <source>Uses the detection mask or an existing saved mask. Pages without a mask are skipped without changing project files.</source>
             <translation>Uses the detection mask or an existing saved mask. Pages without a mask are skipped without changing project files.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="585" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="595" />
             <source>Translation</source>
             <translation>Translation</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="588" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="598" />
             <source>Compare the selected LLM profiles below</source>
             <translation>Compare the selected LLM profiles below</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="595" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="605" />
             <source>Use</source>
             <translation>Use</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="595" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="605" />
             <source>Profile</source>
             <translation>Profile</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="595" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="605" />
             <source>Backend</source>
             <translation>Backend</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="596" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="606" />
             <source>Model</source>
             <translation>Model</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="596" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="606" />
             <source>Key settings</source>
             <translation>Key settings</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="617" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="627" />
             <source>Duplicate an LLM profile in Settings to compare another model, prompt, sampling value, review mode, or adjacent-page context.</source>
             <translation>Duplicate an LLM profile in Settings to compare another model, prompt, sampling value, review mode, or adjacent-page context.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="635" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="645" />
             <source>Stage / profile</source>
             <translation>Stage / profile</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="635" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="645" />
             <source>Module / model</source>
             <translation>Module / model</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="636" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="646" />
             <source>Status</source>
             <translation>Status</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="636" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="646" />
             <source>Error</source>
             <translation>Error</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="679" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="689" />
             <source>Summary</source>
             <translation>Summary</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="680" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="690" />
             <source>Block comparison</source>
             <translation>Block comparison</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="655" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="665" />
             <source>Result</source>
             <translation>Result</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="660" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="670" />
             <source>Switch page or profile to compare results directly on the page. The saved inpainted image is used when available; otherwise the original image is shown. Scroll to zoom and drag to pan.</source>
             <translation>Switch page or profile to compare results directly on the page. The saved inpainted image is used when available; otherwise the original image is shown. Scroll to zoom and drag to pan.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="681" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="691" />
             <source>Page preview</source>
             <translation>Page preview</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1120" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1130" />
             <source>Loading page preview...</source>
             <translation>Loading page preview...</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="686" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="696" />
             <source>Start benchmark</source>
             <translation>Start benchmark</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="636" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="646" />
             <source>Time</source>
             <translation>Time</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="687" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="697" />
             <source>Stop</source>
             <translation>Stop</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="688" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="698" />
             <source>Export JSON...</source>
             <translation>Export JSON...</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="689" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="699" />
             <source>Export CSV...</source>
             <translation>Export CSV...</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="690" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="700" />
             <source>Close</source>
             <translation>Close</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="747" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="757" />
             <source>Temp {temperature}, Top P {top_p}, Thinking {thinking}, Review {review}, Adjacent {adjacent}</source>
             <translation>Temp {temperature}, Top P {top_p}, Thinking {thinking}, Review {review}, Adjacent {adjacent}</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="801" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="811" />
             <source>At least {count} LLM page request(s)</source>
             <translation>At least {count} LLM page request(s)</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="806" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="816" />
             <source>Translation disabled</source>
             <translation>Translation disabled</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="879" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="889" />
             <source>Module preparation was cancelled or failed.</source>
             <translation>Module preparation was cancelled or failed.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="929" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="939" />
             <source>Benchmark failed.</source>
             <translation>Benchmark failed.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="933" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="943" />
             <source>The benchmark could not be completed.
 
 {error}</source>
@@ -9599,22 +9604,22 @@ Then restart Photoshop. Explorer will now open the source file and destination l
 {error}</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="939" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="949" />
             <source>Benchmark stopped.</source>
             <translation>Benchmark stopped.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="946" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="956" />
             <source>Benchmark stopped; partial results are shown.</source>
             <translation>Benchmark stopped; partial results are shown.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="948" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="958" />
             <source>Benchmark completed.</source>
             <translation>Benchmark completed.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="959" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="969" />
             <source>The benchmark results could not be saved automatically in the project folder.
 
 {error}</source>
@@ -9623,91 +9628,86 @@ Then restart Photoshop. Explorer will now open the source file and destination l
 {error}</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="967" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="977" />
             <source>Saved {count} separate result file(s) to:
 {path}</source>
             <translation>Saved {count} separate result file(s) to:
 {path}</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="998" />
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1135" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1008" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1145" />
             <source>Completed</source>
             <translation>Completed</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="652" />
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1021" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="662" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1031" />
             <source>Page</source>
             <translation>Page</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="544" />
-            <source>Choose which shared pipeline stages to run. Every selected LLM profile translates an isolated copy of the same prepared text; the open project and its translation history are not changed.</source>
-            <translation>Choose which shared pipeline stages to run. Every selected LLM profile translates an isolated copy of the same prepared text; the open project and its translation history are not changed.</translation>
-        </message>
-        <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="825" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="835" />
             <source>Preparing selected benchmark modules...</source>
             <translation>Preparing selected benchmark modules...</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="987" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="997" />
             <source>Text detection</source>
             <translation>Text detection</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1021" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1031" />
             <source>Block</source>
             <translation>Block</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1021" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1031" />
             <source>Source</source>
             <translation>Source</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1136" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1146" />
             <source>Failed</source>
             <translation>Failed</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1137" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1147" />
             <source>Cancelled</source>
             <translation>Cancelled</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1147" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1157" />
             <source>Stopping benchmark...</source>
             <translation>Stopping benchmark...</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1158" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1168" />
             <source>Export benchmark JSON</source>
             <translation>Export benchmark JSON</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1160" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1170" />
             <source>JSON files (*.json)</source>
             <translation>JSON files (*.json)</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1173" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1183" />
             <source>Export benchmark CSV</source>
             <translation>Export benchmark CSV</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1175" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1185" />
             <source>CSV files (*.csv)</source>
             <translation>CSV files (*.csv)</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1187" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1197" />
             <source>The benchmark export could not be opened for writing.</source>
             <translation>The benchmark export could not be opened for writing.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1195" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1205" />
             <source>The benchmark export could not be saved.</source>
             <translation>The benchmark export could not be saved.</translation>
         </message>
@@ -9777,22 +9777,22 @@ Status: {status}</translation>
     <context>
         <name>TranslationBenchmarkWorker</name>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="337" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="340" />
             <source>Text detection: {page}</source>
             <translation>Text detection: {page}</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="362" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="365" />
             <source>OCR: {page}</source>
             <translation>OCR: {page}</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="381" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="386" />
             <source>Inpaint: {page}</source>
             <translation>Inpaint: {page}</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="431" />
+            <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="440" />
             <source>{variant}: {page}</source>
             <translation>{variant}: {page}</translation>
         </message>

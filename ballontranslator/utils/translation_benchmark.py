@@ -12,10 +12,30 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
+import numpy as np
+
 from ballontranslator.glossary import GlossaryWorkspace
 from ballontranslator.utils.llm_profiles import LLMProfile, profile_from_config
 from ballontranslator.utils.proj_imgtrans import ProjImgTrans, TextBlkEncoder
 from ballontranslator.utils.textblock import TextBlock
+
+
+class _BenchmarkProject(ProjImgTrans):
+    """Project clone that serves one immutable prepared image per page."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._benchmark_page_images: Dict[str, np.ndarray] = {}
+
+    def read_img(self, imgname: str) -> np.ndarray:
+        image = self._benchmark_page_images.get(imgname)
+        if image is None:
+            return super().read_img(imgname)
+        height, width = image.shape[:2]
+        self._image_info[imgname].update({'width': width, 'height': height})
+        # Callers may normalize or resize arrays in place. Keep the shared
+        # benchmark snapshot immutable across all profile variants.
+        return image.copy()
 
 
 @dataclass(frozen=True)
@@ -312,20 +332,27 @@ def save_benchmark_results(
 def clone_project_for_benchmark(
     project: ProjImgTrans,
     pages: Optional[Mapping[str, Sequence]] = None,
+    prepared_images: Optional[Mapping[str, np.ndarray]] = None,
 ) -> ProjImgTrans:
     """Clone runtime project context without opening persistence services.
 
     Every project page remains available for history and adjacent-page context,
     while ``pages`` can replace the benchmarked pages with the frozen OCR result.
+    Caller-owned ``prepared_images`` are treated as immutable snapshots; image
+    readers always receive a copy.
 
     >>> project = ProjImgTrans()
     >>> project.pages = {'001.png': []}
     >>> project._image_info = {'001.png': {'finish_code': 0}}
     >>> clone_project_for_benchmark(project).pages is project.pages
     False
+    >>> prepared = np.full((2, 2, 3), 7, dtype=np.uint8)
+    >>> clone = clone_project_for_benchmark(project, prepared_images={'001.png': prepared})
+    >>> int(clone.read_img('001.png')[0, 0, 0])
+    7
     """
 
-    clone = ProjImgTrans()
+    clone = _BenchmarkProject()
     clone.type = project.type
     clone.directory = project.directory
     clone.proj_path = project.proj_path
@@ -352,6 +379,18 @@ def clone_project_for_benchmark(
     # live project glossary while a benchmark is running.
     clone.glossary_workspace = _snapshot_glossary_workspace(project)
     clone.glossary_service = None
+    inherited_images = getattr(project, '_benchmark_page_images', {})
+    clone._benchmark_page_images = {
+        page: image
+        for page, image in inherited_images.items()
+        if isinstance(image, np.ndarray)
+    }
+    if prepared_images is not None:
+        clone._benchmark_page_images.update({
+            page: image
+            for page, image in prepared_images.items()
+            if page in clone.pages and isinstance(image, np.ndarray)
+        })
     return clone
 
 

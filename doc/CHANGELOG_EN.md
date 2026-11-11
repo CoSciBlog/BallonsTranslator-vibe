@@ -1,5 +1,9 @@
 # Changelogs
 
+### 2026-11-11 — 1.5.21+vibe.76
+- Translation Benchmark now freezes one complete shared preparation pass per page before any LLM profile runs: text detection, OCR, and optional inpainting each execute only once, then every profile receives independent text blocks backed by the same immutable prepared image.
+- The benchmark dialog now states this shared-stage guarantee directly, making it clear that model comparisons use an identical text and image basis without changing project files.
+
 ### 2026-11-11 — 1.5.21+vibe.75
 - LLM profiles can now be imported or exported individually or as a complete JSON collection. Credential-free export is the recommended default; API keys can be included explicitly, and safe imports retain matching local keys.
 - Local Ollama profile cards now offer a **Download** action that checks installed text and vision models and pulls only missing models through Ollama without blocking the interface.

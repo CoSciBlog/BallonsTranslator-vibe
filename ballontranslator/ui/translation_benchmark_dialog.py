@@ -8,6 +8,8 @@ import time
 import traceback
 from typing import Dict, List, Optional, Sequence, Tuple
 
+import numpy as np
+
 from qtpy.QtCore import (
     QIODevice,
     QObject,
@@ -317,6 +319,7 @@ class TranslationBenchmarkWorker(QThread):
             'inpaint': 0.0,
             'translation': 0.0,
         }
+        prepared_images: Dict[str, np.ndarray] = {}
 
         for page in self.pages:
             self._check_stopped()
@@ -372,7 +375,9 @@ class TranslationBenchmarkWorker(QThread):
                 if mask is not None:
                     # Keep the output in memory only. A benchmark must never
                     # overwrite the open project's saved inpainted page.
-                    self.inpainter.inpaint(image, mask, blocks)
+                    inpainted = self.inpainter.inpaint(image, mask, blocks)
+                    if isinstance(inpainted, np.ndarray):
+                        prepared_images[page] = inpainted.copy()
                 stage_seconds['inpaint'] += time.perf_counter() - stage_start
                 completed_steps += 1
                 self.progress_changed.emit(
@@ -384,7 +389,14 @@ class TranslationBenchmarkWorker(QThread):
         frozen_pages = {
             page: working_project.pages[page] for page in self.pages
         }
-        sources = page_texts(working_project, self.pages, 'source')
+        # Freeze the complete shared result exactly once. Variant clones share
+        # these prepared images read-only and receive independent block copies.
+        prepared_project = clone_project_for_benchmark(
+            working_project,
+            frozen_pages,
+            prepared_images,
+        )
+        sources = page_texts(prepared_project, self.pages, 'source')
         runs: List[TranslationBenchmarkRun] = []
         cancelled = False
 
@@ -393,10 +405,7 @@ class TranslationBenchmarkWorker(QThread):
                 cancelled = True
                 break
             run = TranslationBenchmarkRun(variant=variant)
-            variant_project = clone_project_for_benchmark(
-                working_project,
-                frozen_pages,
-            )
+            variant_project = clone_project_for_benchmark(prepared_project)
             translator = LLMTranslator(
                 self.source_language,
                 self.target_language,
@@ -541,8 +550,9 @@ class TranslationBenchmarkDialog(QDialog):
         layout = QVBoxLayout(self)
 
         intro = QLabel(self.tr(
-            'Choose which shared pipeline stages to run. Every selected LLM '
-            'profile translates an isolated copy of the same prepared text; '
+            'Each selected Text detector, OCR, and Inpaint stage runs once per '
+            'page before translation. Every selected LLM profile then '
+            'translates an isolated copy of the same prepared text and image; '
             'the open project and its translation history are not changed.'
         ), self)
         intro.setWordWrap(True)
