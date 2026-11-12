@@ -1,5 +1,8 @@
 # Changelogs
 
+### 2026-11-12 — 1.5.21+vibe.77
+- Fixed the Translation Benchmark progress display: the theme's 3 px progress line no longer attempts to render clipped percentage text, while the status line now shows the exact completed/total step count.
+
 ### 2026-11-11 — 1.5.21+vibe.76
 - Translation Benchmark now freezes one complete shared preparation pass per page before any LLM profile runs: text detection, OCR, and optional inpainting each execute only once, then every profile receives independent text blocks backed by the same immutable prepared image.
 - The benchmark dialog now states this shared-stage guarantee directly, making it clear that model comparisons use an identical text and image basis without changing project files.

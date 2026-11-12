@@ -665,6 +665,38 @@ class TranslationBenchmarkTest(unittest.TestCase):
             self.assertTrue(dialog.start_button.isEnabled())
             dialog.deleteLater()
 
+    def test_dialog_hides_text_inside_thin_progress_bar(self) -> None:
+        project = self._project(self.temp_directory.name, page_count=1)
+        profiles = [_profile('one', 'm1'), _profile('two', 'm2')]
+        old_stylesheet = self.app.styleSheet()
+        try:
+            for theme in ('eva-light', 'eva-dark'):
+                with self.subTest(theme=theme):
+                    self.app.setStyleSheet(parse_stylesheet(theme))
+                    with mock.patch.object(pcfg.module, 'llm_profiles', profiles):
+                        dialog = TranslationBenchmarkDialog(
+                            project,
+                            _ModuleManager(),
+                        )
+                    dialog.show()
+                    dialog._set_running_ui(True)
+                    dialog._update_progress(3, 8, 'Translating page')
+                    self.app.processEvents()
+
+                    self.assertFalse(dialog.progress.isTextVisible())
+                    self.assertTrue(dialog.progress.isVisibleTo(dialog))
+                    self.assertTrue(dialog.progress_label.isVisibleTo(dialog))
+                    self.assertEqual(
+                        dialog.progress_label.text(),
+                        'Translating page (3/8)',
+                    )
+                    self.assertFalse(dialog.grab().isNull())
+                    dialog.close()
+                    dialog.deleteLater()
+                    self.app.processEvents()
+        finally:
+            self.app.setStyleSheet(old_stylesheet)
+
     def test_dialog_prepares_only_enabled_stage_modules(self) -> None:
         project = self._project(self.temp_directory.name, page_count=1)
         profiles = [_profile('one', 'm1'), _profile('two', 'm2')]

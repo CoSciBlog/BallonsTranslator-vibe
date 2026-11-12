@@ -9470,10 +9470,10 @@ Starten Sie dann Photoshop neu. Der Explorer öffnet nun die Quelldatei und den 
     <name>TranslationBenchmarkDialog</name>
     <message>
         <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="547"/>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="942"/>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="967"/>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1196"/>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1204"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="949"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="974"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1203"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1211"/>
         <source>Translation Benchmark</source>
         <translation>Übersetzungsbenchmark</translation>
     </message>
@@ -9504,13 +9504,13 @@ Starten Sie dann Photoshop neu. Der Explorer öffnet nun die Quelldatei und den 
     </message>
     <message>
         <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="581"/>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="998"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1005"/>
         <source>OCR</source>
         <translation>OCR</translation>
     </message>
     <message>
         <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="585"/>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="999"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1006"/>
         <source>Inpaint</source>
         <translation>Inpainting</translation>
     </message>
@@ -9560,112 +9560,117 @@ Starten Sie dann Photoshop neu. Der Explorer öffnet nun die Quelldatei und den 
         <translation>Duplizieren Sie in den Einstellungen ein LLM-Profil, um ein anderes Modell, einen anderen Prompt, Sampling-Wert, Prüfmodus oder Kontext angrenzender Seiten zu vergleichen.</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="645"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="646"/>
         <source>Stage / profile</source>
         <translation>Schritt / Profil</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="645"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="646"/>
         <source>Module / model</source>
         <translation>Modul / Modell</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="646"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="647"/>
         <source>Status</source>
         <translation>Status</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="646"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="647"/>
         <source>Error</source>
         <translation>Fehler</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="689"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="690"/>
         <source>Summary</source>
         <translation>Zusammenfassung</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="690"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="691"/>
         <source>Block comparison</source>
         <translation>Textblockvergleich</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="665"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="666"/>
         <source>Result</source>
         <translation>Ergebnis</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="670"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="671"/>
         <source>Switch page or profile to compare results directly on the page. The saved inpainted image is used when available; otherwise the original image is shown. Scroll to zoom and drag to pan.</source>
         <translation>Wechseln Sie Seite oder Profil, um die Ergebnisse direkt auf der Seite zu vergleichen. Wenn vorhanden, wird das gespeicherte reparierte Bild verwendet, andernfalls das Originalbild. Scrollen Sie zum Zoomen und ziehen Sie zum Verschieben.</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="691"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="692"/>
         <source>Page preview</source>
         <translation>Seitenvorschau</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1130"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1137"/>
         <source>Loading page preview...</source>
         <translation>Seitenvorschau wird geladen...</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="696"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="697"/>
         <source>Start benchmark</source>
         <translation>Benchmark starten</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="646"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="647"/>
         <source>Time</source>
         <translation>Zeit</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="697"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="698"/>
         <source>Stop</source>
         <translation>Stopp</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="698"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="699"/>
         <source>Export JSON...</source>
         <translation>JSON exportieren...</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="699"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="700"/>
         <source>Export CSV...</source>
         <translation>CSV exportieren...</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="700"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="701"/>
         <source>Close</source>
         <translation>Schließen</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="757"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="758"/>
         <source>Temp {temperature}, Top P {top_p}, Thinking {thinking}, Review {review}, Adjacent {adjacent}</source>
         <translation>Temp. {temperature}, Top P {top_p}, Thinking {thinking}, Prüfung {review}, angrenzende Seiten {adjacent}</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="811"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="812"/>
         <source>At least {count} LLM page request(s)</source>
         <translation>Mindestens {count} LLM-Seitenanfrage(n)</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="816"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="817"/>
         <source>Translation disabled</source>
         <translation>Übersetzung deaktiviert</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="889"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="890"/>
         <source>Module preparation was cancelled or failed.</source>
         <translation>Die Modulvorbereitung wurde abgebrochen oder ist fehlgeschlagen.</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="939"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="926"/>
+        <source>{message} ({completed}/{total})</source>
+        <translation>{message} ({completed}/{total})</translation>
+    </message>
+    <message>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="946"/>
         <source>Benchmark failed.</source>
         <translation>Benchmark fehlgeschlagen.</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="943"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="950"/>
         <source>The benchmark could not be completed.
 
 {error}</source>
@@ -9674,22 +9679,22 @@ Starten Sie dann Photoshop neu. Der Explorer öffnet nun die Quelldatei und den 
 {error}</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="949"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="956"/>
         <source>Benchmark stopped.</source>
         <translation>Benchmark gestoppt.</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="956"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="963"/>
         <source>Benchmark stopped; partial results are shown.</source>
         <translation>Benchmark gestoppt; Teilergebnisse werden angezeigt.</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="958"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="965"/>
         <source>Benchmark completed.</source>
         <translation>Benchmark abgeschlossen.</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="969"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="976"/>
         <source>The benchmark results could not be saved automatically in the project folder.
 
 {error}</source>
@@ -9698,86 +9703,86 @@ Starten Sie dann Photoshop neu. Der Explorer öffnet nun die Quelldatei und den 
 {error}</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="977"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="984"/>
         <source>Saved {count} separate result file(s) to:
 {path}</source>
         <translation>{count} separate Ergebnisdatei(en) gespeichert unter:
 {path}</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1008"/>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1145"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1015"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1152"/>
         <source>Completed</source>
         <translation>Abgeschlossen</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="662"/>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1031"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="663"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1038"/>
         <source>Page</source>
         <translation>Seite</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="835"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="836"/>
         <source>Preparing selected benchmark modules...</source>
         <translation>Ausgewählte Benchmark-Module werden vorbereitet...</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="997"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1004"/>
         <source>Text detection</source>
         <translation>Texterkennung</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1031"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1038"/>
         <source>Block</source>
         <translation>Textblock</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1031"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1038"/>
         <source>Source</source>
         <translation>Quelle</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1146"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1153"/>
         <source>Failed</source>
         <translation>Fehlgeschlagen</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1147"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1154"/>
         <source>Cancelled</source>
         <translation>Abgebrochen</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1157"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1164"/>
         <source>Stopping benchmark...</source>
         <translation>Benchmark wird gestoppt...</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1168"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1175"/>
         <source>Export benchmark JSON</source>
         <translation>Benchmark als JSON exportieren</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1170"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1177"/>
         <source>JSON files (*.json)</source>
         <translation>JSON-Dateien (*.json)</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1183"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1190"/>
         <source>Export benchmark CSV</source>
         <translation>Benchmark als CSV exportieren</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1185"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1192"/>
         <source>CSV files (*.csv)</source>
         <translation>CSV-Dateien (*.csv)</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1197"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1204"/>
         <source>The benchmark export could not be opened for writing.</source>
         <translation>Der Benchmark-Export konnte nicht zum Schreiben geöffnet werden.</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1205"/>
+        <location filename="../../ballontranslator/ui/translation_benchmark_dialog.py" line="1212"/>
         <source>The benchmark export could not be saved.</source>
         <translation>Der Benchmark-Export konnte nicht gespeichert werden.</translation>
     </message>

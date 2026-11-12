@@ -634,6 +634,7 @@ class TranslationBenchmarkDialog(QDialog):
         self.progress = QProgressBar(self)
         self.progress.setRange(0, 1)
         self.progress.setValue(0)
+        self.progress.setTextVisible(False)
         self.progress_label.hide()
         self.progress.hide()
         layout.addWidget(self.progress_label)
@@ -921,7 +922,13 @@ class TranslationBenchmarkDialog(QDialog):
     def _update_progress(self, completed: int, total: int, message: str) -> None:
         self.progress.setRange(0, max(total, 1))
         self.progress.setValue(completed)
-        self.progress_label.setText(message)
+        self.progress_label.setText(
+            self.tr('{message} ({completed}/{total})').format(
+                message=message,
+                completed=completed,
+                total=total,
+            )
+        )
 
     def _store_report(self, report: TranslationBenchmarkReport) -> None:
         self._pending_report = report
