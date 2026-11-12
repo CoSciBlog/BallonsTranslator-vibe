@@ -58,6 +58,14 @@ class ColoredFormatter(logging.Formatter):
 
     def format(self, record):
         levelname = record.levelname
+        levelname2 = "{:<7}".format(levelname)
+        message2 = record.getMessage()
+        asctime2 = datetime.datetime.fromtimestamp(record.created).strftime(
+            '%H:%M:%S'
+        )
+        module2 = record.module
+        func_name2 = record.funcName
+        lineno2 = record.lineno
         if self.use_color and levelname in COLORS:
 
             def colored(text):
@@ -67,19 +75,23 @@ class ColoredFormatter(logging.Formatter):
                     attrs={"bold": True},
                 )
 
-            record.levelname2 = colored("{:<7}".format(record.levelname))
-            record.message2 = colored(record.getMessage())
-
-            asctime2 = datetime.datetime.fromtimestamp(record.created)
-            record.asctime2 = _colored(asctime2, color="green")
-
-            record.module2 = _colored(record.module, color="cyan")
-            record.funcName2 = _colored(record.funcName, color="cyan")
-            record.lineno2 = _colored(record.lineno, color="cyan")
+            levelname2 = colored(levelname2)
+            message2 = colored(message2)
+            asctime2 = _colored(asctime2, color="green")
+            module2 = _colored(module2, color="cyan")
+            func_name2 = _colored(func_name2, color="cyan")
+            lineno2 = _colored(lineno2, color="cyan")
+        record.levelname2 = levelname2
+        record.message2 = message2
+        record.asctime2 = asctime2
+        record.module2 = module2
+        record.funcName2 = func_name2
+        record.lineno2 = lineno2
         return logging.Formatter.format(self, record)
 
 FORMAT = (
-    "[%(levelname2)s] %(module2)s:%(funcName2)s:%(lineno2)s - %(message2)s"
+    "[%(asctime2)s] [%(levelname2)s] "
+    "%(module2)s:%(funcName2)s:%(lineno2)s - %(message2)s"
 )
 
 class ColoredLogger(logging.Logger):

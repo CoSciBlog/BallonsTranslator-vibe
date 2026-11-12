@@ -210,7 +210,7 @@ The app checks core dependencies at startup. When you select a module that needs
 
 # Usage
 
-**It is recommended to run the program in a terminal in case it crashed and left no information, see the following gif.**
+**It is recommended to run the program in a terminal in case it crashed and left no information, see the following gif.** Terminal log lines begin with the local time in `HH:MM:SS` format, so long-running requests and pauses can be compared directly.
 <img src="https://github.com/user-attachments/assets/ee92fbdc-718c-4e04-a876-0eff3ee2a989">
 - The first time you run the application, please select the translator and set the source and target languages by clicking the settings icon.
 - Open a folder containing images of a comic (manga/manhua/manhwa) that need translation by clicking the folder icon.

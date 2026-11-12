@@ -1,5 +1,8 @@
 # Changelogs
 
+### 2026-11-12 — 1.5.21+vibe.78
+- Terminal log lines now begin with a local `HH:MM:SS` timestamp, making it easier to measure LLM request duration and identify stalls while preserving the existing colored level/module output and file-log format.
+
 ### 2026-11-12 — 1.5.21+vibe.77
 - Fixed the Translation Benchmark progress display: the theme's 3 px progress line no longer attempts to render clipped percentage text, while the status line now shows the exact completed/total step count.
 
