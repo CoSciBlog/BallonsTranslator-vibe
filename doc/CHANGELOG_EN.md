@@ -1,5 +1,8 @@
 # Changelogs
 
+### 2026-11-13 — 1.5.21+vibe.79
+- Fixed LLM translation failures when a local Ollama reasoning model finishes a structured request with empty content in automatic thinking mode. The app now retries once with thinking disabled only after this unusable empty response; explicitly selected thinking levels remain unchanged.
+
 ### 2026-11-12 — 1.5.21+vibe.78
 - Terminal log lines now begin with a local `HH:MM:SS` timestamp, making it easier to measure LLM request duration and identify stalls while preserving the existing colored level/module output and file-log format.
 

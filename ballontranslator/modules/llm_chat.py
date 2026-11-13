@@ -456,6 +456,35 @@ class LLMChatRequester:
                 response = client.post(endpoint, json=payload, timeout=None)
             response.raise_for_status()
             data = response.json()
+            message = data.get('message') if isinstance(data, dict) else None
+            content = message.get('content', '') if isinstance(message, dict) else ''
+            if (
+                isinstance(data, dict)
+                and not data.get('error')
+                and isinstance(message, dict)
+                and not str(content or '').strip()
+                and 'think' not in payload
+                and normalize_thinking_level(profile.thinking_level)
+                == THINKING_AUTO
+                and str(data.get('done_reason') or '').strip().lower() != 'length'
+            ):
+                # Some Ollama thinking models finish structured requests with
+                # an empty content channel in their provider-default mode.
+                # Preserve explicit thinking choices, but make Auto usable by
+                # retrying this otherwise unusable response once without it.
+                self.logger.warning(
+                    'Ollama returned empty content with automatic thinking; '
+                    'retrying once with thinking disabled.'
+                )
+                retry_payload = {**payload, 'think': False}
+                self._check_request_current(self.stop_event)
+                response = client.post(
+                    endpoint,
+                    json=retry_payload,
+                    timeout=None,
+                )
+                response.raise_for_status()
+                data = response.json()
         finally:
             client.close()
         self._check_request_current(self.stop_event)

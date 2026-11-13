@@ -169,6 +169,76 @@ class LLMChatRequesterTest(unittest.TestCase):
         self.assertEqual(result.content, '{"translation":"Hello"}')
         client.close.assert_called_once_with()
 
+    def test_native_ollama_auto_thinking_retries_empty_content_disabled(self) -> None:
+        profile = default_profile('Ollama')
+        profile.model = 'qwen3'
+        profile.ollama_context_length = 32768
+        empty_response = mock.Mock(status_code=200)
+        empty_response.json.return_value = {
+            'message': {'content': ''},
+            'done_reason': 'stop',
+            'prompt_eval_count': 7,
+            'eval_count': 1,
+        }
+        translated_response = mock.Mock(status_code=200)
+        translated_response.json.return_value = {
+            'message': {'content': '{"1":"Hello"}'},
+            'done_reason': 'stop',
+            'prompt_eval_count': 7,
+            'eval_count': 5,
+        }
+        client = mock.Mock()
+        client.post.side_effect = (empty_response, translated_response)
+
+        with (
+            mock.patch.object(self.requester, '_http_client', return_value=client),
+            mock.patch.object(self.requester, '_respect_delay'),
+        ):
+            result = self.requester.request_chat_completion(profile, {
+                'model': profile.model,
+                'messages': [{'role': 'user', 'content': 'Translate.'}],
+                'max_tokens': 2048,
+                'response_format': {'type': 'json_object'},
+            })
+
+        self.assertEqual(result.content, '{"1":"Hello"}')
+        self.assertEqual(client.post.call_count, 2)
+        first_payload = client.post.call_args_list[0].kwargs['json']
+        retry_payload = client.post.call_args_list[1].kwargs['json']
+        self.assertNotIn('think', first_payload)
+        self.assertIs(retry_payload['think'], False)
+        self.assertTrue(any(
+            'empty content' in str(message)
+            for message in self.requester.logs
+        ))
+
+    def test_native_ollama_explicit_thinking_keeps_empty_response(self) -> None:
+        profile = default_profile('Ollama')
+        profile.model = 'qwen3'
+        profile.ollama_context_length = 32768
+        profile.thinking_level = THINKING_ENABLED
+        response = mock.Mock(status_code=200)
+        response.json.return_value = {
+            'message': {'content': ''},
+            'done_reason': 'stop',
+        }
+        client = mock.Mock()
+        client.post.return_value = response
+
+        with (
+            mock.patch.object(self.requester, '_http_client', return_value=client),
+            mock.patch.object(self.requester, '_respect_delay'),
+        ):
+            result = self.requester.request_chat_completion(profile, {
+                'model': profile.model,
+                'messages': [{'role': 'user', 'content': 'Translate.'}],
+                'reasoning_effort': THINKING_ENABLED,
+            })
+
+        self.assertEqual(result.content, '')
+        client.post.assert_called_once()
+        self.assertIs(client.post.call_args.kwargs['json']['think'], True)
+
     def test_native_ollama_payload_converts_vision_data_urls(self) -> None:
         payload = ollama_native_chat_payload({
             'model': 'vision:8b',
