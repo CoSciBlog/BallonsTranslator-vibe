@@ -1,5 +1,11 @@
 # Changelogs
 
+### 2026-11-25 — 1.5.23+vibe.80
+- Integrated upstream BallonsTranslator `v1.5.22` and `v1.5.23` while retaining the fork's LLM profiles, translation benchmarks, batch processing, CTBD detector, extended OCR settings, and speech-bubble-aware auto layout.
+- Added the Koharu Layout HighRes detector, editable bubble flow shapes and horizontal/vertical bubble constraints, Hayai OCR v2.7 Supernova, and number-key shortcuts for applying the first ten text styles.
+- Updated Manga OCR, PaddleOCR Manga, and FLUX.2 Klein for Transformers 5, and imported fixes for vertical IME input, empty text blocks, Auto Layout paragraph metrics, bubble constraints, and ezTrans.
+- Regenerated the Korean, Simplified Chinese, and Traditional Chinese catalogs from the merged sources and documented the upstream contributors and model sources.
+
 ### 2026-11-13 — 1.5.21+vibe.79
 - Fixed LLM translation failures when a local Ollama reasoning model finishes a structured request with empty content in automatic thinking mode. The app now retries once with thinking disabled only after this unusable empty response; explicitly selected thinking levels remain unchanged.
 

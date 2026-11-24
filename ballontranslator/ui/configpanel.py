@@ -1392,7 +1392,9 @@ class ConfigPanel(OutsideClickFramelessMixin, FramelessWindow):
         self.let_autolayout_checker, sublock = typesettingConfigPanel.addCheckBox(
             self.tr('Auto layout'),
             discription=self.tr(
-                'Wraps and scales translated text to fit the detected speech bubble. Longer translations are broken across lines instead of expanding into very wide text boxes.'
+                'Wraps and scales translated text to fit detected speech bubbles. '
+                'Koharu blocks use saved bubble shapes, and automatic font sizing '
+                'follows Pipeline Font Formatting.'
             ),
         )
         self.let_autolayout_checker.setChecked(pcfg.let_autolayout_flag)

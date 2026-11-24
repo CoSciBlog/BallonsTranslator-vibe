@@ -12,6 +12,7 @@ config/
 release
 libs
 .btrans_cache
+.tmp-agent-tests/
 .codex
 .agents
 

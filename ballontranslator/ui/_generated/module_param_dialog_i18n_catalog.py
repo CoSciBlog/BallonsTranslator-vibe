@@ -367,6 +367,33 @@ MODULE_PARAM_CATALOG = {
     ('ocr', 'hayai_ocr_v2', 'repetition_penalty', 'display_name'): {
         "source": 'Repetition Penalty', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Repetition Penalty'),
     },
+    ('ocr', 'hayai_ocr_v2_7_supernova', '', 'description'): {
+        "source": 'Reads text in English, Korean, Japanese, and Chinese.', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Reads text in English, Korean, Japanese, and Chinese.'),
+    },
+    ('ocr', 'hayai_ocr_v2_7_supernova', 'device', 'description'): {
+        "source": 'Processing backend. GPU options are usually faster but require compatible drivers and memory; CPU is slower and uses system RAM.', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Processing backend. GPU options are usually faster but require compatible drivers and memory; CPU is slower and uses system RAM.'),
+    },
+    ('ocr', 'hayai_ocr_v2_7_supernova', 'device', 'display_name'): {
+        "source": 'Device', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Device'),
+    },
+    ('ocr', 'hayai_ocr_v2_7_supernova', 'max_new_tokens', 'description'): {
+        "source": 'Maximum output tokens per crop. Recommended: 128.', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Maximum output tokens per crop. Recommended: 128.'),
+    },
+    ('ocr', 'hayai_ocr_v2_7_supernova', 'max_new_tokens', 'display_name'): {
+        "source": 'Max New Tokens', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Max New Tokens'),
+    },
+    ('ocr', 'hayai_ocr_v2_7_supernova', 'max_patches', 'description'): {
+        "source": '256 is recommended. Use 384 or 512 for unusually dense multi-line blocks or tiny glyphs; larger budgets are slower.', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', '256 is recommended. Use 384 or 512 for unusually dense multi-line blocks or tiny glyphs; larger budgets are slower.'),
+    },
+    ('ocr', 'hayai_ocr_v2_7_supernova', 'max_patches', 'display_name'): {
+        "source": 'Max Patches', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Max Patches'),
+    },
+    ('ocr', 'hayai_ocr_v2_7_supernova', 'use_cuda_graph', 'description'): {
+        "source": 'Enable CUDA graphs for faster decoding (recommended). Automatically ignored on non-CUDA devices.', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Enable CUDA graphs for faster decoding (recommended). Automatically ignored on non-CUDA devices.'),
+    },
+    ('ocr', 'hayai_ocr_v2_7_supernova', 'use_cuda_graph', 'display_name'): {
+        "source": 'Use CUDA Graphs', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Use CUDA Graphs'),
+    },
     ('ocr', 'manga_ocr', '', 'description'): {
         "source": 'Japanese manga OCR for cropped text regions. Best suited to Japanese printed and handwritten-style comic text.', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Japanese manga OCR for cropped text regions. Best suited to Japanese printed and handwritten-style comic text.'),
     },
@@ -720,6 +747,51 @@ MODULE_PARAM_CATALOG = {
     },
     ('textdetector', 'ctd', 'mask dilate size', 'display_name'): {
         "source": 'Mask Dilation Size', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Mask Dilation Size'),
+    },
+    ('textdetector', 'koharu', '', 'description'): {
+        "source": 'Best suited to conventional manga, with limited training on Western comics and CG artwork.', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Best suited to conventional manga, with limited training on Western comics and CG artwork.'),
+    },
+    ('textdetector', 'koharu', 'detect size', 'description'): {
+        "source": '1152 by default. Larger sizes may recover small text but use more memory.', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', '1152 by default. Larger sizes may recover small text but use more memory.'),
+    },
+    ('textdetector', 'koharu', 'detect size', 'display_name'): {
+        "source": 'Detect size', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Detect size'),
+    },
+    ('textdetector', 'koharu', 'device', 'description'): {
+        "source": 'Processing backend. GPU options are usually faster but require compatible drivers and memory; CPU is slower and uses system RAM.', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Processing backend. GPU options are usually faster but require compatible drivers and memory; CPU is slower and uses system RAM.'),
+    },
+    ('textdetector', 'koharu', 'device', 'display_name'): {
+        "source": 'Device', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Device'),
+    },
+    ('textdetector', 'koharu', 'font size multiplier', 'description'): {
+        "source": 'Scales the fallback size. Auto layout instead fits translated text to the flow area.', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Scales the fallback size. Auto layout instead fits translated text to the flow area.'),
+    },
+    ('textdetector', 'koharu', 'font size multiplier', 'display_name'): {
+        "source": 'Font size multiplier', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Font size multiplier'),
+    },
+    ('textdetector', 'koharu', 'label', 'description'): {
+        "source": 'text: dialogue/captions. onomatopoeia: sound effects. Unchecked types add no blocks or cleanup masks.', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'text: dialogue/captions. onomatopoeia: sound effects. Unchecked types add no blocks or cleanup masks.'),
+    },
+    ('textdetector', 'koharu', 'label', 'display_name'): {
+        "source": 'Types', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Types'),
+    },
+    ('textdetector', 'koharu', 'model path', 'description'): {
+        "source": 'Default files download automatically. Custom weights need config.json in the same folder.', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Default files download automatically. Custom weights need config.json in the same folder.'),
+    },
+    ('textdetector', 'koharu', 'model path', 'display_name'): {
+        "source": 'Model path', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Model path'),
+    },
+    ('textdetector', 'koharu', 'onomatopoeia threshold', 'description'): {
+        "source": 'Minimum sound-effect confidence, from 0 to 1.', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Minimum sound-effect confidence, from 0 to 1.'),
+    },
+    ('textdetector', 'koharu', 'onomatopoeia threshold', 'display_name'): {
+        "source": 'SFX threshold', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'SFX threshold'),
+    },
+    ('textdetector', 'koharu', 'text threshold', 'description'): {
+        "source": 'Minimum text confidence, from 0 to 1.', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Minimum text confidence, from 0 to 1.'),
+    },
+    ('textdetector', 'koharu', 'text threshold', 'display_name'): {
+        "source": 'Text threshold', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Text threshold'),
     },
     ('textdetector', 'stariver_ocr', '', 'description'): {
         "source": 'Xinghe Cloud (Tuanzi Translator) OCR text detector', "translate": lambda: QCoreApplication.translate('ModuleParamDialog', 'Xinghe Cloud (Tuanzi Translator) OCR text detector'),
