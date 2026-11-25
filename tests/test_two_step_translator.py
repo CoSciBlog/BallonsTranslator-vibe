@@ -76,7 +76,11 @@ class TwoStepTranslatorTest(unittest.TestCase):
     def test_project_stages_finish_drafts_before_ollama_refinement(self) -> None:
         translator = self._translator()
         translator._first_step = mock.Mock(return_value=['Machine draft'])
-        block = TextBlock(text=['原文'])
+        block = TextBlock(
+            text=['原文'],
+            translation='Previous translation',
+            rich_text='<p>Previous translation</p>',
+        )
 
         with (
             mock.patch.object(
@@ -97,8 +101,10 @@ class TwoStepTranslatorTest(unittest.TestCase):
                 full_page=True,
             )
             self.assertEqual(block.translation, 'Machine draft')
+            self.assertEqual(block.rich_text, '')
             llm_translate.assert_not_called()
 
+            block.rich_text = '<p>Machine draft</p>'
             translator.refine_textblk_lst(
                 [block],
                 page_key='001.png',
@@ -106,6 +112,7 @@ class TwoStepTranslatorTest(unittest.TestCase):
             )
 
         self.assertEqual(block.translation, 'Refined translation')
+        self.assertEqual(block.rich_text, '')
         translator._first_step.assert_called_once_with(['原文'])
         llm_translate.assert_called_once()
         postprocess.assert_called_once()
@@ -168,7 +175,11 @@ class TwoStepTranslatorTest(unittest.TestCase):
             **deepcopy(LLMTranslator.params),
         )
         translator._google_first_step = mock.Mock(return_value=['Google draft'])
-        block = TextBlock(text=['原文'])
+        block = TextBlock(
+            text=['原文'],
+            translation='Previous translation',
+            rich_text='<p>Previous translation</p>',
+        )
 
         self.assertTrue(translator.staged_project_translation)
         translator.translate_first_step_textblk_lst(
@@ -177,7 +188,9 @@ class TwoStepTranslatorTest(unittest.TestCase):
             full_page=True,
         )
         self.assertEqual(block.translation, 'Google draft')
+        self.assertEqual(block.rich_text, '')
 
+        block.rich_text = '<p>Google draft</p>'
         with (
             mock.patch.object(
                 translator,
@@ -197,6 +210,7 @@ class TwoStepTranslatorTest(unittest.TestCase):
             )
 
         self.assertEqual(block.translation, 'Natural refinement')
+        self.assertEqual(block.rich_text, '')
         self.assertEqual(
             llm_translate.call_args.args[0],
             ['{"source": "原文", "draft_translation": "Google draft"}'],

@@ -1389,11 +1389,16 @@ class RunPipelineDialogTests(unittest.TestCase):
     def test_translator_applies_configured_line_break_removal_to_blocks(self):
         original = pcfg.remove_translation_line_breaks
         pcfg.remove_translation_line_breaks = True
-        block = TextBlock(text=['How\n wonderful!\u2028You?'])
+        block = TextBlock(
+            text=['How\n wonderful!\u2028You?'],
+            translation='Old\ntranslation',
+            rich_text='<p>Old</p><p>translation</p>',
+        )
         translator = TransSource('English', 'English')
         try:
             translator.translate_textblk_lst([block])
             self.assertEqual(block.translation, 'How wonderful! You?')
+            self.assertEqual(block.rich_text, '')
         finally:
             pcfg.remove_translation_line_breaks = original
 

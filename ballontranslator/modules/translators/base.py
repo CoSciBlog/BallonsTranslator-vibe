@@ -278,6 +278,23 @@ class BaseTranslator(BaseModule):
         text_list = text.split(breaker)
         return [text.lstrip().rstrip() for text in text_list]
 
+    @staticmethod
+    def _store_textblock_translation(
+        block: TextBlock,
+        translation: str,
+    ) -> None:
+        """Replace translated content without retaining stale rich text.
+
+        >>> block = TextBlock(translation='Old', rich_text='<p>Old</p>')
+        >>> BaseTranslator._store_textblock_translation(block, 'New')
+        >>> (block.translation, block.rich_text)
+        ('New', '')
+        """
+        if block.translation == translation:
+            return
+        block.translation = translation
+        block.rich_text = ''
+
     def translate_textblk_lst(
         self,
         textblk_lst: List[TextBlock],
@@ -336,8 +353,8 @@ class BaseTranslator(BaseModule):
             for translation in translations
         ]
 
-        for tr, blk in zip(translations, textblk_lst):
-            blk.translation = tr
+        for translation, block in zip(translations, textblk_lst):
+            self._store_textblock_translation(block, translation)
 
         self._update_project_glossary(
             project,

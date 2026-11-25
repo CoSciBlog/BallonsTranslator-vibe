@@ -303,7 +303,10 @@ class TwoStepTranslator(LLMTranslator):
                 for translation in results
             ]
         for translation, block_index in zip(results, non_empty_ids):
-            textblk_lst[block_index].translation = translation
+            self._store_textblock_translation(
+                textblk_lst[block_index],
+                translation,
+            )
         return results
 
     def translate_first_step_textblk_lst(

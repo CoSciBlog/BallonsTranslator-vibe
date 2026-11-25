@@ -1,5 +1,8 @@
 # Changelogs
 
+### 2026-11-25 — 1.5.23+vibe.82
+- Fixed **Remove translation line breaks** for repeated translations: replacing a block translation now invalidates stale rich-text paragraphs so they cannot restore old line breaks when the page is rebuilt. This also covers staged Google/DeepL drafts and LLM refinement.
+
 ### 2026-11-25 — 1.5.23+vibe.81
 - Restored the Codex translation preflight ordering so a missing ChatGPT sign-in is reported before model configuration errors, including Google-first-pass profiles and migrated profile selections.
 - Updated fork regression fixtures for the merged bubble controls and module settings, and made config, glossary, symlink, and deferred-delete tests portable on Windows.
