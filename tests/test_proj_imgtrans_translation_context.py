@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -21,22 +22,26 @@ def _module_config(**kwargs):
     return ModuleConfig(**kwargs)
 
 
+def _load_program_config(data):
+    """Load config after closing its file, as required on Windows."""
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / 'config.json'
+        path.write_text(json.dumps(data), encoding='utf8')
+        return ProgramConfig.load(str(path))
+
+
 class LLMContextConfigTest(unittest.TestCase):
 
     def test_legacy_translate_context_is_migrated_without_manual_cleanup(self):
-        with tempfile.NamedTemporaryFile('w+', encoding='utf8') as temp:
-            json.dump({'module': {'translate_by_textblock': True}}, temp)
-            temp.flush()
-            loaded = ProgramConfig.load(temp.name)
+        loaded = _load_program_config({
+            'module': {'translate_by_textblock': True},
+        })
 
         self.assertEqual(loaded.module.translate_context, 'textblock')
         self.assertFalse(hasattr(loaded.module, 'translate_by_textblock'))
 
     def test_llm_context_defaults_and_invalid_values_are_safe(self):
-        with tempfile.NamedTemporaryFile('w+', encoding='utf8') as temp:
-            json.dump({'module': {}}, temp)
-            temp.flush()
-            loaded = ProgramConfig.load(temp.name)
+        loaded = _load_program_config({'module': {}})
 
         self.assertEqual(
             (
@@ -50,7 +55,7 @@ class LLMContextConfigTest(unittest.TestCase):
             ),
             (
                 LLMTranslateContext.PAGE,
-                4096,
+                10000,
                 '',
                 LLMGlossaryMode.Matching,
                 False,
@@ -61,7 +66,7 @@ class LLMContextConfigTest(unittest.TestCase):
 
         invalid_cases = (
             ('llm_glossary_mode', (None, '', 'everything'), LLMGlossaryMode.Matching),
-            ('llm_prior_context_token_budget', (0, -1, False, '4096'), 4096),
+            ('llm_prior_context_token_budget', (0, -1, False, '4096'), 10000),
             (
                 'llm_translate_context',
                 (None, '', True, 'textblock', [], {}),
@@ -124,10 +129,7 @@ class LLMContextConfigTest(unittest.TestCase):
             },
         )
 
-        with tempfile.NamedTemporaryFile('w+', encoding='utf8') as temp:
-            json.dump(raw, temp)
-            temp.flush()
-            loaded = ProgramConfig.load(temp.name)
+        loaded = _load_program_config(raw)
 
         self.assertEqual(
             loaded.module.llm_translate_context,

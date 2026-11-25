@@ -39,6 +39,14 @@ class TextFilterRegistryTest(unittest.TestCase):
     def _registry(self, builtin, custom):
         return FilterRegistry(Path(builtin), Path(custom))
 
+    def _symlink_or_skip(self, link: Path, target: Path) -> None:
+        try:
+            link.symlink_to(target)
+        except OSError as error:
+            if sys.platform == 'win32' and error.winerror == 1314:
+                self.skipTest('Windows symlink privilege is unavailable.')
+            raise
+
     def test_discovery_executes_nothing_and_imports_only_active_filter(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -182,7 +190,7 @@ class TextFilterRegistryTest(unittest.TestCase):
             custom.mkdir()
             outside = root / 'filter_link.py'
             outside.write_text(_plugin_source('custom:link'), encoding='utf-8')
-            (custom / 'filter_link.py').symlink_to(outside)
+            self._symlink_or_skip(custom / 'filter_link.py', outside)
             (custom / 'filter_wrong.py').write_text(
                 _plugin_source('custom:different'), encoding='utf-8'
             )
@@ -260,7 +268,7 @@ class TextFilterRegistryTest(unittest.TestCase):
             self.assertIs(registry._spec_by_id['custom:demo'], spec)
 
             path.unlink()
-            path.symlink_to(replacement)
+            self._symlink_or_skip(path, replacement)
             with self.assertRaisesRegex(FilterUnavailableError, 'source path'):
                 registry.resolve(FilterEffect('custom:demo'))
 

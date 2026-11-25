@@ -105,7 +105,14 @@ class DrawingInpainterTest(unittest.TestCase):
         self.assertNotIn('\u2713', choices[('openai', 'image_model', 'another-image')])
         self.choose(self.run.menu, 'opencv-tela')
         window = SimpleNamespace(bottomBar=SimpleNamespace(inpaint_selector=self.run), drawingPanel=self.panel,
-                                 configPanel=SimpleNamespace(llm_profiles_panel=SimpleNamespace(refreshSelectionBorders=Mock())))
+                                 configPanel=SimpleNamespace(
+                                     llm_profiles_panel=SimpleNamespace(refreshSelectionBorders=Mock()),
+                                     setModuleSettings=Mock(),
+                                 ),
+                                 module_manager=SimpleNamespace(
+                                     moduleParams=Mock(return_value={}),
+                                     moduleRuntimeActionsEnabled=Mock(return_value=False),
+                                 ))
         MainWindow.on_module_selection_changed(window, 'inpainter', 'opencv-tela')
         self.assertEqual(pcfg.module.inpainter, 'opencv-tela')
         self.assertEqual(pcfg.drawpanel.inpainter, 'LLMInpaint')

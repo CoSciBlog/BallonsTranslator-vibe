@@ -65,6 +65,9 @@ class SelectionWindow(QWidget):
         self.imgtrans_proj = ProjImgTrans()
         self.module_manager = ModuleManager(self.imgtrans_proj, self)
         self.module_manager.translate_thread = SimpleNamespace(translator=None)
+        self.module_manager.textdetect_thread = SimpleNamespace(textdetector=None)
+        self.module_manager.ocr_thread = SimpleNamespace(ocr=None)
+        self.module_manager.inpaint_thread = SimpleNamespace(inpainter=None)
         self.configPanel = SelectionConfigPanel(
             llm_profiles_panel=LLMProfilesWidget(parent=self),
             codex_panel=CodexSettingsPanel(parent=self),
@@ -335,6 +338,22 @@ class ModuleSelectionMenuTest(unittest.TestCase):
                 with self.subTest(role=role, menu=type(menu).__name__):
                     self.choose(menu, ('codex', field, model))
                     self.assertEqual(menu.selectedProfileId(), 'codex')
+
+    def test_runtime_actions_only_read_the_selected_module(self) -> None:
+        manager = self.window.module_manager
+        manager.translate_thread = SimpleNamespace(
+            translator=SimpleNamespace(name='LLMTranslator'),
+        )
+        del manager.textdetect_thread
+        del manager.ocr_thread
+        del manager.inpaint_thread
+
+        self.assertTrue(
+            manager.moduleRuntimeActionsEnabled(
+                'translator',
+                'LLMTranslator',
+            )
+        )
 
     def test_inactive_selector_first_click_activates_without_opening_menu(self) -> None:
         dialog = RunPipelineDialog(self.window)

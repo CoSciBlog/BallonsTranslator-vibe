@@ -232,14 +232,7 @@ class LLMTranslator(LLMChatRequester, BaseTranslator):
 
     @property
     def profile(self) -> LLMProfile:
-        profile = (
-            profile_from_config(self._profile_override)
-            if self._profile_override is not None
-            else runtime_profile(
-                pcfg.module.llm_profiles,
-                pcfg.module.translator_llm_id,
-            )
-        )
+        profile = self._selected_profile()
         if not profile.support_text:
             raise RuntimeError(f'LLM profile "{profile.name}" does not have text translation enabled.')
         self._text_model(profile)
@@ -252,6 +245,23 @@ class LLMTranslator(LLMChatRequester, BaseTranslator):
                 ),
             )
         return profile
+
+    def _selected_profile(self) -> LLMProfile:
+        """Return the effective profile without triggering model validation."""
+        return (
+            profile_from_config(self._profile_override)
+            if self._profile_override is not None
+            else runtime_profile(
+                pcfg.module.llm_profiles,
+                pcfg.module.translator_llm_id,
+            )
+        )
+
+    def _require_codex_sign_in(self) -> None:
+        """Check account state before profile fields can raise setup errors."""
+        if self._selected_profile().backend == 'codex':
+            from ..codex import account
+            account.require_sign_in(self.stop_event)
 
     @staticmethod
     def _google_language(language: str, default: str) -> str:
@@ -577,9 +587,12 @@ class LLMTranslator(LLMChatRequester, BaseTranslator):
         >>> LLMTranslator('日本語', '简体中文').translate([])
         []
         """
+        request_is_empty = text_is_empty(text)
+        if not request_is_empty:
+            self._require_codex_sign_in()
         if (
             not self._google_refinement_active
-            and not text_is_empty(text)
+            and not request_is_empty
             and self.profile.google_first_pass
         ):
             is_list = isinstance(text, list)
@@ -603,8 +616,10 @@ class LLMTranslator(LLMChatRequester, BaseTranslator):
             and project is not None
             and page_key in project.pages
         )
-        if text_is_empty(text) and not empty_page_summary:
+        if request_is_empty and not empty_page_summary:
             return text
+        if request_is_empty:
+            self._require_codex_sign_in()
 
         is_list = isinstance(text, List)
         queries = tuple(text) if is_list else (text,)
@@ -668,9 +683,6 @@ class LLMTranslator(LLMChatRequester, BaseTranslator):
         )
         if empty_page_summary and not request_summary:
             return []
-        if profile.backend == 'codex':
-            from ..codex import account
-            account.require_sign_in(self.stop_event)
         if not self.all_model_loaded():
             self.load_model()
         model = self._text_model(profile)

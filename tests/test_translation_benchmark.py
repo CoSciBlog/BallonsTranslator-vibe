@@ -8,7 +8,7 @@ os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 
 import cv2
 import numpy as np
-from qtpy.QtCore import Qt
+from qtpy.QtCore import QCoreApplication, QEvent, Qt
 from qtpy.QtTest import QSignalSpy
 from qtpy.QtWidgets import QApplication
 
@@ -171,6 +171,8 @@ class TranslationBenchmarkTest(unittest.TestCase):
         )
 
     def tearDown(self) -> None:
+        QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+        self.app.processEvents()
         self.temp_directory.cleanup()
 
     def _project(self, directory: str, page_count: int = 2) -> ProjImgTrans:

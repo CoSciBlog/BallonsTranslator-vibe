@@ -1,5 +1,9 @@
 # Changelogs
 
+### 2026-11-25 — 1.5.23+vibe.81
+- Restored the Codex translation preflight ordering so a missing ChatGPT sign-in is reported before model configuration errors, including Google-first-pass profiles and migrated profile selections.
+- Updated fork regression fixtures for the merged bubble controls and module settings, and made config, glossary, symlink, and deferred-delete tests portable on Windows.
+
 ### 2026-11-25 — 1.5.23+vibe.80
 - Integrated upstream BallonsTranslator `v1.5.22` and `v1.5.23` while retaining the fork's LLM profiles, translation benchmarks, batch processing, CTBD detector, extended OCR settings, and speech-bubble-aware auto layout.
 - Added the Koharu Layout HighRes detector, editable bubble flow shapes and horizontal/vertical bubble constraints, Hayai OCR v2.7 Supernova, and number-key shortcuts for applying the first ten text styles.

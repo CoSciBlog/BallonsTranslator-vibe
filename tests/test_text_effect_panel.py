@@ -108,6 +108,9 @@ class _PanelCanvas:
         self.stack = QUndoStack()
         self.selected = []
         self.gv = QWidget()
+        self.txtblkShapeControl = SimpleNamespace(
+            bubble_control=SimpleNamespace(cancel_drag=Mock()),
+        )
 
     def push_undo_command(self, command) -> None:
         self.stack.push(command)

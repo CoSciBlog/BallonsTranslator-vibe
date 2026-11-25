@@ -430,6 +430,8 @@ class LLMTranslationSummaryTest(
                 with mock.patch.object(type(self.translator), 'profile', new_callable=mock.PropertyMock,
                                        return_value=self.profile), mock.patch.object(
                     self.translator, 'request_chat_completion', side_effect=respond,
+                ), mock.patch(
+                    'ballontranslator.modules.codex.account.require_sign_in',
                 ):
                     for page_key in project.pages:
                         self.translator.translate_textblk_lst(

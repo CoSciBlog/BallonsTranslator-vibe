@@ -3120,12 +3120,13 @@ class ModuleManager(QObject):
         return active_module is not None and active_module.name == module_name
 
     def _active_module(self, module_key: str):
-        return {
-            'translator': self.translator,
-            'inpainter': self.inpainter,
-            'textdetector': self.textdetector,
-            'ocr': self.ocr,
+        property_name = {
+            'translator': 'translator',
+            'inpainter': 'inpainter',
+            'textdetector': 'textdetector',
+            'ocr': 'ocr',
         }[module_key]
+        return getattr(self, property_name)
 
     def onModuleParamEdited(
         self,
