@@ -1,5 +1,6 @@
 import os.path as osp
 import os, re, shutil, traceback, sys, uuid
+from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple, Union
 from pathlib import Path
 import subprocess
@@ -106,6 +107,15 @@ from .keywordsubwidget import KeywordSubWidget
 from .module_parse_widgets import ModuleParamDialog
 from . import shared_widget as SW
 from .custom_widget import MessageBox, FrameLessMessageBox, ImgtransProgressMessageBox, ProgressMessageBox
+
+
+@dataclass(frozen=True)
+class _ProjectUpscaleRequest:
+    directory: str
+    load_identity: object
+    page_names: List[str]
+    pipeline_pages: Optional[List[str]] = None
+    continue_mode: bool = False
 
 
 def _restore_custom_colors(colors: List[str]) -> None:
@@ -444,8 +454,8 @@ class MainWindow(mainwindow_cls):
 
     def setupThread(self):
         self.imsave_thread = ImgSaveThread()
-        self._pending_project_upscale = None
-        self._active_project_upscale_identity = None
+        self._pending_project_upscale: Optional[_ProjectUpscaleRequest] = None
+        self._active_project_upscale: Optional[_ProjectUpscaleRequest] = None
         self.imsave_thread.finished.connect(
             self._start_pending_project_upscale
         )
@@ -1209,7 +1219,7 @@ class MainWindow(mainwindow_cls):
             self.leftBar.updateRecentProjList(directory)
             self.OpenProj(directory)
 
-    def openJsonProj(self, json_path: str):
+    def openJsonProj(self, json_path: str) -> bool:
         try:
             self._dismiss_translation_benchmark_preview()
             self.opening_dir = True
@@ -1236,6 +1246,8 @@ class MainWindow(mainwindow_cls):
         except Exception as e:
             self.opening_dir = False
             create_error_dialog(e, self.tr('Failed to load project from') + json_path)
+            return False
+        return True
         
     def updatePageList(self) -> None:
         if self.pageList.count() != 0:
@@ -1293,10 +1305,11 @@ class MainWindow(mainwindow_cls):
         save_config()
 
     def closeEvent(self, event: QCloseEvent) -> None:
+        self._pending_project_upscale = None
+        self._active_project_upscale = None
         if self.project_upscale_thread.isRunning():
             self.project_upscale_thread.request_stop()
             self.project_upscale_thread.wait()
-        self._pending_project_upscale = None
         if self.font_change_detector is not None:
             self.font_change_detector.stop()
         self.font_refresh.shutdown()
@@ -2445,7 +2458,11 @@ class MainWindow(mainwindow_cls):
         self._run_page_upscale(list(self.imgtrans_proj.pages))
 
     def _run_page_upscale(
-        self, page_names: List[str], *, skip_existing: bool = False,
+        self,
+        page_names: List[str],
+        *,
+        before_pipeline: bool = False,
+        continue_mode: bool = False,
     ) -> None:
         project = self.imgtrans_proj
         if project.is_empty or not page_names:
@@ -2457,7 +2474,7 @@ class MainWindow(mainwindow_cls):
             self.module_manager.pipelineBusy()
             or self.project_upscale_thread.isRunning()
             or self._pending_project_upscale is not None
-            or self._active_project_upscale_identity is not None
+            or self._active_project_upscale is not None
             or self._batch_options is not None
         ):
             create_info_dialog(
@@ -2467,24 +2484,28 @@ class MainWindow(mainwindow_cls):
             )
             return
         page_names = [page_name for page_name in page_names if page_name in project.pages]
-        if skip_existing:
+        pipeline_pages = None
+        if before_pipeline:
+            pipeline_pages = page_names
             page_names = [
                 page_name for page_name in page_names
                 if not project.has_page_upscale_metadata(page_name)
             ]
             if not page_names:
-                create_info_dialog(self.tr('The selected pages are already upscaled.'))
+                self.on_run_imgtrans(continue_mode=continue_mode, pages_to_process=pipeline_pages)
                 return
             message = self.tr(
-                'Upscale the selected pages to 2×? Pages already upscaled or with an '
-                'existing upscaled copy are skipped. The other original image files '
-                'are permanently replaced.'
+                'Upscale pipeline pages to 2× before processing? Pages already upscaled '
+                'or with an existing upscaled copy are skipped during upscaling. '
+                'Upscaling permanently replaces the original image files it processes.'
             )
         else:
             message = self.tr(
                 'Upscale {count} page(s) to 2x and permanently replace the original image files?'
             ).format(count=len(page_names))
-        load_identity = project.load_identity
+        request = _ProjectUpscaleRequest(
+            project.directory, project.load_identity, page_names, pipeline_pages, continue_mode,
+        )
         answer = QMessageBox.question(
             self,
             self.tr('Replace Original Images'),
@@ -2494,7 +2515,8 @@ class MainWindow(mainwindow_cls):
         )
         if (
             answer != QMessageBox.StandardButton.Yes
-            or load_identity is not self.imgtrans_proj.load_identity
+            or request.directory != self.imgtrans_proj.directory
+            or request.load_identity is not self.imgtrans_proj.load_identity
         ):
             return
 
@@ -2506,41 +2528,34 @@ class MainWindow(mainwindow_cls):
             ):
                 return
         if self.imsave_thread.isRunning():
-            self._pending_project_upscale = (
-                project.directory,
-                load_identity,
-                page_names,
-                skip_existing,
-            )
+            self._pending_project_upscale = request
             return
-        self._start_project_upscale(page_names, skip_existing=skip_existing)
+        self._start_project_upscale(request.page_names, request=request)
 
     def _start_pending_project_upscale(self) -> None:
         pending = self._pending_project_upscale
         self._pending_project_upscale = None
         if pending is None:
             return
-        directory, load_identity, page_names, skip_existing = pending
         if (
-            directory != self.imgtrans_proj.directory
-            or load_identity is not self.imgtrans_proj.load_identity
+            pending.directory != self.imgtrans_proj.directory
+            or pending.load_identity is not self.imgtrans_proj.load_identity
         ):
             LOGGER.warning(
                 'Cancelled pending upscaling because the active project changed.'
             )
             return
-        self._start_project_upscale(page_names, skip_existing=skip_existing)
+        self._start_project_upscale(pending.page_names, request=pending)
 
     def _start_project_upscale(
-        self, page_names: List[str], *, skip_existing: bool = False,
+        self, page_names: List[str], *, request: Optional[_ProjectUpscaleRequest] = None,
     ) -> None:
         if self.project_upscale_thread.run_upscale(
             self.imgtrans_proj.directory,
             page_names,
-            skip_existing=skip_existing,
+            skip_existing=request is not None and request.pipeline_pages is not None,
         ):
-            if not self._batch_upscale_active:
-                self._active_project_upscale_identity = self.imgtrans_proj.load_identity
+            self._active_project_upscale = request
             self.project_upscale_progress.zero_progress()
             self.project_upscale_progress.show_fitted()
 
@@ -2557,8 +2572,8 @@ class MainWindow(mainwindow_cls):
 
     def on_project_upscale_finished(
         self,
-        replacements,
-        failures,
+        replacements: List[Dict],
+        failures: List[Tuple[str, str]],
         stopped: bool,
         staging_dir: str,
     ) -> None:
@@ -2602,10 +2617,15 @@ class MainWindow(mainwindow_cls):
             else:
                 QTimer.singleShot(0, self._run_current_batch_pipeline)
             return
-        load_identity = self._active_project_upscale_identity
-        self._active_project_upscale_identity = None
+        request = self._active_project_upscale
+        self._active_project_upscale = None
         try:
-            if load_identity is not self.imgtrans_proj.load_identity:
+            if request is None:
+                return
+            if (
+                request.directory != self.imgtrans_proj.directory
+                or request.load_identity is not self.imgtrans_proj.load_identity
+            ):
                 LOGGER.warning('Discarded staged upscaling because the active project changed.')
                 return
             if stopped:
@@ -2625,21 +2645,27 @@ class MainWindow(mainwindow_cls):
                     ),
                 )
                 return
-            if not replacements:
-                if self.project_upscale_thread.skip_existing:
-                    create_info_dialog(self.tr('The selected pages are already upscaled.'))
-                return
-            project_path = self.imgtrans_proj.proj_path
-            self.imgtrans_proj.replace_pages_with_upscaled_files(replacements)
-            self.openJsonProj(project_path)
+            if replacements:
+                project_path = self.imgtrans_proj.proj_path
+                self.imgtrans_proj.replace_pages_with_upscaled_files(replacements)
+                if not self.openJsonProj(project_path):
+                    return
         except Exception as error:
             create_error_dialog(
                 error,
                 self.tr('Failed to activate upscaled project images.'),
             )
+            return
         finally:
             if staging_dir:
                 shutil.rmtree(staging_dir, ignore_errors=True)
+        if request.pipeline_pages is not None:
+            # Activation can rename just part of a mixed selection.
+            renamed = {item['source_name']: item['target_name'] for item in replacements}
+            self.on_run_imgtrans(
+                continue_mode=request.continue_mode,
+                pages_to_process=[renamed.get(page, page) for page in request.pipeline_pages],
+            )
 
     def on_open_photoshop_bridge(self):
         """Open Photoshop Bridge & Tools dialog"""
@@ -3904,16 +3930,16 @@ class MainWindow(mainwindow_cls):
             result = dialog.exec_()
             if result == RunPipelineDialog.CONTINUE:
                 self._run_imgtrans_wo_textstyle_update = False
-                self.on_run_imgtrans(continue_mode=True)
+                self.on_run_imgtrans(
+                    continue_mode=True,
+                    upscale_first=dialog.upscale_first.isEnabled() and dialog.upscale_first.isChecked(),
+                )
                 return
             if result == RunPipelineDialog.RENDER:
                 self._run_imgtrans_wo_textstyle_update = (
                     dialog.render_without_text_style_update.isChecked()
                 )
                 self.on_run_imgtrans(render_only=True)
-                return
-            if result == RunPipelineDialog.UPSCALE:
-                self._run_page_upscale(dialog.selected_pages(), skip_existing=True)
                 return
             if result != RunPipelineDialog.RUN:
                 return
@@ -3922,7 +3948,10 @@ class MainWindow(mainwindow_cls):
             if reinpaint_only is not None and reinpaint_only.isChecked():
                 self._request_reinpaint(dialog.selected_pages())
                 return
-            self.on_run_imgtrans(pages_to_process=dialog.selected_pages())
+            self.on_run_imgtrans(
+                pages_to_process=dialog.selected_pages(),
+                upscale_first=dialog.upscale_first.isChecked(),
+            )
         finally:
             dialog.deleteLater()
 
@@ -3936,7 +3965,8 @@ class MainWindow(mainwindow_cls):
             self._request_reinpaint(selected_pages)
             return
         self.on_run_imgtrans(
-            pages_to_process=selected_pages
+            pages_to_process=selected_pages,
+            upscale_first=pcfg.run_pipeline_upscale_first,
         )
 
     def _save_before_render(self) -> bool:
@@ -3980,25 +4010,16 @@ class MainWindow(mainwindow_cls):
         continue_mode: bool = False,
         render_only: bool = False,
         pages_to_process: Optional[List[str]] = None,
+        *,
+        upscale_first: bool = False,
     ) -> None:
-        self.backup_blkstyles.clear()
-        self._render_only = render_only
-        self._render_global_format = (
-            self.textPanel.formatpanel.global_format.deepcopy()
-            if render_only
-            else None
-        )
+        if (
+            getattr(self, '_pending_project_upscale', None) is not None
+            or getattr(self, '_active_project_upscale', None) is not None
+        ):
+            create_info_dialog(self.tr('Another pipeline or upscaling task is already running.'))
+            return
 
-        if self.bottomBar.textblockChecker.isChecked():
-            self.bottomBar.textblockChecker.click()
-        enable_detect = pcfg.module.enable_detect and not render_only
-        enable_ocr = pcfg.module.enable_ocr and not render_only
-        enable_translate = pcfg.module.enable_translate and not render_only
-        enable_inpaint = pcfg.module.enable_inpaint and not render_only
-        all_disabled = not (
-            enable_detect or enable_ocr or enable_translate or enable_inpaint
-        )
-        
         all_page_names = list(self.imgtrans_proj.pages)
         # Continue always scans the whole project; the dialog range applies only
         # to a fresh run.
@@ -4036,7 +4057,28 @@ class MainWindow(mainwindow_cls):
             if not pipeline_pages:
                 return
             requested_pages = pipeline_pages
-        elif not render_only:
+        if upscale_first and not render_only:
+            self._run_page_upscale(
+                requested_pages, before_pipeline=True, continue_mode=continue_mode,
+            )
+            return
+
+        self.backup_blkstyles.clear()
+        self._render_only = render_only
+        self._render_global_format = (
+            self.textPanel.formatpanel.global_format.deepcopy() if render_only else None
+        )
+        if self.bottomBar.textblockChecker.isChecked():
+            self.bottomBar.textblockChecker.click()
+        enable_detect = pcfg.module.enable_detect and not render_only
+        enable_ocr = pcfg.module.enable_ocr and not render_only
+        enable_translate = pcfg.module.enable_translate and not render_only
+        enable_inpaint = pcfg.module.enable_inpaint and not render_only
+        all_disabled = not (
+            enable_detect or enable_ocr or enable_translate or enable_inpaint
+        )
+
+        if not continue_mode and not render_only:
             progress_mask = (
                 RunStatus.FIN_ALL
                 if enable_detect

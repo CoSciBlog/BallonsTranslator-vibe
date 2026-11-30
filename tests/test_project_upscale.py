@@ -441,7 +441,7 @@ class ProjectUpscaleTest(unittest.TestCase):
 
         self.assertEqual(selected, [['001.png', '002.png']])
 
-    def test_selected_upscale_skips_saved_metadata_and_existing_copies(self) -> None:
+    def test_pipeline_runs_after_upscaling_with_updated_page_names(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             source = np.full((3, 4, 3), 90, dtype=np.uint8)
             existing_pages = (
@@ -456,27 +456,43 @@ class ProjectUpscaleTest(unittest.TestCase):
             project = ProjImgTrans()
             project.load(directory)
             project._image_info['002.png']['upscale_factor'] = 2
+            project.set_page_ignored('006_upscaled_4x.png', True)
             project.save()
+
+            def reload_project(path: str) -> bool:
+                project.load_from_json(path)
+                return True
+
             worker = ProjectUpscaleThread()
             owner = SimpleNamespace(
                 imgtrans_proj=project,
                 module_manager=Mock(pipelineBusy=Mock(return_value=False)),
                 canvas=Mock(projstate_unsaved=False, text_change_unsaved=Mock(return_value=False)),
-                imsave_thread=Mock(isRunning=Mock(return_value=False)),
+                imsave_thread=Mock(isRunning=Mock(return_value=True)),
                 project_upscale_thread=worker,
                 project_upscale_progress=Mock(),
-                openJsonProj=Mock(side_effect=project.load_from_json),
-                _pending_project_upscale=None, _active_project_upscale_identity=None,
+                bottomBar=Mock(textblockChecker=Mock(isChecked=Mock(return_value=False))),
+                backup_blkstyles=[],
+                openJsonProj=Mock(side_effect=reload_project),
+                _pending_project_upscale=None, _active_project_upscale=None,
                 _batch_options=None, _batch_upscale_active=False,
                 tr=str,
             )
             owner._start_project_upscale = MethodType(MainWindow._start_project_upscale, owner)
+            owner._run_page_upscale = MethodType(MainWindow._run_page_upscale, owner)
+            owner.on_run_imgtrans = MethodType(MainWindow.on_run_imgtrans, owner)
             completed = QSignalSpy(worker.upscale_finished)
+            selected = ['001.png', '002.png', '003.png', '004_upscaled_2x.png', '006.png', '006_upscaled_4x.png']
+            with patch.object(QMessageBox, 'question', return_value=QMessageBox.StandardButton.No):
+                owner.on_run_imgtrans(pages_to_process=selected, upscale_first=True)
+            self.assertIsNone(owner._pending_project_upscale)
+
             with patch.object(QMessageBox, 'question', return_value=QMessageBox.StandardButton.Yes):
-                MainWindow._run_page_upscale(
-                    owner, ['001.png', '002.png', '003.png', '004_upscaled_2x.png', '006.png'],
-                    skip_existing=True,
-                )
+                owner.on_run_imgtrans(pages_to_process=selected, upscale_first=True)
+            self.assertEqual(len(completed), 0)
+            owner.module_manager.runImgtransPipeline.assert_not_called()
+            owner.imsave_thread.isRunning.return_value = False
+            MainWindow._start_pending_project_upscale(owner)
             self.assertTrue(worker.wait(5000))
             self.assertEqual(len(completed), 1)
             replacements, failures, stopped, staging_dir = completed[0]
@@ -484,17 +500,31 @@ class ProjectUpscaleTest(unittest.TestCase):
             self.assertFalse(failures)
             self.assertFalse(stopped)
             self.assertEqual([item['target_name'] for item in replacements], ['001_x2.png'])
+            owner.module_manager.runImgtransPipeline.assert_not_called()
+            self.assertTrue(Path(directory, '001.png').exists())
 
-            MainWindow.on_project_upscale_finished(owner, *completed[0])
+            with patch.object(MainWindow, '_begin_pipeline_history'), patch.object(pcfg.module, 'enable_detect', True):
+                MainWindow.on_project_upscale_finished(owner, *completed[0])
 
+            owner.openJsonProj.assert_called_once()
+            owner.module_manager.runImgtransPipeline.assert_called_once_with(
+                ['001_x2.png', '002.png', '003.png', '004_upscaled_2x.png', '006.png'],
+                render_only=False,
+            )
             self.assertFalse(Path(directory, '001.png').exists())
             self.assertEqual(imread(osp.join(directory, '001_x2.png')).shape[:2], (6, 8))
             self.assertEqual(set(project.pages), {'001_x2.png', *existing_pages})
             for name, contents in original_bytes.items():
                 self.assertEqual(Path(directory, name).read_bytes(), contents)
-            self.assertEqual(
-                stage_upscaled_pages(directory, ['001_x2.png', '003.png'], skip_existing=True),
-                ([], [], False, ''),
+            owner.module_manager.runImgtransPipeline.reset_mock()
+            with patch.object(QMessageBox, 'question', return_value=QMessageBox.StandardButton.Yes):
+                owner.on_run_imgtrans(pages_to_process=['001_x2.png', '003.png'], upscale_first=True)
+            self.assertTrue(worker.wait(5000))
+            self.assertEqual(list(completed[1]), [[], [], False, ''])
+            with patch.object(MainWindow, '_begin_pipeline_history'), patch.object(pcfg.module, 'enable_detect', True):
+                MainWindow.on_project_upscale_finished(owner, *completed[1])
+            owner.module_manager.runImgtransPipeline.assert_called_once_with(
+                ['001_x2.png', '003.png'], render_only=False,
             )
 
     def test_upscale_image_is_exactly_twice_the_source_size(self):

@@ -3957,12 +3957,8 @@ Once you provide the prompt, I will generate the image.  Then, when you want me 
         <translation>{count} Seite(n) auf 2× hochskalieren und die Originalbilddateien dauerhaft ersetzen?</translation>
     </message>
     <message>
-        <source>Upscale the selected pages to 2×? Pages already upscaled or with an existing upscaled copy are skipped. The other original image files are permanently replaced.</source>
-        <translation>Ausgewählte Seiten auf 2× hochskalieren? Bereits hochskalierte Seiten und Seiten mit einer vorhandenen hochskalierten Kopie werden übersprungen. Die übrigen Originalbilder werden dauerhaft ersetzt.</translation>
-    </message>
-    <message>
-        <source>The selected pages are already upscaled.</source>
-        <translation>Für alle ausgewählten Seiten sind bereits hochskalierte Bilder vorhanden.</translation>
+        <source>Upscale pipeline pages to 2× before processing? Pages already upscaled or with an existing upscaled copy are skipped during upscaling. Upscaling permanently replaces the original image files it processes.</source>
+        <translation>Seiten vor dem Pipeline-Lauf auf 2× hochskalieren? Bereits hochskalierte Seiten und Seiten mit einer vorhandenen hochskalierten Kopie überspringen diesen Schritt. Die Hochskalierung ersetzt die übrigen Originalbilder dauerhaft.</translation>
     </message>
     <message>
         <location filename="../../ballontranslator/ui/mainwindow.py" line="2466"/>
@@ -7561,12 +7557,12 @@ Starten Sie dann Photoshop neu. Der Explorer öffnet nun die Quelldatei und den 
 <context>
     <name>RunPipelineDialog</name>
     <message>
-        <source>Upscale 2×</source>
-        <translation>2× hochskalieren</translation>
+        <source>Upscale 2× first</source>
+        <translation>Zuerst 2× hochskalieren</translation>
     </message>
     <message>
-        <source>Upscale the selected page range and skip pages already upscaled.</source>
-        <translation>Den ausgewählten Seitenbereich hochskalieren und bereits hochskalierte Seiten überspringen.</translation>
+        <source>Upscale pipeline pages before running the modules. Pages already upscaled or with an existing upscaled copy are skipped during upscaling.</source>
+        <translation>Seiten vor dem Start der Module hochskalieren. Bereits hochskalierte Seiten und Seiten mit einer vorhandenen hochskalierten Kopie überspringen diesen Schritt.</translation>
     </message>
     <message>
         <location filename="../../ballontranslator/ui/run_pipeline_dialog.py" line="1008"/>

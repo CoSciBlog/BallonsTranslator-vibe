@@ -1,5 +1,8 @@
 # Changelogs
 
+### 2026-11-30 — 1.5.23+vibe.84
+- **Upscale 2× first** is now a Run dialog checkbox. The pipeline waits for upscaling, skips existing upscaled images in that step, and uses the updated filenames when it starts the modules.
+
 ### 2026-11-30 — 1.5.23+vibe.83
 - Added **Upscale 2×** to the Run dialog for the selected page range. Pages already upscaled or with an existing upscaled copy are skipped.
 

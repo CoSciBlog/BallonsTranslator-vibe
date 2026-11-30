@@ -130,6 +130,7 @@ class RunPipelineDialogTests(unittest.TestCase):
         RunPipelineDialog._page_range_project_key = None
         self._stage_states = [pcfg.module.stage_enabled(idx) for idx in range(4)]
         self._pipeline_mode = pcfg.run_pipeline_mode
+        self._pipeline_upscale_first = pcfg.run_pipeline_upscale_first
         self._pipeline_range = (
             pcfg.run_pipeline_range_start,
             pcfg.run_pipeline_range_end,
@@ -179,6 +180,7 @@ class RunPipelineDialogTests(unittest.TestCase):
         pcfg.run_pipeline_mode = 'pipeline'
         pcfg.run_pipeline_range_start = 1
         pcfg.run_pipeline_range_end = 0
+        pcfg.run_pipeline_upscale_first = False
         pcfg.run_pipeline_reinpaint_only = False
         pcfg.module.post_merge_textboxes = False
         pcfg.module.project_glossary_enabled = True
@@ -199,6 +201,7 @@ class RunPipelineDialogTests(unittest.TestCase):
             pcfg.show_inpainter_tool,
         ) = self._visibility_states
         pcfg.run_pipeline_mode = self._pipeline_mode
+        pcfg.run_pipeline_upscale_first = self._pipeline_upscale_first
         (
             pcfg.run_pipeline_range_start,
             pcfg.run_pipeline_range_end,
@@ -969,7 +972,7 @@ class RunPipelineDialogTests(unittest.TestCase):
         self.assertEqual(dialog.result(), RunPipelineDialog.RUN)
         self.assertEqual(dialog.selected_pages(), ['025.png'])
 
-    def test_upscale_button_submits_the_selected_pipeline_range(self) -> None:
+    def test_upscale_checkbox_sets_option_without_starting_pipeline(self) -> None:
         project = ProjImgTrans()
         project.pages = {f'{index:03}.png': [] for index in range(1, 5)}
         project._image_info = {page: {'finish_code': 0} for page in project.pages}
@@ -977,15 +980,23 @@ class RunPipelineDialogTests(unittest.TestCase):
         self.addCleanup(dialog.deleteLater)
         dialog.show()
         dialog.workflow_selector.setCurrentIndex(1)
-        self.assertFalse(dialog.upscale_button.isVisible())
+        self.assertFalse(dialog.upscale_first.isVisible())
         dialog.workflow_selector.setCurrentIndex(0)
-        self.assertTrue(dialog.upscale_button.isVisible())
+        self.assertTrue(dialog.upscale_first.isVisible())
         dialog.range_start.setValue(2)
         dialog.range_end.setValue(3)
 
-        QTest.mouseClick(dialog.upscale_button, Qt.MouseButton.LeftButton)
+        self.assertFalse(dialog.upscale_first.isChecked())
+        dialog.upscale_first.click()
+        self.assertTrue(pcfg.run_pipeline_upscale_first)
+        self.assertTrue(dialog.isVisible())
+        dialog.reinpaint_only.setChecked(True)
+        self.assertFalse(dialog.upscale_first.isEnabled())
+        dialog.reinpaint_only.setChecked(False)
+        self.assertTrue(dialog.upscale_first.isEnabled())
+        QTest.mouseClick(dialog.run_button, Qt.MouseButton.LeftButton)
 
-        self.assertEqual(dialog.result(), RunPipelineDialog.UPSCALE)
+        self.assertEqual(dialog.result(), RunPipelineDialog.RUN)
         self.assertEqual(dialog.selected_pages(), ['002.png', '003.png'])
 
     def test_page_range_enter_steps_and_bar_keep_endpoints_ordered(self) -> None:
@@ -1613,7 +1624,6 @@ class RunPipelineDialogTests(unittest.TestCase):
             imgtrans_proj=SimpleNamespace(is_all_pages_no_text=True),
             on_run_imgtrans=lambda **kwargs: calls.append(kwargs),
             _request_reinpaint=lambda pages: calls.append({'reinpaint': pages}),
-            _run_page_upscale=Mock(),
             module_manager=SimpleNamespace(
                 translator_metadata=lambda: {},
                 module_selection_changed=FakeSignal(),
@@ -1630,10 +1640,10 @@ class RunPipelineDialogTests(unittest.TestCase):
             RUN = RunPipelineDialog.RUN
             CONTINUE = RunPipelineDialog.CONTINUE
             RENDER = RunPipelineDialog.RENDER
-            UPSCALE = RunPipelineDialog.UPSCALE
             result = 0
             preserve_style = False
             reinpaint = False
+            upscale = False
             pages = ['page-2']
             deleted_count = 0
 
@@ -1651,6 +1661,10 @@ class RunPipelineDialogTests(unittest.TestCase):
                 )
                 self.reinpaint_only = SimpleNamespace(
                     isChecked=lambda: self.reinpaint
+                )
+                self.upscale_first = SimpleNamespace(
+                    isEnabled=lambda: not self.reinpaint,
+                    isChecked=lambda: self.upscale,
                 )
 
             def exec_(self):
@@ -1673,13 +1687,14 @@ class RunPipelineDialogTests(unittest.TestCase):
             MainWindow.run_imgtrans(owner)
             self.assertEqual(
                 calls,
-                [{'continue_mode': True}],
+                [{'continue_mode': True, 'upscale_first': False}],
             )
 
             calls.clear()
             FakeDialog.result = FakeDialog.RUN
+            FakeDialog.upscale = True
             MainWindow.run_imgtrans(owner)
-            self.assertEqual(calls, [{'pages_to_process': ['page-2']}])
+            self.assertEqual(calls, [{'pages_to_process': ['page-2'], 'upscale_first': True}])
 
             calls.clear()
             FakeDialog.reinpaint = True
@@ -1695,11 +1710,11 @@ class RunPipelineDialogTests(unittest.TestCase):
             self.assertTrue(owner._run_imgtrans_wo_textstyle_update)
 
             calls.clear()
-            FakeDialog.result = FakeDialog.UPSCALE
+            FakeDialog.result = FakeDialog.CONTINUE
             MainWindow.run_imgtrans(owner)
-            owner._run_page_upscale.assert_called_once_with(['page-2'], skip_existing=True)
-            self.assertEqual(calls, [])
+            self.assertEqual(calls, [{'continue_mode': True, 'upscale_first': True}])
 
+            calls.clear()
             FakeDialog.result = 0
             MainWindow.run_imgtrans(owner)
             self.assertEqual(calls, [])
@@ -1723,13 +1738,14 @@ class RunPipelineDialogTests(unittest.TestCase):
         RunPipelineDialog._page_range_project_key = (
             'object', id(owner.imgtrans_proj)
         )
+        pcfg.run_pipeline_upscale_first = True
 
         MainWindow.quick_run_imgtrans(owner)
 
         self.assertFalse(owner._run_imgtrans_wo_textstyle_update)
         self.assertEqual(
             calls,
-            [{'pages_to_process': ['002.png', '003.png']}],
+            [{'pages_to_process': ['002.png', '003.png'], 'upscale_first': True}],
         )
 
     def test_quick_run_can_repaint_saved_page_range_only(self):
@@ -1958,6 +1974,7 @@ class RunPipelineDialogTests(unittest.TestCase):
             run_pipeline_mode='rendering',
             run_pipeline_range_start=2,
             run_pipeline_range_end=5,
+            run_pipeline_upscale_first=True,
             run_pipeline_reinpaint_only=True,
             render_without_text_style_update=True,
         )
@@ -1965,11 +1982,13 @@ class RunPipelineDialogTests(unittest.TestCase):
         self.assertEqual(restored.run_pipeline_mode, 'rendering')
         self.assertEqual(restored.run_pipeline_range_start, 2)
         self.assertEqual(restored.run_pipeline_range_end, 5)
+        self.assertTrue(restored.run_pipeline_upscale_first)
         self.assertTrue(restored.run_pipeline_reinpaint_only)
         self.assertTrue(restored.render_without_text_style_update)
 
-        invalid = ProgramConfig(run_pipeline_reinpaint_only='yes')
+        invalid = ProgramConfig(run_pipeline_reinpaint_only='yes', run_pipeline_upscale_first='yes')
         self.assertFalse(invalid.run_pipeline_reinpaint_only)
+        self.assertFalse(invalid.run_pipeline_upscale_first)
 
         pcfg.run_pipeline_mode = 'automation'
         dialog = RunPipelineDialog()
@@ -2262,12 +2281,21 @@ class RunPipelineDialogTests(unittest.TestCase):
             ),
             imgtrans_proj=project,
             st_manager=SimpleNamespace(updateTextBlkList=lambda: None),
+            _run_page_upscale=Mock(),
             module_manager=SimpleNamespace(
                 runImgtransPipeline=lambda *args, **kwargs: calls.append(
                     (args, kwargs)
                 )
             ),
         )
+
+        MainWindow.on_run_imgtrans(
+            owner, continue_mode=True, pages_to_process=['002.png', '003.png'], upscale_first=True,
+        )
+        owner._run_page_upscale.assert_called_once_with(
+            ['001.png', '003.png'], before_pipeline=True, continue_mode=True,
+        )
+        self.assertEqual(calls, [])
 
         MainWindow.on_run_imgtrans(
             owner,

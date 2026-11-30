@@ -18,7 +18,7 @@ Selected text-box grouping reuses the region merger and its geometry/label rules
 
 The batch pre-upscaling page-list synchronization fix, editable parent-folder input, inclusion of ignored pages during upscaling, error-only upscaling completion messages, and English/German text-format tooltips are original maintenance work in this fork and add no third-party code or dependencies.
 
-Selected-range upscaling in the Run dialog and its existing-file checks are original code in this fork and reuse the existing OpenCV upscaler.
+The Run pipeline's optional upscaling step and its existing-file checks are original code in this fork and reuse the existing OpenCV upscaler.
 
 Re-inpainting mask normalization, elliptical expansion, and residual-text repair are adapted from this fork's GPL-licensed 1.4-vibe implementation to the 1.5-vibe worker and project persistence paths. They use the existing OpenCV dependency and selected detector/inpainter modules; no new dependency or model is bundled.
 

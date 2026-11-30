@@ -352,14 +352,13 @@ class RunPipelineDialog(QDialog):
     """Choose and configure the pipeline action to run.
 
     >>> len({RunPipelineDialog.RUN, RunPipelineDialog.CONTINUE,
-    ...      RunPipelineDialog.RENDER, RunPipelineDialog.UPSCALE})
-    4
+    ...      RunPipelineDialog.RENDER})
+    3
     """
 
     RUN = 1
     CONTINUE = 2
     RENDER = 3
-    UPSCALE = 4
     translate_source_changed = Signal(str)
     translate_target_changed = Signal(str)
     module_selected = Signal(str, str)
@@ -494,9 +493,6 @@ class RunPipelineDialog(QDialog):
 
     def _finish_render(self, _checked: bool = False) -> None:
         self.done(self.RENDER)
-
-    def _finish_upscale(self, _checked: bool = False) -> None:
-        self.done(self.UPSCALE)
 
     def _save_config_on_finish(self, _result: int) -> None:
         save_config()
@@ -754,14 +750,19 @@ class RunPipelineDialog(QDialog):
         layout.addWidget(self.page_range_progress)
         self._refresh_progress()
 
-        self.upscale_button = QPushButton(self.tr('Upscale 2×'), section)
-        self.upscale_button.setObjectName('RunPipelineSecondaryButton')
-        self.upscale_button.setAutoDefault(False)
-        self.upscale_button.setToolTip(self.tr(
-            'Upscale the selected page range and skip pages already upscaled.'
-        ))
-        self.upscale_button.clicked.connect(self._finish_upscale)
-        layout.addWidget(self.upscale_button, 0, Qt.AlignmentFlag.AlignLeft)
+        self.upscale_first = self._add_checkbox_setting(
+            section,
+            layout,
+            'RunPipelineUpscaleFirst',
+            self.tr('Upscale 2× first'),
+            pcfg.run_pipeline_upscale_first,
+            pcfg,
+            'run_pipeline_upscale_first',
+            self.tr(
+                'Upscale pipeline pages before running the modules. Pages already '
+                'upscaled or with an existing upscaled copy are skipped during upscaling.'
+            ),
+        )
 
     def _add_checkbox_setting(
         self,
@@ -973,7 +974,7 @@ class RunPipelineDialog(QDialog):
         self.llm_ocr_settings.setVisible(module_name == LLM_OCR_KEY)
         self._fit_to_current_workflow()
 
-    def _build_inpainting_settings(self, section: QWidget, layout: QVBoxLayout):
+    def _build_inpainting_settings(self, section: QWidget, layout: QVBoxLayout) -> None:
         self.skip_simple_cases = self._add_checkbox_setting(
             section,
             layout,
@@ -1015,6 +1016,9 @@ class RunPipelineDialog(QDialog):
                 'not repeated.'
             ),
         )
+        # Re-inpainting uses saved masks in the current page dimensions.
+        self.upscale_first.setDisabled(self.reinpaint_only.isChecked())
+        self.reinpaint_only.toggled.connect(self.upscale_first.setDisabled)
         self.optimize_reinpaint_masks = self._add_checkbox_setting(
             section,
             layout,

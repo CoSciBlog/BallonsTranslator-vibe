@@ -574,6 +574,7 @@ class ProgramConfig(Config):
     run_pipeline_mode: str = 'pipeline'
     run_pipeline_range_start: int = 1
     run_pipeline_range_end: int = 0
+    run_pipeline_upscale_first: bool = False
     run_pipeline_reinpaint_only: bool = False
     render_without_text_style_update: bool = False
 
@@ -658,13 +659,9 @@ class ProgramConfig(Config):
                 self.main_window_maximized,
             )
             self.main_window_maximized = True
-        if type(self.run_pipeline_reinpaint_only) is not bool:
-            LOGGER.warning(
-                'Discard invalid run_pipeline_reinpaint_only config %r.',
-                self.run_pipeline_reinpaint_only,
-            )
-            self.run_pipeline_reinpaint_only = False
         for setting_name, default in (
+            ('run_pipeline_upscale_first', False),
+            ('run_pipeline_reinpaint_only', False),
             ('show_page_thumbnails', True),
             ('let_autolayout_fit_bubble_flag', True),
             ('let_autolayout_no_linebreak_flag', False),
