@@ -445,6 +445,7 @@ class MainWindow(mainwindow_cls):
     def setupThread(self):
         self.imsave_thread = ImgSaveThread()
         self._pending_project_upscale = None
+        self._active_project_upscale_identity = None
         self.imsave_thread.finished.connect(
             self._start_pending_project_upscale
         )
@@ -2443,8 +2444,11 @@ class MainWindow(mainwindow_cls):
     def run_project_upscale(self) -> None:
         self._run_page_upscale(list(self.imgtrans_proj.pages))
 
-    def _run_page_upscale(self, page_names: List[str]) -> None:
-        if self.imgtrans_proj.is_empty or not page_names:
+    def _run_page_upscale(
+        self, page_names: List[str], *, skip_existing: bool = False,
+    ) -> None:
+        project = self.imgtrans_proj
+        if project.is_empty or not page_names:
             create_info_dialog(
                 self.tr('Open a project before upscaling project images.')
             )
@@ -2453,6 +2457,8 @@ class MainWindow(mainwindow_cls):
             self.module_manager.pipelineBusy()
             or self.project_upscale_thread.isRunning()
             or self._pending_project_upscale is not None
+            or self._active_project_upscale_identity is not None
+            or self._batch_options is not None
         ):
             create_info_dialog(
                 self.tr(
@@ -2460,14 +2466,25 @@ class MainWindow(mainwindow_cls):
                 )
             )
             return
-        page_names = [
-            page_name
-            for page_name in page_names
-            if page_name in self.imgtrans_proj.pages
-        ]
-        message = self.tr(
-            'Upscale {count} page(s) to 2x and permanently replace the original image files?'
-        ).format(count=len(page_names))
+        page_names = [page_name for page_name in page_names if page_name in project.pages]
+        if skip_existing:
+            page_names = [
+                page_name for page_name in page_names
+                if not project.has_page_upscale_metadata(page_name)
+            ]
+            if not page_names:
+                create_info_dialog(self.tr('The selected pages are already upscaled.'))
+                return
+            message = self.tr(
+                'Upscale the selected pages to 2×? Pages already upscaled or with an '
+                'existing upscaled copy are skipped. The other original image files '
+                'are permanently replaced.'
+            )
+        else:
+            message = self.tr(
+                'Upscale {count} page(s) to 2x and permanently replace the original image files?'
+            ).format(count=len(page_names))
+        load_identity = project.load_identity
         answer = QMessageBox.question(
             self,
             self.tr('Replace Original Images'),
@@ -2475,30 +2492,35 @@ class MainWindow(mainwindow_cls):
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.No,
         )
-        if answer != QMessageBox.StandardButton.Yes:
+        if (
+            answer != QMessageBox.StandardButton.Yes
+            or load_identity is not self.imgtrans_proj.load_identity
+        ):
             return
 
         if self.canvas.projstate_unsaved or self.canvas.text_change_unsaved():
-            self.saveCurrentPage(
+            if not self.saveCurrentPage(
                 update_scene_text=True,
                 save_proj=True,
                 restore_interface=True,
-            )
+            ):
+                return
         if self.imsave_thread.isRunning():
             self._pending_project_upscale = (
-                self.imgtrans_proj.directory,
-                self.imgtrans_proj.load_identity,
+                project.directory,
+                load_identity,
                 page_names,
+                skip_existing,
             )
             return
-        self._start_project_upscale(page_names)
+        self._start_project_upscale(page_names, skip_existing=skip_existing)
 
     def _start_pending_project_upscale(self) -> None:
         pending = self._pending_project_upscale
         self._pending_project_upscale = None
         if pending is None:
             return
-        directory, load_identity, page_names = pending
+        directory, load_identity, page_names, skip_existing = pending
         if (
             directory != self.imgtrans_proj.directory
             or load_identity is not self.imgtrans_proj.load_identity
@@ -2507,13 +2529,18 @@ class MainWindow(mainwindow_cls):
                 'Cancelled pending upscaling because the active project changed.'
             )
             return
-        self._start_project_upscale(page_names)
+        self._start_project_upscale(page_names, skip_existing=skip_existing)
 
-    def _start_project_upscale(self, page_names: List[str]) -> None:
+    def _start_project_upscale(
+        self, page_names: List[str], *, skip_existing: bool = False,
+    ) -> None:
         if self.project_upscale_thread.run_upscale(
             self.imgtrans_proj.directory,
             page_names,
+            skip_existing=skip_existing,
         ):
+            if not self._batch_upscale_active:
+                self._active_project_upscale_identity = self.imgtrans_proj.load_identity
             self.project_upscale_progress.zero_progress()
             self.project_upscale_progress.show_fitted()
 
@@ -2575,7 +2602,12 @@ class MainWindow(mainwindow_cls):
             else:
                 QTimer.singleShot(0, self._run_current_batch_pipeline)
             return
+        load_identity = self._active_project_upscale_identity
+        self._active_project_upscale_identity = None
         try:
+            if load_identity is not self.imgtrans_proj.load_identity:
+                LOGGER.warning('Discarded staged upscaling because the active project changed.')
+                return
             if stopped:
                 LOGGER.info(
                     'Project image upscaling stopped; original images were not changed.'
@@ -2594,6 +2626,8 @@ class MainWindow(mainwindow_cls):
                 )
                 return
             if not replacements:
+                if self.project_upscale_thread.skip_existing:
+                    create_info_dialog(self.tr('The selected pages are already upscaled.'))
                 return
             project_path = self.imgtrans_proj.proj_path
             self.imgtrans_proj.replace_pages_with_upscaled_files(replacements)
@@ -3877,6 +3911,9 @@ class MainWindow(mainwindow_cls):
                     dialog.render_without_text_style_update.isChecked()
                 )
                 self.on_run_imgtrans(render_only=True)
+                return
+            if result == RunPipelineDialog.UPSCALE:
+                self._run_page_upscale(dialog.selected_pages(), skip_existing=True)
                 return
             if result != RunPipelineDialog.RUN:
                 return

@@ -826,6 +826,14 @@ class ProjImgTrans:
             False,
         ) is True
 
+    def has_page_upscale_metadata(self, page_name: str) -> bool:
+        """Return whether the project's saved metadata records an upscale."""
+        image_info = self._image_info.get(page_name, {})
+        factor = image_info.get('upscale_factor')
+        return image_info.get('upscaled') is True or (
+            isinstance(factor, (int, float)) and 2 <= factor < float('inf')
+        )
+
     def set_page_ignored(self, pagename: str, ignored: bool) -> None:
         """Set a page's persistent pipeline exclusion state.
 
@@ -1048,7 +1056,7 @@ class ProjImgTrans:
         for source_name, target_name in zip(replacement_names, target_names):
             if target_name != source_name and (
                 target_name in self.pages
-                or osp.exists(osp.join(self.directory, target_name))
+                or osp.lexists(osp.join(self.directory, target_name))
             ):
                 raise FileExistsError(
                     f'Upscaled page already exists: {target_name}'

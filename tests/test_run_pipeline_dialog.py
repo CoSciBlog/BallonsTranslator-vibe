@@ -969,6 +969,25 @@ class RunPipelineDialogTests(unittest.TestCase):
         self.assertEqual(dialog.result(), RunPipelineDialog.RUN)
         self.assertEqual(dialog.selected_pages(), ['025.png'])
 
+    def test_upscale_button_submits_the_selected_pipeline_range(self) -> None:
+        project = ProjImgTrans()
+        project.pages = {f'{index:03}.png': [] for index in range(1, 5)}
+        project._image_info = {page: {'finish_code': 0} for page in project.pages}
+        dialog = RunPipelineDialog(project=project)
+        self.addCleanup(dialog.deleteLater)
+        dialog.show()
+        dialog.workflow_selector.setCurrentIndex(1)
+        self.assertFalse(dialog.upscale_button.isVisible())
+        dialog.workflow_selector.setCurrentIndex(0)
+        self.assertTrue(dialog.upscale_button.isVisible())
+        dialog.range_start.setValue(2)
+        dialog.range_end.setValue(3)
+
+        QTest.mouseClick(dialog.upscale_button, Qt.MouseButton.LeftButton)
+
+        self.assertEqual(dialog.result(), RunPipelineDialog.UPSCALE)
+        self.assertEqual(dialog.selected_pages(), ['002.png', '003.png'])
+
     def test_page_range_enter_steps_and_bar_keep_endpoints_ordered(self) -> None:
         from ballontranslator.ui.page_range_progress import PageRangeProgressWidget
 
@@ -1594,6 +1613,7 @@ class RunPipelineDialogTests(unittest.TestCase):
             imgtrans_proj=SimpleNamespace(is_all_pages_no_text=True),
             on_run_imgtrans=lambda **kwargs: calls.append(kwargs),
             _request_reinpaint=lambda pages: calls.append({'reinpaint': pages}),
+            _run_page_upscale=Mock(),
             module_manager=SimpleNamespace(
                 translator_metadata=lambda: {},
                 module_selection_changed=FakeSignal(),
@@ -1610,6 +1630,7 @@ class RunPipelineDialogTests(unittest.TestCase):
             RUN = RunPipelineDialog.RUN
             CONTINUE = RunPipelineDialog.CONTINUE
             RENDER = RunPipelineDialog.RENDER
+            UPSCALE = RunPipelineDialog.UPSCALE
             result = 0
             preserve_style = False
             reinpaint = False
@@ -1674,10 +1695,15 @@ class RunPipelineDialogTests(unittest.TestCase):
             self.assertTrue(owner._run_imgtrans_wo_textstyle_update)
 
             calls.clear()
+            FakeDialog.result = FakeDialog.UPSCALE
+            MainWindow.run_imgtrans(owner)
+            owner._run_page_upscale.assert_called_once_with(['page-2'], skip_existing=True)
+            self.assertEqual(calls, [])
+
             FakeDialog.result = 0
             MainWindow.run_imgtrans(owner)
             self.assertEqual(calls, [])
-            self.assertEqual(FakeDialog.deleted_count, 5)
+            self.assertEqual(FakeDialog.deleted_count, 6)
 
     def test_quick_run_dispatches_last_saved_page_range_without_dialog(self):
         calls = []

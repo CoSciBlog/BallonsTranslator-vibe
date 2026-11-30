@@ -72,10 +72,33 @@ def stage_upscaled_pages(
     page_names: List[str],
     *,
     factor: int = 2,
+    skip_existing: bool = False,
     progress_callback: Optional[Callable[[int, int], None]] = None,
     stop_requested: Optional[Callable[[], bool]] = None,
 ) -> Tuple[List[Dict], List[Tuple[str, str]], bool, str]:
-    """Generate every replacement before any original image is touched."""
+    """Generate replacements without touching the originals.
+
+    >>> with tempfile.TemporaryDirectory() as directory:
+    ...     with open(osp.join(directory, '001_x2.png'), 'wb'):
+    ...         pass
+    ...     stage_upscaled_pages(directory, ['001_x2.png'], skip_existing=True)
+    ([], [], False, '')
+    """
+    already_upscaled = set()
+    if skip_existing:
+        with os.scandir(directory) as entries:
+            for entry in entries:
+                stem, extension = osp.splitext(entry.name)
+                match = _UPSCALE_SUFFIX_RE.search(stem)
+                if (
+                    match is not None
+                    and int(match.group('current') or match.group('legacy')) >= 2
+                    and extension.lower() in IMG_EXT
+                    and (entry.is_file(follow_symlinks=False) or entry.is_symlink())
+                ):
+                    already_upscaled.add(osp.normcase(entry.name))
+                    already_upscaled.add(osp.normcase(stem[:match.start()] + extension))
+
     staging_dir = tempfile.mkdtemp(prefix='.upscale_staging_', dir=directory)
     replacements: List[Dict] = []
     failures: List[Tuple[str, str]] = []
@@ -86,6 +109,8 @@ def stage_upscaled_pages(
             shutil.rmtree(staging_dir, ignore_errors=True)
             return [], failures, True, ''
         try:
+            if already_upscaled and osp.normcase(page_name) in already_upscaled:
+                continue
             extension = osp.splitext(page_name)[1].lower()
             if extension not in IMG_EXT:
                 raise ValueError(f'Unsupported image extension: {extension}')
@@ -118,7 +143,7 @@ def stage_upscaled_pages(
     if stop_requested is not None and stop_requested():
         shutil.rmtree(staging_dir, ignore_errors=True)
         return [], failures, True, ''
-    if failures:
+    if failures or not replacements:
         shutil.rmtree(staging_dir, ignore_errors=True)
         return [], failures, False, ''
     return replacements, failures, False, staging_dir

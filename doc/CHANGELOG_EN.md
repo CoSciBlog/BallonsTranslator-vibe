@@ -1,5 +1,8 @@
 # Changelogs
 
+### 2026-11-30 — 1.5.23+vibe.83
+- Added **Upscale 2×** to the Run dialog for the selected page range. Pages already upscaled or with an existing upscaled copy are skipped.
+
 ### 2026-11-25 — 1.5.23+vibe.82
 - Fixed **Remove translation line breaks** for repeated translations: replacing a block translation now invalidates stale rich-text paragraphs so they cannot restore old line breaks when the page is rebuilt. This also covers staged Google/DeepL drafts and LLM refinement.
 

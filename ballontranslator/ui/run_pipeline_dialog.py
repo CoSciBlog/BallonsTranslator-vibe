@@ -351,13 +351,15 @@ class GlossaryPathEdit(QLineEdit):
 class RunPipelineDialog(QDialog):
     """Choose and configure the pipeline action to run.
 
-    >>> len({RunPipelineDialog.RUN, RunPipelineDialog.CONTINUE, RunPipelineDialog.RENDER})
-    3
+    >>> len({RunPipelineDialog.RUN, RunPipelineDialog.CONTINUE,
+    ...      RunPipelineDialog.RENDER, RunPipelineDialog.UPSCALE})
+    4
     """
 
     RUN = 1
     CONTINUE = 2
     RENDER = 3
+    UPSCALE = 4
     translate_source_changed = Signal(str)
     translate_target_changed = Signal(str)
     module_selected = Signal(str, str)
@@ -492,6 +494,9 @@ class RunPipelineDialog(QDialog):
 
     def _finish_render(self, _checked: bool = False) -> None:
         self.done(self.RENDER)
+
+    def _finish_upscale(self, _checked: bool = False) -> None:
+        self.done(self.UPSCALE)
 
     def _save_config_on_finish(self, _result: int) -> None:
         save_config()
@@ -732,7 +737,7 @@ class RunPipelineDialog(QDialog):
             )
         return page
 
-    def _build_general_settings(self, section: QWidget, layout: QVBoxLayout):
+    def _build_general_settings(self, section: QWidget, layout: QVBoxLayout) -> None:
         start, end = type(self)._stored_page_range(self.project)
         self.page_range_progress = PageRangeProgressWidget(
             self._project_page_names(),
@@ -748,6 +753,15 @@ class RunPipelineDialog(QDialog):
         )
         layout.addWidget(self.page_range_progress)
         self._refresh_progress()
+
+        self.upscale_button = QPushButton(self.tr('Upscale 2×'), section)
+        self.upscale_button.setObjectName('RunPipelineSecondaryButton')
+        self.upscale_button.setAutoDefault(False)
+        self.upscale_button.setToolTip(self.tr(
+            'Upscale the selected page range and skip pages already upscaled.'
+        ))
+        self.upscale_button.clicked.connect(self._finish_upscale)
+        layout.addWidget(self.upscale_button, 0, Qt.AlignmentFlag.AlignLeft)
 
     def _add_checkbox_setting(
         self,
@@ -1678,7 +1692,7 @@ class RunPipelineDialog(QDialog):
         pages = getattr(self.project, 'pages', None)
         return list(pages) if pages is not None else []
 
-    def selected_pages(self):
+    def selected_pages(self) -> List[str]:
         pages = self._project_page_names()
         if not pages:
             return []

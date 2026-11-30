@@ -5,12 +5,13 @@ import shutil
 import tempfile
 import unittest
 from pathlib import Path
-from types import SimpleNamespace
+from types import MethodType, SimpleNamespace
 from unittest.mock import Mock, patch
 
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 
-from qtpy.QtWidgets import QApplication
+from qtpy.QtTest import QSignalSpy
+from qtpy.QtWidgets import QApplication, QMessageBox
 
 import numpy as np
 
@@ -30,6 +31,7 @@ from ballontranslator.utils.upscale import (
     upscaled_page_name,
 )
 from ballontranslator.ui.mainwindow import MainWindow, PageListView
+from ballontranslator.ui.io_thread import ProjectUpscaleThread
 
 
 class _UpscaleWindow(SimpleNamespace):
@@ -438,6 +440,62 @@ class ProjectUpscaleTest(unittest.TestCase):
         MainWindow.run_project_upscale(owner)
 
         self.assertEqual(selected, [['001.png', '002.png']])
+
+    def test_selected_upscale_skips_saved_metadata_and_existing_copies(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            source = np.full((3, 4, 3), 90, dtype=np.uint8)
+            existing_pages = (
+                '002.png', '003.png', '003_x2.png', '004_upscaled_2x.png',
+                '005.png', '006.png', '006_upscaled_4x.png',
+            )
+            for name in ('001.png', *existing_pages):
+                imwrite(osp.join(directory, name), source, ext='.png')
+            original_bytes = {
+                name: Path(directory, name).read_bytes() for name in existing_pages
+            }
+            project = ProjImgTrans()
+            project.load(directory)
+            project._image_info['002.png']['upscale_factor'] = 2
+            project.save()
+            worker = ProjectUpscaleThread()
+            owner = SimpleNamespace(
+                imgtrans_proj=project,
+                module_manager=Mock(pipelineBusy=Mock(return_value=False)),
+                canvas=Mock(projstate_unsaved=False, text_change_unsaved=Mock(return_value=False)),
+                imsave_thread=Mock(isRunning=Mock(return_value=False)),
+                project_upscale_thread=worker,
+                project_upscale_progress=Mock(),
+                openJsonProj=Mock(side_effect=project.load_from_json),
+                _pending_project_upscale=None, _active_project_upscale_identity=None,
+                _batch_options=None, _batch_upscale_active=False,
+                tr=str,
+            )
+            owner._start_project_upscale = MethodType(MainWindow._start_project_upscale, owner)
+            completed = QSignalSpy(worker.upscale_finished)
+            with patch.object(QMessageBox, 'question', return_value=QMessageBox.StandardButton.Yes):
+                MainWindow._run_page_upscale(
+                    owner, ['001.png', '002.png', '003.png', '004_upscaled_2x.png', '006.png'],
+                    skip_existing=True,
+                )
+            self.assertTrue(worker.wait(5000))
+            self.assertEqual(len(completed), 1)
+            replacements, failures, stopped, staging_dir = completed[0]
+            self.addCleanup(shutil.rmtree, staging_dir, True)
+            self.assertFalse(failures)
+            self.assertFalse(stopped)
+            self.assertEqual([item['target_name'] for item in replacements], ['001_x2.png'])
+
+            MainWindow.on_project_upscale_finished(owner, *completed[0])
+
+            self.assertFalse(Path(directory, '001.png').exists())
+            self.assertEqual(imread(osp.join(directory, '001_x2.png')).shape[:2], (6, 8))
+            self.assertEqual(set(project.pages), {'001_x2.png', *existing_pages})
+            for name, contents in original_bytes.items():
+                self.assertEqual(Path(directory, name).read_bytes(), contents)
+            self.assertEqual(
+                stage_upscaled_pages(directory, ['001_x2.png', '003.png'], skip_existing=True),
+                ([], [], False, ''),
+            )
 
     def test_upscale_image_is_exactly_twice_the_source_size(self):
         source = np.zeros((3, 5, 4), dtype=np.uint8)

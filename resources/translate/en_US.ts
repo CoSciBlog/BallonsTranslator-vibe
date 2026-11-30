@@ -3927,6 +3927,14 @@ Safety backup: {path}</translation>
             <translation>Upscale {count} page(s) to 2x and permanently replace the original image files?</translation>
         </message>
         <message>
+            <source>Upscale the selected pages to 2×? Pages already upscaled or with an existing upscaled copy are skipped. The other original image files are permanently replaced.</source>
+            <translation>Upscale the selected pages to 2×? Pages already upscaled or with an existing upscaled copy are skipped. The other original image files are permanently replaced.</translation>
+        </message>
+        <message>
+            <source>The selected pages are already upscaled.</source>
+            <translation>The selected pages are already upscaled.</translation>
+        </message>
+        <message>
             <location filename="../../ballontranslator/ui/mainwindow.py" line="2466" />
             <source>Replace Original Images</source>
             <translation>Replace Original Images</translation>
@@ -7507,6 +7515,14 @@ Then restart Photoshop. Explorer will now open the source file and destination l
     </context>
     <context>
         <name>RunPipelineDialog</name>
+        <message>
+            <source>Upscale 2×</source>
+            <translation>Upscale 2×</translation>
+        </message>
+        <message>
+            <source>Upscale the selected page range and skip pages already upscaled.</source>
+            <translation>Upscale the selected page range and skip pages already upscaled.</translation>
+        </message>
         <message>
             <location filename="../../ballontranslator/ui/run_pipeline_dialog.py" line="1008" />
             <source>Optimize masks during re-inpainting</source>

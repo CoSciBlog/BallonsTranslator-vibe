@@ -346,13 +346,17 @@ class ProjectUpscaleThread(ThreadBase):
         super().__init__(parent)
         self.directory = ''
         self.page_names = []
+        self.skip_existing = False
         self._stop_requested = False
 
-    def run_upscale(self, directory: str, page_names: list[str]) -> bool:
+    def run_upscale(
+        self, directory: str, page_names: list[str], *, skip_existing: bool = False,
+    ) -> bool:
         if self.isRunning():
             return False
         self.directory = directory
         self.page_names = list(page_names)
+        self.skip_existing = skip_existing
         self._stop_requested = False
         self.job = self._run_upscale
         self.start()
@@ -367,6 +371,7 @@ class ProjectUpscaleThread(ThreadBase):
                 stage_upscaled_pages(
                     self.directory,
                     self.page_names,
+                    skip_existing=self.skip_existing,
                     progress_callback=self.progress_changed.emit,
                     stop_requested=lambda: self._stop_requested,
                 )
