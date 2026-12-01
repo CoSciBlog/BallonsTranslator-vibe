@@ -30,7 +30,7 @@ def project(tmp_path, monkeypatch):
     return project
 
 
-def test_conversion_uses_both_formats_and_keeps_recoverable_originals(project):
+def test_conversion_uses_both_formats_and_removes_only_its_backup(project):
     directory = Path(project.directory)
     mask = np.zeros((24, 32), np.uint8)
     mask[2:15, 8:16] = 87
@@ -47,14 +47,17 @@ def test_conversion_uses_both_formats_and_keeps_recoverable_originals(project):
     source = (directory / 'page.png').read_bytes()
     note = directory / 'result' / 'note.txt'
     note.write_text('note', encoding='utf-8')
+    previous_backup = directory / '.image_format_backup_previous'
+    previous_backup.mkdir()
+    (previous_backup / 'page.png').write_bytes(originals[directory / 'result' / 'page.png'])
 
     project.load(project.directory)
     assert all(path.read_bytes() == data for path, data in originals.items())
     assert project.match_generated_image_formats() == []
 
-    backup = next(directory.glob('.image_format_backup_*'))
     assert all(not path.exists() for path in files)
-    assert all((backup / path.relative_to(directory)).read_bytes() == data for path, data in originals.items())
+    assert list(directory.glob('.image_format_backup_*')) == [previous_backup]
+    assert (previous_backup / 'page.png').read_bytes() == originals[directory / 'result' / 'page.png']
     assert (directory / 'page.png').read_bytes() == source
     assert note.read_text(encoding='utf-8') == 'note'
     np.testing.assert_array_equal(project.load_mask_by_imgname('page.png'), mask)
@@ -64,11 +67,11 @@ def test_conversion_uses_both_formats_and_keeps_recoverable_originals(project):
     saved = target.stat().st_mtime_ns
     assert project.match_generated_image_formats() == []
     assert target.stat().st_mtime_ns == saved
-    assert list(directory.glob('.image_format_backup_*')) == [backup]
+    assert list(directory.glob('.image_format_backup_*')) == [previous_backup]
 
 
 @pytest.mark.parametrize('preferred_is_newest', [True, False])
-def test_newest_version_wins_and_older_versions_are_archived(project, preferred_is_newest):
+def test_newest_version_wins_and_older_variants_leave_the_active_folder(project, preferred_is_newest):
     directory = Path(project.mask_dir())
     preferred = directory / 'page.webp'
     legacy = directory / 'page.png'
@@ -80,22 +83,18 @@ def test_newest_version_wins_and_older_versions_are_archived(project, preferred_
     timestamp = 200 if preferred_is_newest else 90
     os.utime(preferred, (timestamp, timestamp))
     preferred_bytes = preferred.read_bytes()
-    legacy_bytes = legacy.read_bytes()
 
     assert project.match_generated_image_formats() == []
 
-    backup = next(Path(project.directory).glob('.image_format_backup_*')) / 'mask'
     assert not legacy.exists()
-    assert (backup / legacy.name).read_bytes() == legacy_bytes
+    assert not list(Path(project.directory).glob('.image_format_backup_*'))
     if preferred_is_newest:
         assert preferred.read_bytes() == preferred_bytes
-        assert not (backup / preferred.name).exists()
     else:
-        assert (backup / preferred.name).read_bytes() == preferred_bytes
         np.testing.assert_array_equal(project.load_mask_by_imgname('page.png'), alternative)
 
 
-@pytest.mark.parametrize('failure', ['encode', 'install'])
+@pytest.mark.parametrize('failure', ['encode', 'install', 'restore'])
 def test_conversion_failure_preserves_both_old_versions(project, monkeypatch, failure):
     directory = Path(project.mask_dir())
     source, target = directory / 'page.png', directory / 'page.webp'
@@ -113,13 +112,21 @@ def test_conversion_failure_preserves_both_old_versions(project, monkeypatch, fa
         def fail_install(old, new):
             if Path(new) == target and Path(old).parent.name.startswith('.format_staging_'):
                 raise OSError('install failed')
+            if failure == 'restore' and Path(new) == source and Path(old).parent.parent.name.startswith('.image_format_backup_'):
+                raise OSError('restore failed')
             replace(old, new)
 
         monkeypatch.setattr(project_image_formats.os, 'replace', fail_install)
 
     assert len(project.match_generated_image_formats()) == 1
-    assert all(path.read_bytes() == contents for path, contents in before.items())
-    assert set(directory.iterdir()) == {source, target}
+    assert target.read_bytes() == before[target]
+    if failure == 'restore':
+        backup = next(Path(project.directory).glob('.image_format_backup_*'))
+        assert not source.exists()
+        assert (backup / 'mask' / source.name).read_bytes() == before[source]
+    else:
+        assert source.read_bytes() == before[source]
+        assert set(directory.iterdir()) == {source, target}
 
 
 class _ProjectOpenWindow(QWidget):
@@ -166,6 +173,7 @@ def test_open_converts_before_updating_the_page_list(project, monkeypatch, from_
     def update_pages():
         assert not source.exists()
         assert source.with_suffix('.webp').is_file()
+        assert not list(Path(project.directory).glob('.image_format_backup_*'))
 
     window.updatePageList = Mock(side_effect=update_pages)
     try:

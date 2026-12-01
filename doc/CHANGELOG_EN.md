@@ -1,5 +1,8 @@
 # Changelogs
 
+### 2026-12-01 — 1.5.23+vibe.89
+- Project image format conversion removes the temporary backup it creates after a successful run. Failed conversions retain their backups for recovery.
+
 ### 2026-12-01 — 1.5.23+vibe.88
 - Opening a project converts existing mask, inpainted, and result images to the configured formats. The newest version stays active and replaced files are retained in a project-local backup.
 

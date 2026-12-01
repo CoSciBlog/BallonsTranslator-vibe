@@ -22,7 +22,7 @@ The Run pipeline's optional upscaling step and its existing-file checks are orig
 
 The WebP image defaults and lossless WebP masks use the existing OpenCV image encoder.
 
-Project image format migration reuses the existing Pillow and OpenCV image codecs.
+Project image format migration reuses the existing Pillow and OpenCV image codecs. Temporary rollback backups use Python's standard filesystem utilities.
 
 Result export for ignored pages reuses the existing image encoder and background save worker.
 

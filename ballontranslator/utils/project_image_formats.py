@@ -83,7 +83,7 @@ def migrate_generated_images(
 
     Each tuple describes a folder, target extension, quality, and grayscale
     decoding flag. The latest variant wins, with ties preferring the target
-    suffix. Replaced files are retained in a project-local backup.
+    suffix. The project-local rollback backup is removed after a successful run.
 
     >>> with tempfile.TemporaryDirectory() as directory:
     ...     migrate_generated_images(directory, ((str(Path(directory, 'result')), '.webp', 88, False),))
@@ -124,5 +124,14 @@ def migrate_generated_images(
                 failures.append(f'{folder.name}/{stem}: {error}')
 
     if backup_dir is not None:
-        LOGGER.info('Original project images from format conversion are retained in %s.', backup_dir)
+        if not failures:
+            try:
+                # Only remove the directory allocated by this conversion.
+                if backup_dir.resolve(strict=True) != backup_dir or backup_dir.parent != root:
+                    raise OSError(f'Unexpected image format backup path: {backup_dir}')
+                shutil.rmtree(backup_dir)
+            except OSError as error:
+                failures.append(f'{backup_dir.name}: {error}')
+        if failures:
+            LOGGER.warning('Project image format backup retained at %s.', backup_dir)
     return failures
