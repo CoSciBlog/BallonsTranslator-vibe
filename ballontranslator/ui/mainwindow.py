@@ -2567,31 +2567,25 @@ class MainWindow(mainwindow_cls):
             if not page_names:
                 self.on_run_imgtrans(continue_mode=continue_mode, pages_to_process=pipeline_pages)
                 return
-            message = self.tr(
-                'Upscale pipeline pages to 2× before processing? Pages already upscaled '
-                'or with an existing upscaled copy are skipped during upscaling. '
-                'Upscaling permanently replaces the original image files it processes.'
-            )
-        else:
-            message = self.tr(
-                'Upscale {count} page(s) to 2x and permanently replace the original image files?'
-            ).format(count=len(page_names))
         request = _ProjectUpscaleRequest(
             project.directory, project.load_identity, page_names, pipeline_pages, continue_mode,
         )
-        answer = QMessageBox.question(
-            self,
-            self.tr('Replace Original Images'),
-            message,
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
-        )
-        if (
-            answer != QMessageBox.StandardButton.Yes
-            or request.directory != self.imgtrans_proj.directory
-            or request.load_identity is not self.imgtrans_proj.load_identity
-        ):
-            return
+        if pipeline_pages is None:
+            answer = QMessageBox.question(
+                self,
+                self.tr('Replace Original Images'),
+                self.tr(
+                    'Upscale {count} page(s) to 2x and permanently replace the original image files?'
+                ).format(count=len(page_names)),
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+            if (
+                answer != QMessageBox.StandardButton.Yes
+                or request.directory != self.imgtrans_proj.directory
+                or request.load_identity is not self.imgtrans_proj.load_identity
+            ):
+                return
 
         if self.canvas.projstate_unsaved or self.canvas.text_change_unsaved():
             if not self.saveCurrentPage(

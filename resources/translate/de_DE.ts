@@ -3969,10 +3969,6 @@ Once you provide the prompt, I will generate the image.  Then, when you want me 
         <translation>{count} Seite(n) auf 2× hochskalieren und die Originalbilddateien dauerhaft ersetzen?</translation>
     </message>
     <message>
-        <source>Upscale pipeline pages to 2× before processing? Pages already upscaled or with an existing upscaled copy are skipped during upscaling. Upscaling permanently replaces the original image files it processes.</source>
-        <translation>Seiten vor dem Pipeline-Lauf auf 2× hochskalieren? Bereits hochskalierte Seiten und Seiten mit einer vorhandenen hochskalierten Kopie überspringen diesen Schritt. Die Hochskalierung ersetzt die übrigen Originalbilder dauerhaft.</translation>
-    </message>
-    <message>
         <location filename="../../ballontranslator/ui/mainwindow.py" line="2466"/>
         <source>Replace Original Images</source>
         <translation>Originalbilder ersetzen</translation>
@@ -7544,8 +7540,8 @@ Starten Sie dann Photoshop neu. Der Explorer öffnet nun die Quelldatei und den 
         <translation>Zuerst 2× hochskalieren</translation>
     </message>
     <message>
-        <source>Upscale pipeline pages before running the modules. Pages already upscaled or with an existing upscaled copy are skipped during upscaling.</source>
-        <translation>Seiten vor dem Start der Module hochskalieren. Bereits hochskalierte Seiten und Seiten mit einer vorhandenen hochskalierten Kopie überspringen diesen Schritt.</translation>
+        <source>Upscale pipeline pages to 2× before running the modules. Pages already upscaled or with an existing upscaled copy are skipped during upscaling. Upscaling permanently replaces the original image files it processes.</source>
+        <translation>Seiten vor dem Start der Module auf 2× hochskalieren. Bereits hochskalierte Seiten und Seiten mit einer vorhandenen hochskalierten Kopie werden beim Hochskalieren übersprungen. Die Hochskalierung ersetzt die verarbeiteten Originalbilddateien dauerhaft.</translation>
     </message>
     <message>
         <location filename="../../ballontranslator/ui/run_pipeline_dialog.py" line="1008"/>

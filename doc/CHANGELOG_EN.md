@@ -1,5 +1,8 @@
 # Changelogs
 
+### 2026-12-01 — 1.5.23+vibe.90
+- The pipeline starts directly with **Upscale 2× first** enabled. The checkbox tooltip explains that upscaling permanently replaces the original image files it processes.
+
 ### 2026-12-01 — 1.5.23+vibe.89
 - Project image format conversion removes the temporary backup it creates after a successful run. Failed conversions retain their backups for recovery.
 

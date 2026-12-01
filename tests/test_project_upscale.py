@@ -492,12 +492,14 @@ class ProjectUpscaleTest(unittest.TestCase):
             owner.on_run_imgtrans = MethodType(MainWindow.on_run_imgtrans, owner)
             completed = QSignalSpy(worker.upscale_finished)
             selected = ['001.png', '002.png', '003.png', '004_upscaled_2x.png', '006.png', '006_upscaled_4x.png']
-            with patch.object(QMessageBox, 'question', return_value=QMessageBox.StandardButton.No):
-                owner.on_run_imgtrans(pages_to_process=selected, upscale_first=True)
+            with patch.object(QMessageBox, 'question', return_value=QMessageBox.StandardButton.No) as confirm:
+                MainWindow.run_project_upscale(owner)
+            confirm.assert_called_once()
             self.assertIsNone(owner._pending_project_upscale)
 
-            with patch.object(QMessageBox, 'question', return_value=QMessageBox.StandardButton.Yes):
+            with patch.object(QMessageBox, 'question', return_value=QMessageBox.StandardButton.No) as confirm:
                 owner.on_run_imgtrans(pages_to_process=selected, upscale_first=True)
+            confirm.assert_not_called()
             self.assertEqual(len(completed), 0)
             owner.module_manager.runImgtransPipeline.assert_not_called()
             owner.imsave_thread.isRunning.return_value = False
@@ -527,8 +529,9 @@ class ProjectUpscaleTest(unittest.TestCase):
             for name, contents in original_bytes.items():
                 self.assertEqual(Path(directory, name).read_bytes(), contents)
             owner.module_manager.runImgtransPipeline.reset_mock()
-            with patch.object(QMessageBox, 'question', return_value=QMessageBox.StandardButton.Yes):
+            with patch.object(QMessageBox, 'question', return_value=QMessageBox.StandardButton.No) as confirm:
                 owner.on_run_imgtrans(pages_to_process=['001_x2.png', '003.png'], upscale_first=True)
+            confirm.assert_not_called()
             self.assertTrue(worker.wait(5000))
             self.assertEqual(list(completed[1]), [[], [], False, ''])
             with patch.object(MainWindow, '_begin_pipeline_history'), patch.object(pcfg.module, 'enable_detect', True):

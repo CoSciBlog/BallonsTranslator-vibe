@@ -983,6 +983,7 @@ class RunPipelineDialogTests(unittest.TestCase):
         self.assertFalse(dialog.upscale_first.isVisible())
         dialog.workflow_selector.setCurrentIndex(0)
         self.assertTrue(dialog.upscale_first.isVisible())
+        self.assertIn('permanently replaces the original image files', dialog.upscale_first.toolTip())
         dialog.range_start.setValue(2)
         dialog.range_end.setValue(3)
 

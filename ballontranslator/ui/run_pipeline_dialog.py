@@ -759,8 +759,9 @@ class RunPipelineDialog(QDialog):
             pcfg,
             'run_pipeline_upscale_first',
             self.tr(
-                'Upscale pipeline pages before running the modules. Pages already '
-                'upscaled or with an existing upscaled copy are skipped during upscaling.'
+                'Upscale pipeline pages to 2× before running the modules. Pages already '
+                'upscaled or with an existing upscaled copy are skipped during upscaling. '
+                'Upscaling permanently replaces the original image files it processes.'
             ),
         )
 

@@ -18,7 +18,7 @@ Selected text-box grouping reuses the region merger and its geometry/label rules
 
 The batch pre-upscaling page-list synchronization fix, editable parent-folder input, inclusion of ignored pages during upscaling, error-only upscaling completion messages, and English/German text-format tooltips are original maintenance work in this fork and add no third-party code or dependencies.
 
-The Run pipeline's optional upscaling step and its existing-file checks are original code in this fork and reuse the existing OpenCV upscaler.
+The Run pipeline's optional upscaling step reuses the existing OpenCV upscaler. The pipeline integration, existing-file checks, and replacement warning in the checkbox tooltip are original work in this fork.
 
 The WebP image defaults and lossless WebP masks use the existing OpenCV image encoder.
 

@@ -3939,10 +3939,6 @@ Safety backup: {path}</translation>
             <translation>Upscale {count} page(s) to 2x and permanently replace the original image files?</translation>
         </message>
         <message>
-            <source>Upscale pipeline pages to 2× before processing? Pages already upscaled or with an existing upscaled copy are skipped during upscaling. Upscaling permanently replaces the original image files it processes.</source>
-            <translation>Upscale pipeline pages to 2× before processing? Pages already upscaled or with an existing upscaled copy are skipped during upscaling. Upscaling permanently replaces the original image files it processes.</translation>
-        </message>
-        <message>
             <location filename="../../ballontranslator/ui/mainwindow.py" line="2466" />
             <source>Replace Original Images</source>
             <translation>Replace Original Images</translation>
@@ -7499,8 +7495,8 @@ Then restart Photoshop. Explorer will now open the source file and destination l
             <translation>Upscale 2× first</translation>
         </message>
         <message>
-            <source>Upscale pipeline pages before running the modules. Pages already upscaled or with an existing upscaled copy are skipped during upscaling.</source>
-            <translation>Upscale pipeline pages before running the modules. Pages already upscaled or with an existing upscaled copy are skipped during upscaling.</translation>
+            <source>Upscale pipeline pages to 2× before running the modules. Pages already upscaled or with an existing upscaled copy are skipped during upscaling. Upscaling permanently replaces the original image files it processes.</source>
+            <translation>Upscale pipeline pages to 2× before running the modules. Pages already upscaled or with an existing upscaled copy are skipped during upscaling. Upscaling permanently replaces the original image files it processes.</translation>
         </message>
         <message>
             <location filename="../../ballontranslator/ui/run_pipeline_dialog.py" line="1008" />
