@@ -3868,6 +3868,18 @@ Once you provide the prompt, I will generate the image.  Then, when you want me 
         <translation>Fehler beim Laden des Projekts von</translation>
     </message>
     <message>
+        <source>Converting project images...</source>
+        <translation>Projektbilder werden konvertiert…</translation>
+    </message>
+    <message>
+        <source>Wait for active processing to finish before opening a project.</source>
+        <translation>Bitte warten Sie mit dem Öffnen des Projekts, bis die laufende Verarbeitung abgeschlossen ist.</translation>
+    </message>
+    <message>
+        <source>Some project images could not be converted.</source>
+        <translation>Einige Projektbilder konnten nicht konvertiert werden.</translation>
+    </message>
+    <message>
         <location filename="../../ballontranslator/ui/mainwindow.py" line="1340"/>
         <source>Restart to apply changes?
 </source>

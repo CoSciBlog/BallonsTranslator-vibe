@@ -75,6 +75,8 @@ from .io_thread import (
     ImportDocThread,
     PageResetThread,
     PageThumbnailLoader,
+    ProjectImageFormatProgress,
+    ProjectImageFormatThread,
     ProjectUpscaleThread,
 )
 from .update_thread import UpdateCheckThread
@@ -1133,13 +1135,13 @@ class MainWindow(mainwindow_cls):
     def set_display_lang(self, lang: str):
         self.retranslateUI()
 
-    def OpenProj(self, proj_path: str):
+    def OpenProj(self, proj_path: str) -> None:
         if osp.isdir(proj_path):
-            self.openDir(proj_path)
+            opened = self.openDir(proj_path)
         else:
-            self.openJsonProj(proj_path)
+            opened = self.openJsonProj(proj_path)
         
-        if pcfg.let_textstyle_indep_flag and not shared.HEADLESS:
+        if opened and pcfg.let_textstyle_indep_flag and not shared.HEADLESS:
             self.load_textstyle_from_proj_dir(from_proj=True)
 
     def load_textstyle_from_proj_dir(self, from_proj=False):
@@ -1174,14 +1176,19 @@ class MainWindow(mainwindow_cls):
         entries = registry.entries(only_custom, pcfg.excluded_fonts)
         self.textPanel.formatpanel.update_font_entries(entries)
 
-    def openDir(self, directory: str):
+    def openDir(self, directory: str) -> bool:
+        if self.opening_dir:
+            return False
         try:
-            self._dismiss_translation_benchmark_preview()
             self.opening_dir = True
+            if not self._prepare_project_open():
+                return False
+            self._dismiss_translation_benchmark_preview()
             # 在加载项目前检查并生成TIF文件的预览图
             self.generate_tif_thumbnails(directory)
             # 重新加载项目，此时应该只加载预览图
             self.imgtrans_proj.load(directory)
+            self._match_project_image_formats()
             self.st_manager.clearSceneTextitems(
                 SceneTextReplacementReason.PROJECT_RELOAD
             )
@@ -1197,11 +1204,12 @@ class MainWindow(mainwindow_cls):
                 self.pipeline_history_window.set_directory(
                     self.imgtrans_proj.directory
                 )
-            self.opening_dir = False
         except Exception as e:
-            self.opening_dir = False
             create_error_dialog(e, self.tr('Failed to load project ') + directory)
-            return
+            return False
+        finally:
+            self.opening_dir = False
+        return True
 
     def generate_tif_thumbnails(self, directory: str):
         """
@@ -1231,11 +1239,17 @@ class MainWindow(mainwindow_cls):
             self.leftBar.updateRecentProjList(directory)
             self.OpenProj(directory)
 
-    def openJsonProj(self, json_path: str) -> bool:
+    def openJsonProj(self, json_path: str, *, match_image_formats: bool = True) -> bool:
+        if self.opening_dir:
+            return False
         try:
-            self._dismiss_translation_benchmark_preview()
             self.opening_dir = True
+            if match_image_formats and not self._prepare_project_open():
+                return False
+            self._dismiss_translation_benchmark_preview()
             self.imgtrans_proj.load_from_json(json_path)
+            if match_image_formats:
+                self._match_project_image_formats()
             self.st_manager.clearSceneTextitems(
                 SceneTextReplacementReason.PROJECT_RELOAD
             )
@@ -1254,12 +1268,50 @@ class MainWindow(mainwindow_cls):
                 self.pipeline_history_window.set_directory(
                     self.imgtrans_proj.directory
                 )
-            self.opening_dir = False
         except Exception as e:
-            self.opening_dir = False
             create_error_dialog(e, self.tr('Failed to load project from') + json_path)
             return False
+        finally:
+            self.opening_dir = False
         return True
+
+    def _prepare_project_open(self) -> bool:
+        # A queued save continuation must not start writing during conversion.
+        if (
+            self._page_reset_operation is not None
+            or self._pending_project_upscale is not None
+            or self._active_project_upscale is not None
+            or self.project_upscale_thread.isRunning()
+            or self._pending_reinpaint_request is not None
+            or (not shared.HEADLESS and self._batch_options is None and self.module_manager.pipelineBusy())
+        ):
+            create_info_dialog(self.tr('Wait for active processing to finish before opening a project.'))
+            return False
+        return self.imsave_thread.wait_for_saves(self)
+
+    def _match_project_image_formats(self) -> None:
+        worker = ProjectImageFormatThread(self.imgtrans_proj, self)
+        progress = None
+        try:
+            if not shared.HEADLESS:
+                progress = ProjectImageFormatProgress(self.tr('Converting project images...'), parent=self)
+                progress.task_progress_bar.progressbar.setRange(0, 0)
+                worker.finished.connect(progress.accept)
+            worker.start()
+            if progress is not None and not worker.wait(50):
+                progress.exec_()
+            worker.wait()
+            if worker.failures:
+                for failure in worker.failures:
+                    LOGGER.warning('Project image format conversion: %s', failure)
+                create_error_dialog(
+                    OSError('\n'.join(worker.failures[:8])),
+                    self.tr('Some project images could not be converted.'),
+                )
+        finally:
+            if progress is not None:
+                progress.deleteLater()
+            worker.deleteLater()
         
     def updatePageList(self) -> None:
         if self.pageList.count() != 0:
@@ -1317,7 +1369,7 @@ class MainWindow(mainwindow_cls):
         save_config()
 
     def closeEvent(self, event: QCloseEvent) -> None:
-        if self._page_reset_operation is not None:
+        if self.opening_dir or self._page_reset_operation is not None:
             event.ignore()
             return
         self._pending_project_upscale = None
@@ -2623,7 +2675,7 @@ class MainWindow(mainwindow_cls):
                     )
                     # Activation renames pages; refresh the list and scene before
                     # pipeline completion signals select the next page.
-                    self.openJsonProj(project_path)
+                    self.openJsonProj(project_path, match_image_formats=False)
             except Exception as error:
                 create_error_dialog(
                     error,
@@ -2669,7 +2721,7 @@ class MainWindow(mainwindow_cls):
             if replacements:
                 project_path = self.imgtrans_proj.proj_path
                 self.imgtrans_proj.replace_pages_with_upscaled_files(replacements)
-                if not self.openJsonProj(project_path):
+                if not self.openJsonProj(project_path, match_image_formats=False):
                     return
         except Exception as error:
             create_error_dialog(
@@ -4552,7 +4604,9 @@ class MainWindow(mainwindow_cls):
         d = self.exec_dirs.pop(0)
         
         LOGGER.info(f'translating {d} ...')
-        self.openDir(d)
+        if not self.openDir(d):
+            QTimer.singleShot(0, self.run_next_dir)
+            return
         shared.pbar = {}
         npages = len(self.imgtrans_proj.pipeline_pages())
         if npages > 0:

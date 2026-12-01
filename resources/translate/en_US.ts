@@ -3838,6 +3838,18 @@ Safety backup: {path}</translation>
             <translation>Failed to load project from</translation>
         </message>
         <message>
+            <source>Converting project images...</source>
+            <translation>Converting project images...</translation>
+        </message>
+        <message>
+            <source>Wait for active processing to finish before opening a project.</source>
+            <translation>Wait for active processing to finish before opening a project.</translation>
+        </message>
+        <message>
+            <source>Some project images could not be converted.</source>
+            <translation>Some project images could not be converted.</translation>
+        </message>
+        <message>
             <location filename="../../ballontranslator/ui/mainwindow.py" line="1340" />
             <source>Restart to apply changes?
 </source>

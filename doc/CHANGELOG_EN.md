@@ -1,5 +1,8 @@
 # Changelogs
 
+### 2026-12-01 — 1.5.23+vibe.88
+- Opening a project converts existing mask, inpainted, and result images to the configured formats. The newest version stays active and replaced files are retained in a project-local backup.
+
 ### 2026-12-01 — 1.5.23+vibe.87
 - The `result` folder now includes the original images of ignored pages in the configured output format. Ignored pages continue to skip the pipeline modules.
 

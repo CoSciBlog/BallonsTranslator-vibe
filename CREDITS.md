@@ -22,6 +22,8 @@ The Run pipeline's optional upscaling step and its existing-file checks are orig
 
 The WebP image defaults and lossless WebP masks use the existing OpenCV image encoder.
 
+Project image format migration reuses the existing Pillow and OpenCV image codecs.
+
 Result export for ignored pages reuses the existing image encoder and background save worker.
 
 Re-inpainting mask normalization, elliptical expansion, and residual-text repair are adapted from this fork's GPL-licensed 1.4-vibe implementation to the 1.5-vibe worker and project persistence paths. They use the existing OpenCV dependency and selected detector/inpainter modules; no new dependency or model is bundled.

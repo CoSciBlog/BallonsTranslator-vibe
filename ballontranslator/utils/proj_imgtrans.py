@@ -15,6 +15,7 @@ from PIL import Image
 
 from .logger import logger as LOGGER
 from .io_utils import find_all_imgs, imread, imwrite, NumpyEncoder
+from .project_image_formats import migrate_generated_images
 from .textblock import (
     FontFormat,
     TextBlock,
@@ -309,6 +310,17 @@ class ProjImgTrans:
 
     def result_dir(self):
         return osp.join(self.directory, 'result')
+
+    def match_generated_image_formats(self) -> List[str]:
+        """Convert generated images while the project has no active writers."""
+        intermediate = pcfg.intermediate_imgsave_ext
+        formats = (
+            (self.mask_dir(), intermediate, pcfg.mask_imgsave_quality, True),
+            (self.inpainted_dir(), intermediate, pcfg.intermediate_imgsave_quality, False),
+            (self.result_dir(), pcfg.imgsave_ext, pcfg.imgsave_quality, False),
+        )
+        self._fuzzy_inpainted_list = None
+        return migrate_generated_images(self.directory, formats)
 
     def assets_dir(self) -> str:
         """Return the project-owned directory for reusable immutable assets."""

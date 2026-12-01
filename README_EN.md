@@ -64,6 +64,7 @@
 
 * Configurable output images
   - Result images and inpainted intermediate images default to WebP at quality 88. Choose PNG, JPEG, WebP, or JPEG XL with separate quality settings in **Settings → General → Application**. WebP masks use lossless encoding to preserve exact pixel values.
+  - Opening a project checks `mask`, `inpainted`, and `result` against the configured formats. The newest image for each filename is kept in the active folder. Replaced files are recoverable from a `.image_format_backup_*` folder inside the project.
 
 * Low-memory LLM handoff
   - Enable **Unload local models before LLM requests** under **Settings → Pipeline** to release loaded detector, OCR, translator, and inpainter models before an LLM or Ollama request. This makes more RAM and VRAM available to the LLM; released modules load again automatically when needed.

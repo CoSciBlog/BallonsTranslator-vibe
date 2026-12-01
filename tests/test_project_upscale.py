@@ -404,7 +404,7 @@ class ProjectUpscaleTest(unittest.TestCase):
                 tr=str,
             )
             page_list.currentItemChanged.connect(owner.pageListCurrentItemChanged)
-            owner.openJsonProj(project.proj_path)
+            owner.openJsonProj(project.proj_path, match_image_formats=False)
             self.assertEqual(page_list.currentItem().text(), '001.png')
 
             replacements, failures, stopped, staging_dir = stage_upscaled_pages(
@@ -467,7 +467,8 @@ class ProjectUpscaleTest(unittest.TestCase):
             project.set_page_ignored('006_upscaled_4x.png', True)
             project.save()
 
-            def reload_project(path: str) -> bool:
+            def reload_project(path: str, *, match_image_formats: bool) -> bool:
+                self.assertFalse(match_image_formats)
                 project.load_from_json(path)
                 return True
 

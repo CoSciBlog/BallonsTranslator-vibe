@@ -8,7 +8,7 @@ from threading import Event
 from typing import List, Optional
 
 from qtpy.QtCore import Qt, Signal, QUrl, QThread, QObject, QRunnable, QSize, QThreadPool
-from qtpy.QtGui import QImage, QImageReader, QPainter, QPixmap
+from qtpy.QtGui import QCloseEvent, QImage, QImageReader, QPainter, QPixmap
 from qtpy.QtWidgets import QApplication, QDialog, QMessageBox, QFileDialog, QWidget
 
 from ballontranslator.utils import shared
@@ -218,6 +218,28 @@ class PageThumbnailLoader(QRunnable):
                 self.signals.loaded.emit(self.generation, row, page_name, thumbnail)
             except Exception:
                 LOGGER.exception('Cannot load page thumbnail %s', page_name)
+
+
+class ProjectImageFormatThread(QThread):
+    def __init__(self, project: ProjImgTrans, parent: QWidget) -> None:
+        super().__init__(parent)
+        self.project = project
+        self.failures: list[str] = []
+
+    def run(self) -> None:
+        try:
+            self.failures = self.project.match_generated_image_formats()
+        except Exception as error:
+            self.failures = [str(error)]
+
+
+class ProjectImageFormatProgress(ProgressMessageBox):
+    def reject(self) -> None:
+        # Keep project editing blocked until the active file transaction settles.
+        pass
+
+    def closeEvent(self, event: QCloseEvent) -> None:
+        event.ignore()
 
 
 class PageResetThread(QThread):
