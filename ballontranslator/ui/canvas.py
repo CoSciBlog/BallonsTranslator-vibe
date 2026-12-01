@@ -233,6 +233,8 @@ class Canvas(QGraphicsScene):
     magic_wand_clicked = Signal(QPointF, bool)
     image_layers_updated = Signal()
     canvas_undostack_changed = Signal()
+    page_reset_undo_requested = Signal()
+    page_reset_history_cleared = Signal()
     
     imgtrans_proj: ProjImgTrans = None
     painting_pen = QPen()
@@ -322,6 +324,7 @@ class Canvas(QGraphicsScene):
 
         self.draw_undo_stack = QUndoStack(self)
         self.text_undo_stack = QUndoStack(self)
+        self._page_reset_history_position: Optional[tuple[int, int]] = None
 
         self.scaleFactorLabel = FadeLabel(self.gv)
         self.scaleFactorLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -1947,7 +1950,7 @@ class Canvas(QGraphicsScene):
             self.erase_img_key = None
         self.block_selection_signal = False
 
-    def get_active_undostack(self) -> QUndoStack:
+    def get_active_undostack(self) -> Optional[QUndoStack]:
         if self.textEditMode():
             return self.text_undo_stack
         elif self.drawMode():
@@ -1994,9 +1997,7 @@ class Canvas(QGraphicsScene):
         self.txtblkShapeControl.bubble_control.cancel_drag()
         self.text_move_session.cancel()
         self.cancel_path_reorder()
-        if self.text_undo_stack.canUndo():
-            self.text_undo_stack.undo()
-            self.on_textstack_changed()
+        self._undo_history(self.text_undo_stack)
 
     def redo(self) -> None:
         self.txtblkShapeControl.bubble_control.cancel_drag()
@@ -2018,7 +2019,32 @@ class Canvas(QGraphicsScene):
         self.text_move_session.cancel()
         self.cancel_shape_fill()
         self.cancel_path_reorder()
-        stack = self.get_active_undostack()
+        self._undo_history(self.get_active_undostack())
+
+    def remember_page_reset(self) -> None:
+        self._page_reset_history_position = (
+            self.text_undo_stack.index(), self.draw_undo_stack.index(),
+        )
+
+    def forget_page_reset(self) -> None:
+        if self._page_reset_history_position is not None:
+            self._page_reset_history_position = None
+            self.page_reset_history_cleared.emit()
+
+    def _undo_history(self, stack: Optional[QUndoStack]) -> None:
+        if self._page_reset_history_position is not None:
+            # The reset touches both modes. Keep newer canvas edits ahead of it.
+            newer = [
+                candidate for candidate, index in zip(
+                    (self.text_undo_stack, self.draw_undo_stack), self._page_reset_history_position,
+                )
+                if candidate.index() > index
+            ]
+            if not newer:
+                self.page_reset_undo_requested.emit()
+                return
+            if stack not in newer:
+                stack = newer[0]
         if stack is not None and stack.canUndo():
             stack.undo()
             if stack is self.text_undo_stack:
@@ -2027,6 +2053,7 @@ class Canvas(QGraphicsScene):
                 self._update_history_save_state()
 
     def clear_undostack(self, update_saved_step: bool = False) -> None:
+        self.forget_page_reset()
         self.clear_draw_stack()
         self.clear_text_stack()
         if update_saved_step:

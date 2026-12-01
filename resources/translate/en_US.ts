@@ -4357,33 +4357,12 @@ Failed: {fail_count}/{total}</translation>
             <translation>Fill URL</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4159" />
-            <source>Reset page data</source>
-            <translation>Reset page data</translation>
+            <source>Wait for active processing and image saving to finish before changing page data.</source>
+            <translation>Wait for active processing and image saving to finish before changing page data.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4161" />
-            <source>Reset all data for page "{page}"?
-
-Text boxes, OCR text, translations, masks, inpainting, drawings and result images will be removed. The original image is preserved. Saved data is backed up in the project folder. The current page's undo history will be cleared if it is reset.</source>
-            <translation>Reset all data for page "{page}"?
-
-Text boxes, OCR text, translations, masks, inpainting, drawings and result images will be removed. The original image is preserved. Saved data is backed up in the project folder. The current page's undo history will be cleared if it is reset.</translation>
-        </message>
-        <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4188" />
-            <source>Wait for active processing and image saving to finish before resetting page data.</source>
-            <translation>Wait for active processing and image saving to finish before resetting page data.</translation>
-        </message>
-        <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4205" />
-            <source>Failed to reset page data</source>
-            <translation>Failed to reset page data</translation>
-        </message>
-        <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="4221" />
-            <source>Page data reset. Backup: {path}</source>
-            <translation>Page data reset. Backup: {path}</translation>
+            <source>Failed to change page data</source>
+            <translation>Failed to change page data</translation>
         </message>
     </context>
     <context>
@@ -6307,8 +6286,8 @@ qipao,qipao2</translation>
         </message>
         <message>
             <location filename="../../ballontranslator/ui/mainwindow.py" line="318" />
-            <source>Reset page data...</source>
-            <translation>Reset page data...</translation>
+            <source>Reset page data</source>
+            <translation>Reset page data</translation>
         </message>
     </context>
     <context>
@@ -6332,14 +6311,6 @@ qipao,qipao2</translation>
             <location filename="../../ballontranslator/ui/page_range_progress.py" line="512" />
             <source>Drag the handles to select the page range. Colored segments show the progress of individual pages.</source>
             <translation>Drag the handles to select the page range. Colored segments show the progress of individual pages.</translation>
-        </message>
-    </context>
-    <context>
-        <name>PageResetDialog</name>
-        <message>
-            <location filename="../../ballontranslator/ui/io_thread.py" line="225" />
-            <source>Resetting page data...</source>
-            <translation>Resetting page data...</translation>
         </message>
     </context>
     <context>

@@ -1,5 +1,8 @@
 # Changelogs
 
+### 2026-12-01 — 1.5.23+vibe.85
+- **Reset page data** starts immediately from the page context menu. **Ctrl+Z** restores the latest reset during the current page view, including live drawings, processing metadata, and backed-up output files.
+
 ### 2026-11-30 — 1.5.23+vibe.84
 - **Upscale 2× first** is now a Run dialog checkbox. The pipeline waits for upscaling, skips existing upscaled images in that step, and uses the updated filenames when it starts the modules.
 

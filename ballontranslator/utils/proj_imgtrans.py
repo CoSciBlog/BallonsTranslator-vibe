@@ -1,4 +1,5 @@
 import copy
+from dataclasses import dataclass
 import hashlib
 import io
 import os, json, shutil, re, docx, docx2txt, piexif, cv2
@@ -133,6 +134,21 @@ class TextBlkEncoder(NumpyEncoder):
         elif isinstance(obj, (TextAlphaMask, AlphaBrushStroke, BubbleShape)):
             return obj.to_serializable_dict()
         return NumpyEncoder.default(self, obj)
+
+
+@dataclass(frozen=True)
+class PageResetSnapshot:
+    page_name: str
+    backup_dir: str
+    load_identity: object
+    blocks: List[TextBlock]
+    metadata: Dict
+    outputs: List[Tuple[str, str]]
+    mask: Optional[np.ndarray]
+    inpainted: Optional[np.ndarray]
+
+
+_PAGE_RESET_FIELDS = ('finish_code', 'translation_target', 'llm_visual_summary', 'inpainted_reset')
 
 
 class ProjImgTrans:
@@ -962,7 +978,7 @@ class ProjImgTrans:
                     error,
                 )
 
-    def reset_page_data(self, page_name: str) -> str:
+    def reset_page_data(self, page_name: str) -> PageResetSnapshot:
         """Reset one page, retaining a recoverable snapshot and generated files.
 
         Call with project writers idle. Outputs are moved on the same filesystem
@@ -995,6 +1011,8 @@ class ProjImgTrans:
         previous_blocks = blocks[:]
         image_info = self._image_info[page_name]
         previous_info = image_info.copy()
+        previous_mask = self.mask_array if reset_arrays is not None else None
+        previous_inpainted = self.inpainted_array if reset_arrays is not None else None
         backup_dir = tempfile.mkdtemp(prefix='.page_reset_backup_', dir=self.directory)
         moved_files: List[Tuple[str, str]] = []
         try:
@@ -1032,7 +1050,70 @@ class ProjImgTrans:
         self._fuzzy_inpainted_list = None
         if reset_arrays is not None:
             self.mask_array, self.inpainted_array = reset_arrays
-        return backup_dir
+        return PageResetSnapshot(
+            page_name, backup_dir, self.load_identity, previous_blocks,
+            {key: previous_info[key] for key in _PAGE_RESET_FIELDS if key in previous_info},
+            moved_files, previous_mask, previous_inpainted,
+        )
+
+    def restore_page_reset(self, snapshot: PageResetSnapshot) -> None:
+        """Restore a reset in the same project while leaving its backup recoverable."""
+        if snapshot.load_identity is not self.load_identity:
+            raise ValueError('The project has changed since the page was reset.')
+        page_name = snapshot.page_name
+        blocks = self.pages[page_name]
+        image_info = self._image_info[page_name]
+        if blocks or image_info['finish_code'] or not image_info.get('inpainted_reset'):
+            raise ValueError('The page has changed since it was reset.')
+        previous_info = image_info.copy()
+        moved_files: List[Tuple[str, str]] = []
+        restored_files: List[str] = []
+        restore_backup = ''
+        try:
+            for path in self._generated_page_outputs(page_name):
+                # A save after the reset may have produced new outputs.
+                if not restore_backup:
+                    restore_backup = tempfile.mkdtemp(prefix='before_undo_', dir=snapshot.backup_dir)
+                backup = osp.join(restore_backup, osp.relpath(path, self.directory))
+                os.makedirs(osp.dirname(backup), exist_ok=True)
+                os.replace(path, backup)
+                moved_files.append((path, backup))
+            for path, backup in snapshot.outputs:
+                os.makedirs(osp.dirname(path), exist_ok=True)
+                # Exclusive creation protects any file that appeared after enumeration.
+                with open(backup, 'rb') as source, open(path, 'xb') as target:
+                    restored_files.append(path)
+                    shutil.copyfileobj(source, target)
+                shutil.copystat(backup, path)
+            blocks[:] = snapshot.blocks
+            for key in _PAGE_RESET_FIELDS:
+                image_info.pop(key, None)
+            image_info.update(snapshot.metadata)
+            self.save()
+        except Exception as error:
+            blocks.clear()
+            image_info.clear()
+            image_info.update(previous_info)
+            restore_failed = False
+            for path in reversed(restored_files):
+                try:
+                    os.remove(path)
+                except OSError:
+                    restore_failed = True
+                    LOGGER.exception('Unable to remove partially restored output %s', path)
+            for path, backup in reversed(moved_files):
+                try:
+                    os.replace(backup, path)
+                except OSError:
+                    restore_failed = True
+                    LOGGER.exception('Unable to restore %s; backup retained at %s', path, restore_backup)
+            if restore_failed:
+                raise RuntimeError(f'{error}. Some files could not be restored. Backup: {snapshot.backup_dir}') from error
+            raise
+
+        self._fuzzy_inpainted_list = None
+        if page_name == self.current_img and snapshot.mask is not None:
+            self.mask_array, self.inpainted_array = snapshot.mask, snapshot.inpainted
 
     def replace_pages_with_upscaled_files(
         self,

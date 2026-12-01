@@ -4391,33 +4391,12 @@ Erfolgreich: {success_count}/{total} Regionszusammenführung fehlgeschlagen: {fa
         <translation>URL ausfüllen</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/mainwindow.py" line="4159"/>
-        <source>Reset page data</source>
-        <translation>Seitendaten zurücksetzen</translation>
+        <source>Wait for active processing and image saving to finish before changing page data.</source>
+        <translation>Bitte warten, bis die laufende Verarbeitung und Bildspeicherung abgeschlossen sind.</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/mainwindow.py" line="4161"/>
-        <source>Reset all data for page &quot;{page}&quot;?
-
-Text boxes, OCR text, translations, masks, inpainting, drawings and result images will be removed. The original image is preserved. Saved data is backed up in the project folder. The current page&apos;s undo history will be cleared if it is reset.</source>
-        <translation>Alle Daten der Seite &quot;{page}&quot; zurücksetzen?
-
-Textboxen, OCR-Texte, Übersetzungen, Masken, Inpainting, Zeichnungen und Ergebnisbilder werden entfernt. Das Originalbild bleibt erhalten. Gespeicherte Daten werden im Projektordner gesichert. Wird die geöffnete Seite zurückgesetzt, wird auch ihr Undo-Verlauf gelöscht.</translation>
-    </message>
-    <message>
-        <location filename="../../ballontranslator/ui/mainwindow.py" line="4188"/>
-        <source>Wait for active processing and image saving to finish before resetting page data.</source>
-        <translation>Bitte warten, bis die laufende Verarbeitung und Bildspeicherung abgeschlossen sind, bevor die Seitendaten zurückgesetzt werden.</translation>
-    </message>
-    <message>
-        <location filename="../../ballontranslator/ui/mainwindow.py" line="4205"/>
-        <source>Failed to reset page data</source>
-        <translation>Seitendaten konnten nicht zurückgesetzt werden</translation>
-    </message>
-    <message>
-        <location filename="../../ballontranslator/ui/mainwindow.py" line="4221"/>
-        <source>Page data reset. Backup: {path}</source>
-        <translation>Seitendaten zurückgesetzt. Sicherung: {path}</translation>
+        <source>Failed to change page data</source>
+        <translation>Seitendaten konnten nicht geändert werden</translation>
     </message>
 </context>
 <context>
@@ -6342,8 +6321,8 @@ qipao,qipao2</source>
     </message>
     <message>
         <location filename="../../ballontranslator/ui/mainwindow.py" line="318"/>
-        <source>Reset page data...</source>
-        <translation>Seitendaten zurücksetzen…</translation>
+        <source>Reset page data</source>
+        <translation>Seitendaten zurücksetzen</translation>
     </message>
 </context>
 <context>
@@ -6367,14 +6346,6 @@ qipao,qipao2</source>
         <location filename="../../ballontranslator/ui/page_range_progress.py" line="512"/>
         <source>Drag the handles to select the page range. Colored segments show the progress of individual pages.</source>
         <translation>Ziehen Sie die Griffe, um den Seitenbereich auszuwählen. Farbige Segmente zeigen den Fortschritt der einzelnen Seiten.</translation>
-    </message>
-</context>
-<context>
-    <name>PageResetDialog</name>
-    <message>
-        <location filename="../../ballontranslator/ui/io_thread.py" line="225"/>
-        <source>Resetting page data...</source>
-        <translation>Seitendaten werden zurückgesetzt…</translation>
     </message>
 </context>
 <context>

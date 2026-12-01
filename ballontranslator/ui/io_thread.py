@@ -4,15 +4,15 @@ import traceback
 from threading import Event
 from typing import List, Optional
 
-from qtpy.QtCore import Qt, Signal, QUrl, QThread, QTimer, QObject, QRunnable, QSize, QThreadPool
-from qtpy.QtGui import QCloseEvent, QImage, QImageReader, QPainter, QPixmap
+from qtpy.QtCore import Qt, Signal, QUrl, QThread, QObject, QRunnable, QSize, QThreadPool
+from qtpy.QtGui import QImage, QImageReader, QPainter, QPixmap
 from qtpy.QtWidgets import QApplication, QDialog, QMessageBox, QFileDialog, QWidget
 
 from ballontranslator.utils import shared
 from ballontranslator.utils.logger import logger as LOGGER
 from ballontranslator.utils.io_utils import imread, imwrite
 from ballontranslator.utils.message import create_error_dialog
-from ballontranslator.utils.proj_imgtrans import ProjImgTrans
+from ballontranslator.utils.proj_imgtrans import PageResetSnapshot, ProjImgTrans
 from ballontranslator.utils.upscale import stage_upscaled_pages
 from .custom_widget import ProgressMessageBox
 from .misc import pixmap2ndarray
@@ -201,45 +201,27 @@ class PageThumbnailLoader(QRunnable):
 
 
 class PageResetThread(QThread):
-    """Run the page reset transaction without blocking Qt image IO."""
+    """Run a page reset or its undo off the Qt main thread."""
 
-    def __init__(self, project: ProjImgTrans, page_name: str, parent: QDialog) -> None:
+    def __init__(
+        self, project: ProjImgTrans, page_name: str, parent: QWidget,
+        undo: Optional[PageResetSnapshot] = None,
+    ) -> None:
         super().__init__(parent)
         self.project = project
         self.page_name = page_name
-        self.backup_dir = ''
+        self.undo = undo
+        self.snapshot: Optional[PageResetSnapshot] = None
         self.error: Optional[Exception] = None
 
     def run(self) -> None:
         try:
-            self.backup_dir = self.project.reset_page_data(self.page_name)
+            if self.undo is None:
+                self.snapshot = self.project.reset_page_data(self.page_name)
+            else:
+                self.project.restore_page_reset(self.undo)
         except Exception as error:
             self.error = error
-
-
-class PageResetDialog(ProgressMessageBox):
-    """Keep project editing blocked until the reset transaction has settled."""
-
-    def __init__(self, project: ProjImgTrans, page_name: str, parent: QWidget) -> None:
-        super().__init__('', parent=parent)
-        self.setTaskName(self.tr('Resetting page data...'))
-        self.worker = PageResetThread(project, page_name, self)
-        self.worker.finished.connect(self.accept)
-
-    def exec_(self) -> int:
-        # Finish modal focus-out handlers before the worker reads project state.
-        QTimer.singleShot(0, self.worker.start)
-        result = super().exec_()
-        self.worker.wait()
-        return result
-
-    def reject(self) -> None:
-        # Escape cannot release the modal project lock during filesystem changes.
-        pass
-
-    def closeEvent(self, event: QCloseEvent) -> None:
-        event.ignore()
-
 
 class ImgTransProjFileIOThread(ThreadBase):
 

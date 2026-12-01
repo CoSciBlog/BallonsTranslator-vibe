@@ -39,7 +39,7 @@ from ballontranslator.utils.config import (
     save_text_styles,
     text_styles,
 )
-from ballontranslator.utils.proj_imgtrans import ProjImgTrans
+from ballontranslator.utils.proj_imgtrans import PageResetSnapshot, ProjImgTrans
 from ballontranslator.utils.pipeline_history import PipelineHistoryStore
 from ballontranslator.utils.llm_profiles import is_llm_text_translator, profile_by_id
 from ballontranslator.utils.translation_benchmark import TranslationBenchmarkReport
@@ -73,7 +73,7 @@ from .io_thread import (
     ExportDocThread,
     ImgSaveThread,
     ImportDocThread,
-    PageResetDialog,
+    PageResetThread,
     PageThumbnailLoader,
     ProjectUpscaleThread,
 )
@@ -116,6 +116,13 @@ class _ProjectUpscaleRequest:
     page_names: List[str]
     pipeline_pages: Optional[List[str]] = None
     continue_mode: bool = False
+
+
+@dataclass(frozen=True)
+class _PageResetViewState:
+    drawing: Optional[QImage]
+    text_dirty: bool
+    drawing_dirty: bool
 
 
 def _restore_custom_colors(colors: List[str]) -> None:
@@ -326,7 +333,7 @@ class PageListView(QListWidget):
                 if ignored
                 else self.tr('Ignore page')
             )
-            reset_act = menu.addAction(self.tr('Reset page data...'))
+            reset_act = menu.addAction(self.tr('Reset page data'))
             menu.addSeparator()
         reveal_act = menu.addAction(self.tr('Reveal in File Explorer'))
         rst = menu.exec_(e.globalPos())
@@ -454,6 +461,8 @@ class MainWindow(mainwindow_cls):
 
     def setupThread(self):
         self.imsave_thread = ImgSaveThread()
+        self._page_reset_operation: Optional[Tuple[PageResetThread, Optional[_PageResetViewState]]] = None
+        self._page_reset_undo: Optional[Tuple[PageResetSnapshot, Optional[_PageResetViewState]]] = None
         self._pending_project_upscale: Optional[_ProjectUpscaleRequest] = None
         self._active_project_upscale: Optional[_ProjectUpscaleRequest] = None
         self.imsave_thread.finished.connect(
@@ -624,6 +633,8 @@ class MainWindow(mainwindow_cls):
         )
         self.canvas.gv.hide_canvas.connect(self.onHideCanvas)
         self.canvas.proj_savestate_changed.connect(self.on_savestate_changed)
+        self.canvas.page_reset_undo_requested.connect(self._undo_page_reset)
+        self.canvas.page_reset_history_cleared.connect(self._forget_page_reset)
         self.canvas.textstack_changed.connect(self.on_textstack_changed)
         self.canvas.run_blktrans.connect(self.on_run_blktrans)
         self.canvas.drop_open_folder.connect(self.dropOpenDir)
@@ -1305,6 +1316,9 @@ class MainWindow(mainwindow_cls):
         save_config()
 
     def closeEvent(self, event: QCloseEvent) -> None:
+        if self._page_reset_operation is not None:
+            event.ignore()
+            return
         self._pending_project_upscale = None
         self._active_project_upscale = None
         if self.project_upscale_thread.isRunning():
@@ -4259,22 +4273,22 @@ class MainWindow(mainwindow_cls):
     def on_reset_page_data(self, page_name: str) -> None:
         if shared.HEADLESS or page_name not in self.imgtrans_proj.pages:
             return
-        answer = QMessageBox.question(
-            self,
-            self.tr('Reset page data'),
-            self.tr(
-                'Reset all data for page "{page}"?\n\n'
-                'Text boxes, OCR text, translations, masks, inpainting, drawings and result images '
-                'will be removed. The original image is preserved. Saved data is backed up in '
-                'the project folder. The current page\'s undo history will be cleared if it is reset.'
-            ).format(page=page_name),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
-        )
-        if answer != QMessageBox.StandardButton.Yes:
+        self._start_page_reset(page_name)
+
+    def _undo_page_reset(self) -> None:
+        if self._page_reset_undo is not None:
+            snapshot, view_state = self._page_reset_undo
+            self._start_page_reset(snapshot.page_name, undo=snapshot, view_state=view_state)
+
+    def _forget_page_reset(self) -> None:
+        self._page_reset_undo = None
+
+    def _start_page_reset(
+        self, page_name: str, *, undo: Optional[PageResetSnapshot] = None,
+        view_state: Optional[_PageResetViewState] = None,
+    ) -> None:
+        if self._page_reset_operation is not None:
             return
-        # Recheck after the confirmation's event loop: queued pipeline/save work
-        # may have started while the question was visible.
         if (
             self.module_manager.pipelineBusy()
             or self.imsave_thread.isRunning()
@@ -4288,42 +4302,80 @@ class MainWindow(mainwindow_cls):
             or self._batch_options is not None
             or self._pending_reinpaint_request is not None
             or self._pending_project_upscale is not None
+            or self._active_project_upscale is not None
         ):
             create_info_dialog(self.tr(
-                'Wait for active processing and image saving to finish before resetting page data.'
+                'Wait for active processing and image saving to finish before changing page data.'
             ))
             return
 
-        self.st_manager.formatpanel.resolve_text_transform_edits_for_save()
-        self.st_manager.updateTextBlkList()
-        is_current = page_name == self.imgtrans_proj.current_img
-        if is_current:
-            self.module_manager.handle_page_changed()
-        dialog = PageResetDialog(self.imgtrans_proj, page_name, self)
+        # Disabling the window settles focus-out handlers before the worker owns the project.
+        self.setEnabled(False)
         try:
-            dialog.exec_()
-            error = dialog.worker.error
-            backup_dir = dialog.worker.backup_dir
-        finally:
-            dialog.deleteLater()
-        if error is not None:
-            create_error_dialog(error, self.tr('Failed to reset page data'))
-            return
+            self.st_manager.formatpanel.resolve_text_transform_edits_for_save()
+            self.st_manager.updateTextBlkList()
+            if page_name == self.imgtrans_proj.current_img:
+                self.module_manager.handle_page_changed()
+                self.canvas.clearToolStates()
+                if undo is None:
+                    layer = self.canvas.drawingLayer
+                    view_state = _PageResetViewState(
+                        layer.get_drawed_pixmap().toImage() if layer.drawed() else None,
+                        self.canvas.text_change_unsaved(), self.canvas.draw_change_unsaved(),
+                    )
+            worker = PageResetThread(self.imgtrans_proj, page_name, self, undo)
+            self._page_reset_operation = worker, view_state
+            worker.finished.connect(self._on_page_reset_finished)
+            worker.start()
+        except Exception as error:
+            self._page_reset_operation = None
+            self.setEnabled(True)
+            create_error_dialog(error, self.tr('Failed to change page data'))
 
-        self._llm_context_dirty = False
-        self.global_search_widget.set_document_edited()
-        if is_current:
-            self.page_changing = True
-            try:
-                self.st_manager.clearSceneTextitems(SceneTextReplacementReason.PAGE_CHANGE)
-                self.canvas.clear_undostack(update_saved_step=True)
-                self.canvas.updateCanvas()
-                self.st_manager.populateSceneTextitems()
-                self.llmContextEditor.set_page(page_name)
-                self.drawingPanel.handle_page_changed()
-            finally:
-                self.page_changing = False
-        create_info_dialog(self.tr('Page data reset. Backup: {path}').format(path=backup_dir))
+    def _on_page_reset_finished(self) -> None:
+        worker, view_state = self._page_reset_operation
+        worker.wait()
+        try:
+            if worker.error is not None:
+                raise worker.error
+            self._llm_context_dirty = False
+            self.global_search_widget.set_document_edited()
+            if worker.page_name == self.imgtrans_proj.current_img:
+                self._refresh_reset_page(view_state if worker.undo is not None else None)
+            if worker.snapshot is not None:
+                self._page_reset_undo = worker.snapshot, view_state
+                self.canvas.remember_page_reset()
+            else:
+                self.canvas.forget_page_reset()
+        except Exception as error:
+            create_error_dialog(error, self.tr('Failed to change page data'))
+        finally:
+            self._page_reset_operation = None
+            worker.deleteLater()
+            self.setEnabled(True)
+
+    def _refresh_reset_page(self, view_state: Optional[_PageResetViewState]) -> None:
+        self.page_changing = True
+        try:
+            self.st_manager.clearSceneTextitems(SceneTextReplacementReason.PAGE_CHANGE)
+            self.canvas.clear_undostack(update_saved_step=True)
+            self.canvas.updateCanvas()
+            self.st_manager.populateSceneTextitems()
+            self.llmContextEditor.set_page(self.imgtrans_proj.current_img)
+            self.drawingPanel.handle_page_changed()
+            if view_state is not None:
+                if view_state.drawing is not None:
+                    self.canvas.drawingLayer.addQImage(
+                        0, 0, view_state.drawing, QPainter.CompositionMode.CompositionMode_SourceOver,
+                        'restored_page_reset',
+                    )
+                if view_state.drawing_dirty:
+                    self.canvas.draw_undo_stack.resetClean()
+                if view_state.text_dirty:
+                    self.canvas.text_undo_stack.resetClean()
+                self.canvas.setProjSaveState(view_state.text_dirty or view_state.drawing_dirty)
+        finally:
+            self.page_changing = False
 
     def on_page_ignore_changed(
         self,
