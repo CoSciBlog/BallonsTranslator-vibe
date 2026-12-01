@@ -860,6 +860,7 @@ class ImgtransThread(QThread):
         self._pipeline_stop_emitted = False
         self.pages_to_process = None
         self.reinpaint_only = False
+        self.reinpainted_pages: set[str] = set()
         self.ocr_fallback_name = ''
         self._ocr_fallback = None
         self.continue_on_output_limit = False
@@ -945,6 +946,7 @@ class ImgtransThread(QThread):
                     page_name
                 )
         self.reinpaint_only = True
+        self.reinpainted_pages.clear()
         self.job = self._reinpaint_pipeline
         self.start()
     
@@ -1670,7 +1672,13 @@ class ImgtransThread(QThread):
         if hasattr(self.inpainter, 'set_stop_event'):
             self.inpainter.set_stop_event(self.stop_event)
 
-        mask_expansion = pcfg.drawpanel.reinpaint_dilate_ksize
+        drawing = pcfg.drawpanel
+        full_page = drawing.reinpaint_full_page
+        mask_expansion = drawing.reinpaint_dilate_ksize
+        if full_page:
+            mask_expansion = drawing.reinpaint_full_page_radius
+            if mask_expansion == -1:
+                mask_expansion = drawing.recttool_dilate_ksize
         detector = self.textdetector if cfg_module.enable_inpaint_optimization else None
         for page_name in self.pages_to_process:
             if self.isStopRequested():
@@ -1681,13 +1689,17 @@ class ImgtransThread(QThread):
                     self.inpainter,
                     page_name,
                     allow_maskless=(cfg_module.inpainter == LLM_INPAINT_KEY),
+                    full_page=full_page,
                     dilate=mask_expansion,
                     textdetector=detector,
                     stop_requested=self.isStopRequested,
                 )
-                if self.isStopRequested():
+                if changed:
+                    self.reinpainted_pages.add(page_name)
+                    self.imgtrans_proj.update_page_progress(page_name, RunStatus.FIN_INPAINT)
+                elif self.isStopRequested():
                     break
-                if not changed:
+                else:
                     LOGGER.info(
                         'Re-inpainting skipped %s: no saved mask or text region.',
                         page_name,
@@ -1718,10 +1730,6 @@ class ImgtransThread(QThread):
                 break
 
             self.inpaint_counter += 1
-            self.imgtrans_proj.update_page_progress(
-                page_name,
-                RunStatus.FIN_INPAINT,
-            )
             self.update_inpaint_progress.emit(self.inpaint_counter)
 
         self._emit_pipeline_stopped_if_ready(imgtrans_running=False)

@@ -17,6 +17,7 @@ from ballontranslator.utils.imgproc_utils import (
     MagicWandFillMode,
 )
 from ballontranslator.utils.textblock_mask import canny_flood, connected_canny_flood, region_mask
+from ballontranslator.utils.reinpaint import expand_inpaint_mask
 from ballontranslator.utils.logger import logger
 from .cursor import magic_wand_cursor
 from .funcmaps import get_maskseg_method
@@ -648,14 +649,10 @@ class RectPanel(Widget):
     def auto(self) -> bool:
         return self.autoChecker.isChecked()
 
-    def post_process_mask(self, mask: np.ndarray) -> np.ndarray:
+    def post_process_mask(self, mask: np.ndarray | None) -> np.ndarray | None:
         if mask is None:
             return None
-        ksize = self.dilate_slider.value()
-        if ksize == 0:
-            return mask
-        element = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * ksize + 1, 2 * ksize + 1),(ksize, ksize))
-        return cv2.dilate(mask, element)
+        return expand_inpaint_mask(mask, self.dilate_slider.value())
 
 
 class DrawingPanel(Widget):
@@ -1491,8 +1488,9 @@ class DrawingPanel(Widget):
 
             xyxy = [rect.x(), rect.y(), rect.x() + rect.width(), rect.y() + rect.height()]
             xyxy = np.array(xyxy)
-            xyxy[[0, 2]] = np.clip(xyxy[[0, 2]], 0, im_w - 1)
-            xyxy[[1, 3]] = np.clip(xyxy[[1, 3]], 0, im_h - 1)
+            # The right and bottom slice endpoints are exclusive.
+            xyxy[[0, 2]] = np.clip(xyxy[[0, 2]], 0, im_w)
+            xyxy[[1, 3]] = np.clip(xyxy[[1, 3]], 0, im_h)
             x1, y1, x2, y2 = xyxy.astype(np.int64)
             if y2 - y1 < 2 or x2 - x1 < 2:
                 self.canvas.image_edit_mode = ImageEditMode.RectTool

@@ -2474,11 +2474,12 @@ class MainWindow(mainwindow_cls):
             return
 
         if self.canvas.projstate_unsaved or self.canvas.text_change_unsaved():
-            self.saveCurrentPage(
+            if not self.saveCurrentPage(
                 update_scene_text=True,
                 save_proj=True,
                 restore_interface=True,
-            )
+            ):
+                return
         if self.imsave_thread.isRunning() or self.imsave_thread.im_save_list:
             self._pending_reinpaint_request = (
                 self.imgtrans_proj.directory,
@@ -2510,6 +2511,19 @@ class MainWindow(mainwindow_cls):
         *,
         manual: bool,
     ) -> None:
+        # Saving the editable background is asynchronous. A drained queue may
+        # still contain failures; using the previous disk image would lose edits.
+        if manual and self.imsave_thread.failed_paths:
+            project = self.imgtrans_proj
+            for page in page_names:
+                inputs = (project.get_mask_path(page), project.get_inpainted_path(page))
+                if any(osp.splitext(path)[0] in self.imsave_thread.failed_paths for path in inputs):
+                    if page == project.current_img:
+                        self.canvas.setProjSaveState(True)
+                    create_info_dialog(self.tr(
+                        'Save the mask and inpainted image for {page} before re-inpainting.'
+                    ).format(page=page))
+                    return
         self._reinpaint_active_pages = list(page_names)
         self._manual_reinpaint_active = manual
         self._begin_pipeline_history('reinpaint', page_names)
@@ -3536,7 +3550,8 @@ class MainWindow(mainwindow_cls):
         if reinpaint_pages:
             self._reinpaint_active_pages = []
             self._manual_reinpaint_active = False
-            if self.imgtrans_proj.current_img in reinpaint_pages:
+            updated = set() if preparation_failed else self.module_manager.imgtrans_thread.reinpainted_pages
+            if self.imgtrans_proj.current_img in updated:
                 self.canvas.updateCanvas()
             self.pageList.viewport().update()
 
@@ -3553,7 +3568,7 @@ class MainWindow(mainwindow_cls):
                 if not reinpaint_failed:
                     create_info_dialog(
                         self.tr('Re-inpainting completed for {count} page(s).').format(
-                            count=len(reinpaint_pages)
+                            count=len(updated)
                         )
                     )
         if getattr(self, '_batch_options', None) is not None and not shared.HEADLESS:

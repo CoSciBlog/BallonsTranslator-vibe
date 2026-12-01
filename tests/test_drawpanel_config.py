@@ -7,6 +7,24 @@ from ballontranslator.utils.config import DrawPanelConfig, ProgramConfig, json_d
 
 
 class DrawPanelConfigTest(unittest.TestCase):
+    def test_full_page_reinpaint_defaults_and_radius_override(self) -> None:
+        drawing = self.load_config({'drawpanel': {'recttool_dilate_ksize': 15}}).drawpanel
+        self.assertTrue(drawing.reinpaint_full_page)
+        self.assertEqual(drawing.reinpaint_full_page_radius, -1)
+        config = self.load_config({'drawpanel': {'reinpaint_full_page_radius': 0, 'reinpaint_full_page': False}})
+        restarted = self.load_config(json.loads(json_dump_program_config(config)))
+        self.assertEqual(restarted.drawpanel.reinpaint_full_page_radius, 0)
+        self.assertFalse(restarted.drawpanel.reinpaint_full_page)
+        with self.assertLogs('BallonTranslator', level='WARNING'):
+            drawing = self.load_config({'drawpanel': {
+                'reinpaint_full_page_radius': -2, 'reinpaint_full_page': 'yes',
+                'recttool_dilate_ksize': 101, 'reinpaint_dilate_ksize': 4,
+            }}).drawpanel
+        self.assertTrue(drawing.reinpaint_full_page)
+        self.assertEqual(drawing.reinpaint_full_page_radius, -1)
+        self.assertEqual(drawing.recttool_dilate_ksize, 2)
+        self.assertEqual(drawing.reinpaint_dilate_ksize, 4)
+
     def test_legacy_reinpaint_settings_round_trip_and_invalid_fields_default(self) -> None:
         payload = {
             'module': {'enable_inpaint_optimization': True},

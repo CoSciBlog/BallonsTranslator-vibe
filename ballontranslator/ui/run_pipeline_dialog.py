@@ -1020,6 +1020,13 @@ class RunPipelineDialog(QDialog):
         # Re-inpainting uses saved masks in the current page dimensions.
         self.upscale_first.setDisabled(self.reinpaint_only.isChecked())
         self.reinpaint_only.toggled.connect(self.upscale_first.setDisabled)
+        self.reinpaint_full_page = self._add_checkbox_setting(
+            section, layout, 'RunPipelineReinpaintFullPage',
+            self.tr('Re-inpaint the whole page like the R tool'),
+            pcfg.drawpanel.reinpaint_full_page, pcfg.drawpanel, 'reinpaint_full_page',
+            self.tr('Apply all saved mask areas together to the existing inpainted image. '
+                    'If none exists, use the original. Turn off to rebuild from the original in local crops.'),
+        )
         self.optimize_reinpaint_masks = self._add_checkbox_setting(
             section,
             layout,
@@ -1043,16 +1050,13 @@ class RunPipelineDialog(QDialog):
         expansion_label.setObjectName('RunPipelineSettingLabel')
         self.reinpaint_mask_expansion = PageRangeSpinBox(expansion_row)
         self.reinpaint_mask_expansion.setObjectName('RunPipelineReinpaintMaskExpansion')
-        self.reinpaint_mask_expansion.setFixedWidth(RUN_PIPELINE_SETTING_CONTROL_WIDTH)
-        self.reinpaint_mask_expansion.setRange(0, 100)
         self.reinpaint_mask_expansion.setSuffix(' px')
-        self.reinpaint_mask_expansion.setValue(pcfg.drawpanel.reinpaint_dilate_ksize)
+        self._show_reinpaint_radius(self.reinpaint_full_page.isChecked())
+        self.reinpaint_full_page.toggled.connect(self._show_reinpaint_radius)
         expansion_label.setBuddy(self.reinpaint_mask_expansion)
         expansion_help = self.tr(
-            'Expand saved and residual masks by this radius using an ellipse. '
-            '0 keeps their current edges. Successful re-inpainting saves the '
-            'expanded mask; another run expands it again. Applies to current, '
-            'selected, all-page, and batch re-inpainting.'
+            'Whole-page mode follows the R tool’s Dilate setting or uses a radius of 0–100 px '
+            'for this pass. Local mode saves the expanded mask after each successful run.'
         )
         expansion_label.setToolTip(expansion_help)
         self.reinpaint_mask_expansion.setToolTip(expansion_help)
@@ -1064,8 +1068,21 @@ class RunPipelineDialog(QDialog):
         expansion_layout.addWidget(self.reinpaint_mask_expansion)
         layout.addWidget(expansion_row)
 
+    def _show_reinpaint_radius(self, full_page: bool) -> None:
+        drawing = pcfg.drawpanel
+        spin = self.reinpaint_mask_expansion
+        with QSignalBlocker(spin):
+            spin.setRange(-1 if full_page else 0, 100)
+            inherited = self.tr('R tool (%1 px)').replace('%1', str(drawing.recttool_dilate_ksize))
+            spin.setSpecialValueText(inherited if full_page else '')
+            spin.setFixedWidth(max(RUN_PIPELINE_SETTING_CONTROL_WIDTH, spin.sizeHint().width()))
+            spin.setValue(drawing.reinpaint_full_page_radius if full_page else drawing.reinpaint_dilate_ksize)
+
     def _on_reinpaint_mask_expansion_changed(self, radius: int) -> None:
-        pcfg.drawpanel.reinpaint_dilate_ksize = radius
+        if self.reinpaint_full_page.isChecked():
+            pcfg.drawpanel.reinpaint_full_page_radius = radius
+        else:
+            pcfg.drawpanel.reinpaint_dilate_ksize = radius
 
     def _translation_options(self, key: str, current: str):
         options = list(self.translator_metadata.get(key, ()))

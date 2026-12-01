@@ -1,5 +1,8 @@
 # Changelogs
 
+### 2026-12-02 — 1.5.23+vibe.91
+- Whole-page re-inpainting now applies all saved mask regions together to the existing inpainted background. The Run dialog lets you follow the R tool’s dilation, set a temporary radius, or rebuild local crops from the original.
+
 ### 2026-12-01 — 1.5.23+vibe.90
 - The pipeline starts directly with **Upscale 2× first** enabled. The checkbox tooltip explains that upscaling permanently replaces the original image files it processes.
 

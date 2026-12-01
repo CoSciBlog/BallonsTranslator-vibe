@@ -3757,6 +3757,10 @@ Safety backup: {path}</translation>
     <context>
         <name>MainWindow</name>
         <message>
+            <source>Save the mask and inpainted image for {page} before re-inpainting.</source>
+            <translation>Save the mask and inpainted image for {page} before re-inpainting.</translation>
+        </message>
+        <message>
             <location filename="../../ballontranslator/ui/mainwindow.py" line="465" />
             <source>Upscaling project images 2x: </source>
             <translation>Upscaling project images 2x: </translation>
@@ -7491,6 +7495,22 @@ Then restart Photoshop. Explorer will now open the source file and destination l
     <context>
         <name>RunPipelineDialog</name>
         <message>
+            <source>Re-inpaint the whole page like the R tool</source>
+            <translation>Re-inpaint the whole page like the R tool</translation>
+        </message>
+        <message>
+            <source>Apply all saved mask areas together to the existing inpainted image. If none exists, use the original. Turn off to rebuild from the original in local crops.</source>
+            <translation>Apply all saved mask areas together to the existing inpainted image. If none exists, use the original. Turn off to rebuild from the original in local crops.</translation>
+        </message>
+        <message>
+            <source>R tool (%1 px)</source>
+            <translation>R tool (%1 px)</translation>
+        </message>
+        <message>
+            <source>Whole-page mode follows the R tool’s Dilate setting or uses a radius of 0–100 px for this pass. Local mode saves the expanded mask after each successful run.</source>
+            <translation>Whole-page mode follows the R tool’s Dilate setting or uses a radius of 0–100 px for this pass. Local mode saves the expanded mask after each successful run.</translation>
+        </message>
+        <message>
             <source>Upscale 2× first</source>
             <translation>Upscale 2× first</translation>
         </message>
@@ -7512,11 +7532,6 @@ Then restart Photoshop. Explorer will now open the source file and destination l
             <location filename="../../ballontranslator/ui/run_pipeline_dialog.py" line="1023" />
             <source>Re-inpainting mask expansion</source>
             <translation>Re-inpainting mask expansion</translation>
-        </message>
-        <message>
-            <location filename="../../ballontranslator/ui/run_pipeline_dialog.py" line="1033" />
-            <source>Expand saved and residual masks by this radius using an ellipse. 0 keeps their current edges. Successful re-inpainting saves the expanded mask; another run expands it again. Applies to current, selected, all-page, and batch re-inpainting.</source>
-            <translation>Expand saved and residual masks by this radius using an ellipse. 0 keeps their current edges. Successful re-inpainting saves the expanded mask; another run expands it again. Applies to current, selected, all-page, and batch re-inpainting.</translation>
         </message>
         <message>
             <location filename="../../ballontranslator/ui/run_pipeline_dialog.py" line="419" />

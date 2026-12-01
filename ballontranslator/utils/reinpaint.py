@@ -11,6 +11,18 @@ if TYPE_CHECKING:
     from .proj_imgtrans import ProjImgTrans
 
 
+def expand_inpaint_mask(mask: np.ndarray, dilate: int) -> np.ndarray:
+    """Apply the rectangle tool's elliptical dilation at page resolution."""
+    if type(dilate) is not int or not 0 <= dilate <= 100:
+        raise ValueError('Mask expansion must be an integer from 0 to 100.')
+    if not dilate:
+        return mask
+    kernel = cv2.getStructuringElement(
+        cv2.MORPH_ELLIPSE, (2 * dilate + 1, 2 * dilate + 1),
+    )
+    return cv2.dilate(mask, kernel)
+
+
 def normalize_inpaint_mask(
     mask: Optional[np.ndarray], shape: Sequence[int], dilate: int = 0,
 ) -> Optional[np.ndarray]:
@@ -19,8 +31,6 @@ def normalize_inpaint_mask(
     >>> normalize_inpaint_mask(np.ones((1, 1), np.uint8), (2, 3)).shape
     (2, 3)
     """
-    if type(dilate) is not int or not 0 <= dilate <= 100:
-        raise ValueError('Mask expansion must be an integer from 0 to 100.')
     if mask is None:
         return None
     if mask.ndim == 3:
@@ -29,12 +39,7 @@ def normalize_inpaint_mask(
     height, width = shape[:2]
     if mask.shape != (height, width):
         mask = cv2.resize(mask, (width, height), interpolation=cv2.INTER_NEAREST)
-    if dilate:
-        kernel = cv2.getStructuringElement(
-            cv2.MORPH_ELLIPSE, (2 * dilate + 1, 2 * dilate + 1),
-        )
-        mask = cv2.dilate(mask, kernel)
-    return mask
+    return expand_inpaint_mask(mask, dilate)
 
 
 def _mask_inpaint_regions(
@@ -88,17 +93,25 @@ def _inpaint_complete_mask(
     stop_requested: Optional[Callable[[], bool]],
     *,
     mask_repaired: bool = False,
+    full_page_radius: Optional[int] = None,
 ) -> Optional[np.ndarray]:
-    """Inpaint every mask pixel through local, resolution-preserving crops."""
+    """Apply the prepared mask with either whole-page or local context."""
 
     prepare_mask = getattr(inpainter, 'prepare_inpaint_mask', None)
     dilate_mask = getattr(inpainter, 'dilate_inpaint_mask', None)
+    if full_page_radius is not None:
+        mask = expand_inpaint_mask(mask, full_page_radius)
     if mask_repaired and callable(dilate_mask):
         effective_mask = dilate_mask(mask)
     else:
         effective_mask = prepare_mask(mask) if callable(prepare_mask) else mask
     inpainted = image.copy()
-    for (x1, y1, x2, y2), crop_mask in _mask_inpaint_regions(effective_mask):
+    if full_page_radius is not None:
+        height, width = mask.shape
+        regions = [((0, 0, width, height), effective_mask)]
+    else:
+        regions = _mask_inpaint_regions(effective_mask)
+    for (x1, y1, x2, y2), crop_mask in regions:
         if stop_requested is not None and stop_requested():
             return None
         crop = inpainted[y1:y2, x1:x2]
@@ -108,7 +121,8 @@ def _inpaint_complete_mask(
             raise ValueError(
                 'Inpainter returned an image with a different shape for a mask crop.'
             )
-        crop[crop_mask > 0] = repaired[crop_mask > 0]
+        selected = crop_mask > 0
+        crop[selected] = repaired[selected]
     return inpainted
 
 
@@ -118,19 +132,18 @@ def reinpaint_project_page(
     page_name: str,
     *,
     allow_maskless: bool = False,
+    full_page: bool = False,
     dilate: int = 0,
     textdetector: Optional[TextDetectorBase] = None,
     stop_requested: Optional[Callable[[], bool]] = None,
 ) -> bool:
-    """Rebuild one inpainted page from its original image and saved mask.
+    """Re-run the selected inpainter over the complete saved page mask.
 
-    Each run starts from the original so repeated runs cannot accumulate
-    artifacts from an earlier saved result. Saved masks are grouped into local
-    context crops independently of existing text regions, so every manual mask
-    pixel is retained without downscaling the complete page for one request.
+    Full-page touch-up uses the saved background if available and expands
+    the working mask temporarily. Local rebuilding starts from the original
+    and retains its historical behavior of saving expanded and repaired masks.
     Optional residual detection repairs the fresh result once more and adds
     missed text to the saved mask, preserving OCR and translations.
-    The expanded/combined mask is saved only after inference succeeds.
     ``False`` means there was no reusable input or cancellation was requested.
 
     >>> reinpaint_project_page(None, None, '001.png')
@@ -142,19 +155,23 @@ def reinpaint_project_page(
     if stop_requested is not None and stop_requested():
         return False
 
-    source_image = project.read_img(page_name)
     saved_mask = project.load_mask_by_imgname(page_name)
-    mask = normalize_inpaint_mask(saved_mask, source_image.shape, dilate)
     blocks = project.pages.get(page_name, [])
-    has_mask = mask is not None and bool(np.any(mask > 0))
-    if not has_mask and not (allow_maskless and blocks):
+    if saved_mask is None and not (allow_maskless and blocks):
         return False
 
-    # Passing text blocks makes block-based inpainters discard mask pixels
-    # outside their OCR-derived crops. Local crops retain every saved mask
-    # pixel while avoiding a resolution-losing full-page model invocation.
-    if has_mask:
-        repair_mask = getattr(inpainter, 'repair_inpaint_mask', None)
+    source_image = None
+    if full_page and saved_mask is not None:
+        source_image = project.load_inpainted_by_imgname(page_name)
+    if source_image is None:
+        source_image = project.read_img(page_name)
+    saved_radius = 0 if full_page else dilate
+    full_page_radius = dilate if full_page else None
+    mask = normalize_inpaint_mask(saved_mask, source_image.shape, saved_radius)
+    # Local rebuilds persist stable repairs. A touch-up keeps its working
+    # dilation and the model's mask preparation out of the reusable mask.
+    repair_mask = None if full_page else getattr(inpainter, 'repair_inpaint_mask', None)
+    if mask is not None and np.any(mask):
         if callable(repair_mask):
             mask = repair_mask(mask)
         inpainted = _inpaint_complete_mask(
@@ -163,20 +180,22 @@ def reinpaint_project_page(
             mask,
             stop_requested,
             mask_repaired=callable(repair_mask),
+            full_page_radius=full_page_radius,
         )
         if inpainted is None:
             return False
-    else:
+    elif allow_maskless and blocks:
         inpainted = inpainter.inpaint(source_image, None, blocks)
+    else:
+        return False
     if stop_requested is not None and stop_requested():
         return False
     if textdetector is not None:
         residual, _ = textdetector.detect(inpainted, project)
         if stop_requested is not None and stop_requested():
             return False
-        residual = normalize_inpaint_mask(residual, source_image.shape, dilate)
+        residual = normalize_inpaint_mask(residual, source_image.shape, saved_radius)
         if residual is not None and np.any(residual):
-            repair_mask = getattr(inpainter, 'repair_inpaint_mask', None)
             if callable(repair_mask):
                 residual = repair_mask(residual)
             mask = residual if mask is None else cv2.bitwise_or(mask, residual)
@@ -189,6 +208,7 @@ def reinpaint_project_page(
                 residual,
                 stop_requested,
                 mask_repaired=callable(repair_mask),
+                full_page_radius=full_page_radius,
             )
             if repaired is None:
                 return False

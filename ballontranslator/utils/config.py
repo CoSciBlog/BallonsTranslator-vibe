@@ -407,6 +407,8 @@ class DrawPanelConfig(Config):
     rectool_method: int = 0
     recttool_dilate_ksize: int = 2
     reinpaint_dilate_ksize: int = 0
+    reinpaint_full_page: bool = True
+    reinpaint_full_page_radius: int = -1  # Follow the R tool until explicitly overridden.
     shape_fill_shape: str = 'rectangle'
     shape_fill_color: str = '#ffffff'
     shape_fill_alpha: int = 255
@@ -415,15 +417,18 @@ class DrawPanelConfig(Config):
     shape_border_color: str = '#000000'
 
     def __post_init__(self) -> None:
-        if (
-            type(self.reinpaint_dilate_ksize) is not int
-            or not 0 <= self.reinpaint_dilate_ksize <= 100
+        for name, minimum, default in (
+            ('recttool_dilate_ksize', 0, 2),
+            ('reinpaint_dilate_ksize', 0, 0),
+            ('reinpaint_full_page_radius', -1, -1),
         ):
-            LOGGER.warning(
-                'Discard invalid drawpanel.reinpaint_dilate_ksize %r.',
-                self.reinpaint_dilate_ksize,
-            )
-            self.reinpaint_dilate_ksize = 0
+            radius = getattr(self, name)
+            if type(radius) is not int or not minimum <= radius <= 100:
+                LOGGER.warning('Discard invalid drawpanel.%s %r.', name, radius)
+                setattr(self, name, default)
+        if not isinstance(self.reinpaint_full_page, bool):
+            LOGGER.warning('Discard invalid drawpanel.reinpaint_full_page config.')
+            self.reinpaint_full_page = True
         if not isinstance(self.rectool_use_mask, bool):
             LOGGER.warning('Discard invalid drawpanel.rectool_use_mask config.')
             self.rectool_use_mask = True

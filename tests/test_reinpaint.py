@@ -254,6 +254,23 @@ def test_reinpaint_detects_residual_text_and_preserves_the_combined_mask():
     assert project.pages['001.png'][0].text == 'hello'
 
 
+def test_full_page_touchup_saves_new_residual_strokes_without_accumulating_radius():
+    mask = np.zeros((8, 10), np.uint8)
+    mask[1, 1] = 255
+    residual = np.zeros_like(mask)
+    residual[6, 7] = 255
+    project = _Project(mask)
+    project.load_inpainted_by_imgname = lambda name: np.full((8, 10, 3), 11, np.uint8)
+    detector = SimpleNamespace(detect=lambda *args: (residual, []))
+    painter = _Inpainter()
+    assert reinpaint_project_page(project, painter, '001.png', full_page=True, dilate=2, textdetector=detector)
+    assert len(painter.calls) == 2
+    assert painter.calls[1][0][1, 3, 0] == 23
+    assert painter.calls[1][1][6, 9] == 255
+    np.testing.assert_array_equal(project.saved_mask[1], mask | residual)
+    np.testing.assert_array_equal(project.mask_array, mask | residual)
+
+
 def test_residual_repair_retains_the_first_result_when_residual_is_inside_saved_mask():
     project = _Project(np.full((4, 5), 255, dtype=np.uint8))
 

@@ -157,6 +157,20 @@ class DrawingInpainterTest(unittest.TestCase):
         window.show_module_param_dialog.assert_called_once_with('inpainter', 'LLMInpaint')
         self.assertEqual(pcfg.module.inpainter, 'lama_large_512px')
 
+    def test_full_page_rectangle_includes_bottom_right_mask(self) -> None:
+        project = self.canvas.imgtrans_proj
+        project.inpainted_array = np.full((8, 12, 3), 80, np.uint8)
+        project.mask_array = np.zeros((8, 12), np.uint8)
+        project.mask_array[-1, -1] = 255
+        self.panel.rectTool.click()
+        self.panel.rectPanel.methodComboBox.setCurrentIndex(2)
+        self.panel.rectPanel.methodComboBox.activated.emit(2)
+        self.panel.rectPanel.dilate_slider.setValue(0)
+        self.panel.on_end_create_rect(QRectF(0, 0, 12, 8), 0)
+        request = self.panel.rect_inpaint_dict
+        np.testing.assert_array_equal(request['img'], project.inpainted_array)
+        np.testing.assert_array_equal(request['mask'], project.mask_array)
+
     def test_rectangle_mask_toggle_updates_staged_request_independently_of_run(self) -> None:
         project = self.canvas.imgtrans_proj
         project.inpainted_array = np.full((8, 8, 3), 80, np.uint8)

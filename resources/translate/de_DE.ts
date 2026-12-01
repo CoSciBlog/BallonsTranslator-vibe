@@ -3787,6 +3787,10 @@ Once you provide the prompt, I will generate the image.  Then, when you want me 
 <context>
     <name>MainWindow</name>
     <message>
+        <source>Save the mask and inpainted image for {page} before re-inpainting.</source>
+        <translation>Speichere die Maske und das bearbeitete Bild für {page} vor dem erneuten Inpainting.</translation>
+    </message>
+    <message>
         <location filename="../../ballontranslator/ui/mainwindow.py" line="465"/>
         <source>Upscaling project images 2x: </source>
         <translation>Projektbilder werden 2× hochskaliert: </translation>
@@ -7536,6 +7540,22 @@ Starten Sie dann Photoshop neu. Der Explorer öffnet nun die Quelldatei und den 
 <context>
     <name>RunPipelineDialog</name>
     <message>
+        <source>Re-inpaint the whole page like the R tool</source>
+        <translation>Ganze Seite wie mit dem R-Werkzeug erneut inpainten</translation>
+    </message>
+    <message>
+        <source>Apply all saved mask areas together to the existing inpainted image. If none exists, use the original. Turn off to rebuild from the original in local crops.</source>
+        <translation>Alle gespeicherten Maskenbereiche gemeinsam auf dem bereits bearbeiteten Bild inpainten. Beim ersten Lauf wird das Original verwendet. Deaktivieren, um lokale Ausschnitte aus dem Original neu aufzubauen.</translation>
+    </message>
+    <message>
+        <source>R tool (%1 px)</source>
+        <translation>R-Werkzeug (%1 px)</translation>
+    </message>
+    <message>
+        <source>Whole-page mode follows the R tool’s Dilate setting or uses a radius of 0–100 px for this pass. Local mode saves the expanded mask after each successful run.</source>
+        <translation>Der Ganzseitenmodus übernimmt den Dilate-Radius des R-Werkzeugs oder verwendet für diesen Durchlauf einen eigenen Radius von 0–100 px. Im lokalen Modus wird die erweiterte Maske nach jedem erfolgreichen Lauf gespeichert.</translation>
+    </message>
+    <message>
         <source>Upscale 2× first</source>
         <translation>Zuerst 2× hochskalieren</translation>
     </message>
@@ -7557,11 +7577,6 @@ Starten Sie dann Photoshop neu. Der Explorer öffnet nun die Quelldatei und den 
         <location filename="../../ballontranslator/ui/run_pipeline_dialog.py" line="1023"/>
         <source>Re-inpainting mask expansion</source>
         <translation>Maskenerweiterung beim Re-Inpainting</translation>
-    </message>
-    <message>
-        <location filename="../../ballontranslator/ui/run_pipeline_dialog.py" line="1033"/>
-        <source>Expand saved and residual masks by this radius using an ellipse. 0 keeps their current edges. Successful re-inpainting saves the expanded mask; another run expands it again. Applies to current, selected, all-page, and batch re-inpainting.</source>
-        <translation>Gespeicherte Masken und Resttextmasken werden mit einer Ellipse um diesen Radius erweitert. 0 behält die bisherigen Ränder bei. Erfolgreiches Re-Inpainting speichert die erweiterte Maske; ein weiterer Durchlauf erweitert sie erneut. Gilt für aktuelle, ausgewählte und alle Seiten sowie die Stapelverarbeitung.</translation>
     </message>
     <message>
         <location filename="../../ballontranslator/ui/run_pipeline_dialog.py" line="419"/>
