@@ -54,7 +54,7 @@ class ImageIOTest(unittest.TestCase):
 
         self.assertEqual(
             mocked_write.call_args_list[0].kwargs,
-            {'ext': '.webp', 'quality': 82},
+            {'ext': '.webp', 'quality': 101},
         )
         self.assertEqual(
             mocked_write.call_args_list[1].kwargs,
@@ -81,14 +81,30 @@ class ImageIOTest(unittest.TestCase):
 
         self.assertEqual(found, str(jpg_path))
 
-    def test_invalid_intermediate_image_settings_fall_back_safely(self):
+    def test_missing_and_invalid_image_settings_use_webp_defaults(self) -> None:
         config = ProgramConfig(
+            imgsave_quality=-1,
             intermediate_imgsave_ext='.bmp',
-            intermediate_imgsave_quality='maximum',
         )
 
-        self.assertEqual(config.intermediate_imgsave_ext, '.png')
-        self.assertEqual(config.intermediate_imgsave_quality, 100)
+        self.assertEqual((config.imgsave_ext, config.imgsave_quality), ('.webp', 88))
+        self.assertEqual((config.intermediate_imgsave_ext, config.intermediate_imgsave_quality), ('.webp', 88))
+
+    def test_default_webp_mask_round_trips_exact_pixel_values(self) -> None:
+        mask = np.zeros((64, 64), dtype=np.uint8)
+        mask[4:23, 6:19] = 255
+        mask[20:40, 19:40] = 87
+        defaults = ProgramConfig()
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.object(pcfg, 'intermediate_imgsave_ext', defaults.intermediate_imgsave_ext),
+            patch.object(pcfg, 'intermediate_imgsave_quality', defaults.intermediate_imgsave_quality),
+        ):
+            project = ProjImgTrans()
+            project.directory = directory
+            project.save_mask('page.png', mask)
+            self.assertTrue(Path(directory, 'mask', 'page.webp').is_file())
+            np.testing.assert_array_equal(project.load_mask_by_imgname('page.png'), mask)
 
 
 if __name__ == '__main__':

@@ -46,7 +46,8 @@ def project(tmp_path):
         project.save_mask(name, np.full((160, 240), 255, dtype=np.uint8))
         project.save_inpainted(name, np.zeros_like(original))
         Path(project.result_dir()).mkdir(exist_ok=True)
-        imwrite(project.get_result_path(name), original, ext='.png')
+        result = Path(project.get_result_path(name))
+        imwrite(str(result), original, ext=result.suffix)
     project.set_page_ignored('001.png', True)
     project.set_current_img('001.png')
     project.save()
@@ -63,7 +64,8 @@ def test_reset_is_page_specific_and_survives_reload(project, page_name):
     other_blocks = project.pages[other][:]
     target_blocks = project.pages[page_name]
     # Previous output formats must not become visible again after reset.
-    alternate = Path(project.inpainted_dir()) / (Path(page_name).stem + '.webp')
+    saved_inpainted = Path(project.get_inpainted_path(page_name))
+    alternate = saved_inpainted.with_suffix('.png' if saved_inpainted.suffix != '.png' else '.webp')
     alternate.write_bytes(b'older generated output')
     note = Path(project.inpainted_dir()) / (Path(page_name).stem + '.txt')
     note.write_text('user note')

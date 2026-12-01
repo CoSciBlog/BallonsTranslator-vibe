@@ -62,8 +62,8 @@
   - The main window remembers its normal size, screen position, and maximized state when the application closes. If a saved monitor is no longer connected, the window is moved onto the primary screen.
   - The pipeline progress display uses its own native title bar, so it can be moved independently while detection, OCR, inpainting, or translation is running. Stopping remains available through its dedicated **Stop** button.
 
-* Configurable intermediate images
-  - Save masks and inpainted project images as PNG, JPEG, WebP, or JPEG XL with an independent quality setting.
+* Configurable output images
+  - Result images and inpainted intermediate images default to WebP at quality 88. Choose PNG, JPEG, WebP, or JPEG XL with separate quality settings in **Settings → General → Application**. WebP masks use lossless encoding to preserve exact pixel values.
 
 * Low-memory LLM handoff
   - Enable **Unload local models before LLM requests** under **Settings → Pipeline** to release loaded detector, OCR, translator, and inpainter models before an LLM or Ollama request. This makes more RAM and VRAM available to the LLM; released modules load again automatically when needed.

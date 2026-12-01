@@ -596,8 +596,8 @@ class ProjectUpscaleTest(unittest.TestCase):
             project = self._project(directory)
             mask_path = project.get_mask_path('001.png')
             result_path = project.get_result_path('001.png')
-            imwrite(mask_path, np.zeros((3, 4), dtype=np.uint8), ext='.png')
-            imwrite(result_path, np.zeros((3, 4, 3), dtype=np.uint8), ext='.png')
+            project.save_mask('001.png', np.zeros((3, 4), dtype=np.uint8))
+            imwrite(result_path, np.zeros((3, 4, 3), dtype=np.uint8), ext=Path(result_path).suffix)
             project.save()
             replacements, failures, stopped, staging_dir = (
                 stage_upscaled_pages(directory, ['001.png'])

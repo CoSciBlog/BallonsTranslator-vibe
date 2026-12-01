@@ -3155,7 +3155,7 @@ class MainWindow(mainwindow_cls):
                             mask_array,
                             save_params={
                                 'ext': pcfg.intermediate_imgsave_ext,
-                                'quality': pcfg.intermediate_imgsave_quality,
+                                'quality': pcfg.mask_imgsave_quality,
                             },
                         )
                     inpainted_path = self.imgtrans_proj.get_inpainted_path()

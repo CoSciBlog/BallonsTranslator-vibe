@@ -121,8 +121,9 @@ class PercentageLineEdit(QLineEdit):
 
     finish_edited = Signal(str)
 
-    def __init__(self, default_value: str = '100', parent=None) -> None:
+    def __init__(self, default_value: str, parent: Optional[QWidget] = None) -> None:
         super().__init__(default_value, parent=parent)
+        self._default_value = default_value
         validator = CustomIntValidator(0, 101, 3)
         self.setValidator(validator)
         self.textEdited.connect(self.on_text_edited)
@@ -135,7 +136,7 @@ class PercentageLineEdit(QLineEdit):
         if self._edited:
             text = self.text()
             if not text.isnumeric():
-                text = '100'
+                text = self._default_value
                 self.setText(text)
             self.finish_edited.emit(text)
 
@@ -1834,7 +1835,7 @@ class ConfigPanel(OutsideClickFramelessMixin, FramelessWindow):
 
         self.rst_imgformat_combobox, imsave_sublock = applicationConfigPanel.addCombobox(['PNG', 'JPG', 'WEBP', 'JXL'], self.tr('Result image format'))
         self.rst_imgformat_combobox.activated.connect(self.on_rst_imgformat_changed)
-        self.rst_imgquality_edit = PercentageLineEdit('100')
+        self.rst_imgquality_edit = PercentageLineEdit(str(program_config.ProgramConfig.imgsave_quality))
         self.rst_imgquality_edit.setFixedWidth(CONFIG_COMBOBOX_SHORT)
         self.rst_imgquality_edit.finish_edited.connect(self.on_edit_quality_changed)
 
@@ -1845,7 +1846,7 @@ class ConfigPanel(OutsideClickFramelessMixin, FramelessWindow):
 
         self.intermediate_imgformat_combobox, intermediate_imsave_sublock = applicationConfigPanel.addCombobox(['PNG', 'JPG', 'WEBP', 'JXL'], self.tr('Intermediate image format'))
         self.intermediate_imgformat_combobox.activated.connect(self.on_intermediate_imgformat_changed)
-        self.intermediate_imgquality_edit = PercentageLineEdit('100')
+        self.intermediate_imgquality_edit = PercentageLineEdit(str(program_config.ProgramConfig.intermediate_imgsave_quality))
         self.intermediate_imgquality_edit.setFixedWidth(CONFIG_COMBOBOX_SHORT)
         self.intermediate_imgquality_edit.finish_edited.connect(self.on_intermediate_imgquality_changed)
 

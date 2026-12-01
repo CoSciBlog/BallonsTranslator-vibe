@@ -1568,7 +1568,7 @@ class ProjImgTrans:
             self.get_mask_path(img_name),
             mask,
             ext=pcfg.intermediate_imgsave_ext,
-            quality=pcfg.intermediate_imgsave_quality,
+            quality=pcfg.mask_imgsave_quality,
         )
 
     def save_inpainted(self, img_name: str, inpainted: np.ndarray) -> None:

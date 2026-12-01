@@ -613,10 +613,10 @@ class ProgramConfig(Config):
     pre_mt_sublist: List = field(default_factory=lambda: list())
     mt_sublist: List = field(default_factory=lambda: list())
     display_lang: str = field(default_factory=lambda: shared.DEFAULT_DISPLAY_LANG) # to always apply shared.DEFAULT_DISPLAY_LANG
-    imgsave_quality: int = 100
-    imgsave_ext: str = '.png'
-    intermediate_imgsave_ext: str = '.png'
-    intermediate_imgsave_quality: int = 100
+    imgsave_quality: int = 88
+    imgsave_ext: str = '.webp'
+    intermediate_imgsave_ext: str = '.webp'
+    intermediate_imgsave_quality: int = 88
     show_text_style_preset: bool = True
     expand_tstyle_panel: bool = True
     show_text_effect_panel: bool = True
@@ -680,26 +680,26 @@ class ProgramConfig(Config):
                 self.remove_translation_line_breaks,
             )
             self.remove_translation_line_breaks = False
-        if (
-            type(self.intermediate_imgsave_ext) is not str
-            or self.intermediate_imgsave_ext not in {
-                '.png', '.jpg', '.jpeg', '.webp', '.jxl'
-            }
+        result_formats = {'.png', '.jpg', '.webp', '.jxl'}
+        for setting_name, formats in (
+            ('imgsave_ext', result_formats),
+            ('intermediate_imgsave_ext', result_formats | {'.jpeg'}),
         ):
-            LOGGER.warning(
-                'Discard invalid intermediate_imgsave_ext config %r.',
-                self.intermediate_imgsave_ext,
-            )
-            self.intermediate_imgsave_ext = '.png'
-        if (
-            type(self.intermediate_imgsave_quality) is not int
-            or not 0 <= self.intermediate_imgsave_quality <= 101
-        ):
-            LOGGER.warning(
-                'Discard invalid intermediate_imgsave_quality config %r.',
-                self.intermediate_imgsave_quality,
-            )
-            self.intermediate_imgsave_quality = 100
+            value = getattr(self, setting_name)
+            if type(value) is not str or value not in formats:
+                LOGGER.warning('Discard invalid %s config %r.', setting_name, value)
+                setattr(self, setting_name, getattr(type(self), setting_name))
+        for setting_name in ('imgsave_quality', 'intermediate_imgsave_quality'):
+            value = getattr(self, setting_name)
+            if type(value) is not int or not 0 <= value <= 101:
+                LOGGER.warning('Discard invalid %s config %r.', setting_name, value)
+                setattr(self, setting_name, getattr(type(self), setting_name))
+
+    @property
+    def mask_imgsave_quality(self) -> int:
+        """Keep WebP mask samples exact when the intermediate format is WebP."""
+        # OpenCV switches to lossless WebP above quality 100.
+        return 101 if self.intermediate_imgsave_ext == '.webp' else self.intermediate_imgsave_quality
 
     @staticmethod
     def load(cfg_path: str):

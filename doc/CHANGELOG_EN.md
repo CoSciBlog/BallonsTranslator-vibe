@@ -1,5 +1,8 @@
 # Changelogs
 
+### 2026-12-01 — 1.5.23+vibe.86
+- Result and inpainted intermediate images now default to WebP at quality 88. WebP masks preserve their pixels with lossless encoding.
+
 ### 2026-12-01 — 1.5.23+vibe.85
 - **Reset page data** starts immediately from the page context menu. **Ctrl+Z** restores the latest reset during the current page view, including live drawings, processing metadata, and backed-up output files.
 
