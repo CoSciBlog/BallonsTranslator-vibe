@@ -2594,6 +2594,9 @@ class ModuleManager(QObject):
                 self.imgtrans_proj is not None and self.imgtrans_proj.num_pages > 0:
             # Rendering reuses the normal page-finished path without preparing
             # or running any pipeline module.
+            thread = getattr(self, 'imgtrans_thread', None)
+            if thread is not None:
+                thread.clearStopRequest()
             page_indexes = range(self.imgtrans_proj.num_pages)
             if pages_to_process is not None:
                 page_index_by_name = {

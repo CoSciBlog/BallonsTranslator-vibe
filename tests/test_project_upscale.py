@@ -22,6 +22,7 @@ from ballontranslator.utils.batch_processing import (
     build_batch_tasks,
 )
 from ballontranslator.utils.config import pcfg
+from ballontranslator.utils import shared
 from ballontranslator.utils.proj_imgtrans import ProjImgTrans
 from ballontranslator.utils.textblock import TextBlock
 from ballontranslator.utils.upscale import (
@@ -31,7 +32,7 @@ from ballontranslator.utils.upscale import (
     upscaled_page_name,
 )
 from ballontranslator.ui.mainwindow import MainWindow, PageListView
-from ballontranslator.ui.io_thread import ProjectUpscaleThread
+from ballontranslator.ui.io_thread import ImgSaveThread, ProjectUpscaleThread
 
 
 class _UpscaleWindow(SimpleNamespace):
@@ -266,7 +267,10 @@ class ProjectUpscaleTest(unittest.TestCase):
             imgtrans_proj=SimpleNamespace(
                 glossary_workspace=None,
                 save=Mock(),
+                pages={'cover.jpg': []},
             ),
+            _queue_ignored_page_results=Mock(return_value=['result/cover']),
+            imsave_thread=Mock(wait_for_saves=Mock(return_value=True), failed_paths=set()),
             module_manager=SimpleNamespace(
                 translator=SimpleNamespace(
                     reset_translation_context=reset_context,
@@ -281,6 +285,8 @@ class ProjectUpscaleTest(unittest.TestCase):
             MainWindow._complete_batch_task(owner)
 
         reset_context.assert_called_once_with()
+        owner._queue_ignored_page_results.assert_called_once_with(owner.imgtrans_proj.pages)
+        owner.imsave_thread.wait_for_saves.assert_called_once_with(owner)
         resume_store.mark_completed.assert_called_once_with(
             resume_plan,
             batch_task_key(current_task),
@@ -309,7 +315,9 @@ class ProjectUpscaleTest(unittest.TestCase):
             imgtrans_proj=SimpleNamespace(
                 glossary_workspace=None,
                 save=Mock(),
+                pages={},
             ),
+            _queue_ignored_page_results=Mock(return_value=[]),
             module_manager=SimpleNamespace(
                 output_limited_pages=('37_x2.jpg',),
                 translator=SimpleNamespace(
@@ -468,7 +476,7 @@ class ProjectUpscaleTest(unittest.TestCase):
                 imgtrans_proj=project,
                 module_manager=Mock(pipelineBusy=Mock(return_value=False)),
                 canvas=Mock(projstate_unsaved=False, text_change_unsaved=Mock(return_value=False)),
-                imsave_thread=Mock(isRunning=Mock(return_value=True)),
+                imsave_thread=Mock(isRunning=Mock(return_value=True), im_save_list=[]),
                 project_upscale_thread=worker,
                 project_upscale_progress=Mock(),
                 bottomBar=Mock(textblockChecker=Mock(isChecked=Mock(return_value=False))),
@@ -507,6 +515,7 @@ class ProjectUpscaleTest(unittest.TestCase):
                 MainWindow.on_project_upscale_finished(owner, *completed[0])
 
             owner.openJsonProj.assert_called_once()
+            self.assertEqual(owner._ignored_run_pages, (project.load_identity, ['006_upscaled_4x.png']))
             owner.module_manager.runImgtransPipeline.assert_called_once_with(
                 ['001_x2.png', '002.png', '003.png', '004_upscaled_2x.png', '006.png'],
                 render_only=False,
@@ -526,6 +535,36 @@ class ProjectUpscaleTest(unittest.TestCase):
             owner.module_manager.runImgtransPipeline.assert_called_once_with(
                 ['001_x2.png', '003.png'], render_only=False,
             )
+
+    def test_run_exports_originals_for_selected_ignored_pages_without_modules(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            source = np.full((8, 12, 4), 90, dtype=np.uint8)
+            source[..., 3] = 123
+            names = ('cover.png', 'credits.png', 'extra.png')
+            for name in names:
+                imwrite(osp.join(directory, name), source, ext='.png')
+            project = ProjImgTrans(directory)
+            for name in names:
+                project.set_page_ignored(name, True)
+            project.save()
+            writer = ImgSaveThread()
+            owner = SimpleNamespace(imgtrans_proj=project, imsave_thread=writer, module_manager=Mock())
+            owner._queue_ignored_page_results = MethodType(MainWindow._queue_ignored_page_results, owner)
+            before = Path(project.proj_path).read_bytes()
+
+            with patch.object(pcfg, 'imgsave_ext', '.webp'), patch.object(pcfg, 'imgsave_quality', 88):
+                MainWindow.on_run_imgtrans(owner, pages_to_process=list(names[:2]))
+                with patch.object(shared, 'HEADLESS', True):
+                    self.assertTrue(writer.wait_for_saves(None))
+
+                self.assertEqual(writer.failed_paths, set())
+                self.assertFalse(Path(project.get_result_path('extra.png')).exists())
+                for name in names[:2]:
+                    result = imread(project.get_result_path(name))
+                    self.assertEqual(result.shape, source.shape)
+                    np.testing.assert_array_equal(result[..., 3], source[..., 3])
+            owner.module_manager.runImgtransPipeline.assert_not_called()
+            self.assertEqual(Path(project.proj_path).read_bytes(), before)
 
     def test_upscale_image_is_exactly_twice_the_source_size(self):
         source = np.zeros((3, 5, 4), dtype=np.uint8)

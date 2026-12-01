@@ -1,5 +1,8 @@
 import numpy as np
+import os
 import os.path as osp
+import shutil
+import tempfile
 import traceback
 from threading import Event
 from typing import List, Optional
@@ -50,6 +53,7 @@ class ImgSaveThread(ThreadBase):
         self.im_save_list = []
         # Track image stems so saving in another format can recover a failure.
         self.failed_paths: set[str] = set()
+        self.finished.connect(self._start_pending_saves)
 
     def wait_for_saves(self, parent: Optional[QWidget]) -> bool:
         """Drain queued writes without freezing Qt; cancellation leaves them running.
@@ -71,9 +75,7 @@ class ImgSaveThread(ThreadBase):
                     self.wait()
                     if not self.im_save_list:
                         break
-                    # Enqueues during thread exit can miss saveImg's job check.
-                    self.job = self._save_img
-                    self.start()
+                    self._start_pending_saves()
                 if progress is None:
                     self.wait()
                 elif progress.exec_() != QDialog.DialogCode.Accepted:
@@ -84,39 +86,57 @@ class ImgSaveThread(ThreadBase):
                 self.finished.disconnect(progress.accept)
                 progress.deleteLater()
 
-    def saveImg(self, save_path: str, img: QImage, pagename_in_proj: str = '', save_params: dict = None, keep_alpha=False):
+    def saveImg(
+        self, save_path: str, img: QImage | QPixmap | np.ndarray | str,
+        pagename_in_proj: str = '', save_params: Optional[dict] = None,
+        keep_alpha: bool = False,
+    ) -> None:
+        """Queue rendered pixels or a source path for background image saving."""
         self.im_save_list.append((save_path, img, pagename_in_proj, save_params, keep_alpha))
-        if self.job is None:
+        self._start_pending_saves()
+
+    def _start_pending_saves(self) -> None:
+        # A save enqueued as the worker exits is picked up by finished.
+        if self.im_save_list and not self.isRunning():
             self.job = self._save_img
             self.start()
 
     def _save_img(self) -> None:
-        while True:
-            if len(self.im_save_list) == 0:
-                break
+        while self.im_save_list:
             save_path, img, pagename_in_proj, save_params, keep_alpha = self.im_save_list[0]
-            if save_params is None:
-                save_params = {}
-            if isinstance(img, QImage) or isinstance(img, QPixmap):
-                img = pixmap2ndarray(img, keep_alpha=keep_alpha)
-            imwrite(save_path, img, **save_params)
-            self.failed_paths.discard(osp.splitext(save_path)[0])
-            self.img_writed.emit(pagename_in_proj)
-            self.im_save_list.pop(0)
-
-    def on_exec_failed(self) -> None:
-        if len(self.im_save_list) > 0:
-            self.failed_paths.add(osp.splitext(self.im_save_list[0][0])[0])
-            self.im_save_list.pop(0)
-            if len(self.im_save_list) == 0:
-                self.job = None
+            path_stem = osp.splitext(save_path)[0]
+            try:
+                if isinstance(img, str):
+                    self._save_source_image(img, save_path, **(save_params or {}))
+                else:
+                    if isinstance(img, (QImage, QPixmap)):
+                        img = pixmap2ndarray(img, keep_alpha=keep_alpha)
+                    imwrite(save_path, img, **(save_params or {}))
+            except Exception as error:
+                self.failed_paths.add(path_stem)
+                create_error_dialog(error, self._thread_error_msg, self._thread_exception_type)
             else:
-                try:
-                    self.job()
-                except Exception as e:
-                    self.on_exec_failed()
-                    create_error_dialog(e, self._thread_error_msg, self._thread_exception_type)
+                self.failed_paths.discard(path_stem)
+                self.img_writed.emit(pagename_in_proj)
+            finally:
+                self.im_save_list.pop(0)
 
+    @staticmethod
+    def _save_source_image(source: str, destination: str, *, quality: int) -> None:
+        """Export a source page without touching its project or canvas state."""
+        directory = osp.dirname(destination)
+        os.makedirs(directory, exist_ok=True)
+        extension = osp.splitext(destination)[1].lower()
+        with tempfile.TemporaryDirectory(prefix='.result_', dir=directory) as staging:
+            target = osp.join(staging, osp.basename(destination))
+            if osp.splitext(source)[1].lower() == extension:
+                shutil.copyfile(source, target)
+            else:
+                image = imread(source)
+                if image is None:
+                    raise OSError(f'Unable to read source image: {source}')
+                imwrite(target, image, ext=extension, quality=quality)
+            os.replace(target, destination)
 
 
 

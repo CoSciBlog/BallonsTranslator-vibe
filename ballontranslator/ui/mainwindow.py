@@ -1,7 +1,7 @@
 import os.path as osp
 import os, re, shutil, traceback, sys, uuid
 from dataclasses import dataclass
-from typing import Dict, List, Optional, Tuple, Union
+from typing import Dict, Iterable, List, Optional, Tuple, Union
 from pathlib import Path
 import subprocess
 from functools import partial
@@ -393,6 +393,7 @@ class MainWindow(mainwindow_cls):
         self._run_imgtrans_wo_textstyle_update = False
         self._render_only = False
         self._render_global_format = None
+        self._ignored_run_pages: Optional[Tuple[object, List[str]]] = None
         self._llm_context_dirty = False
         self.glossary_window: Optional[GlossaryWindow] = None
         self.pipeline_history_window: Optional[PipelineHistoryWindow] = None
@@ -2224,6 +2225,8 @@ class MainWindow(mainwindow_cls):
     def _complete_batch_task(self) -> None:
         if self._batch_options is None or self._batch_task is None:
             return
+        directory = self._batch_task.project_directory
+        last_project_task = not any(task.project_directory == directory for task in self._batch_tasks)
         try:
             workspace = self.imgtrans_proj.glossary_workspace
             if workspace is not None and self._batch_task.phase != 'upscale':
@@ -2231,6 +2234,13 @@ class MainWindow(mainwindow_cls):
                     workspace.promote_confirmed_to_series()
                 workspace.complete_project()
             self.imgtrans_proj.save(keep_exist_as_backup=True)
+            if last_project_task and self._batch_task.phase != 'upscale':
+                result_stems = self._queue_ignored_page_results(self.imgtrans_proj.pages)
+                if result_stems and (
+                    not self.imsave_thread.wait_for_saves(self)
+                    or self.imsave_thread.failed_paths.intersection(result_stems)
+                ):
+                    self._batch_failed = True
         except Exception as error:
             create_error_dialog(
                 error,
@@ -2272,8 +2282,7 @@ class MainWindow(mainwindow_cls):
                     'Could not update the batch resume checkpoint: %s', error
                 )
 
-        directory = self._batch_task.project_directory
-        if not any(task.project_directory == directory for task in self._batch_tasks):
+        if last_project_task and not self._batch_failed:
             self._batch_finished_projects.add(directory)
             self._update_batch_project_progress()
             reset_context = getattr(
@@ -2418,7 +2427,7 @@ class MainWindow(mainwindow_cls):
                 save_proj=True,
                 restore_interface=True,
             )
-        if self.imsave_thread.isRunning():
+        if self.imsave_thread.isRunning() or self.imsave_thread.im_save_list:
             self._pending_reinpaint_request = (
                 self.imgtrans_proj.directory,
                 self.imgtrans_proj.load_identity,
@@ -2429,9 +2438,9 @@ class MainWindow(mainwindow_cls):
 
     def _start_pending_reinpaint(self) -> None:
         pending = self._pending_reinpaint_request
-        self._pending_reinpaint_request = None
-        if pending is None:
+        if pending is None or self.imsave_thread.im_save_list:
             return
+        self._pending_reinpaint_request = None
         directory, load_identity, pages = pending
         if (
             directory != self.imgtrans_proj.directory
@@ -2475,7 +2484,7 @@ class MainWindow(mainwindow_cls):
         self,
         page_names: List[str],
         *,
-        before_pipeline: bool = False,
+        pipeline_pages: Optional[List[str]] = None,
         continue_mode: bool = False,
     ) -> None:
         project = self.imgtrans_proj
@@ -2498,9 +2507,7 @@ class MainWindow(mainwindow_cls):
             )
             return
         page_names = [page_name for page_name in page_names if page_name in project.pages]
-        pipeline_pages = None
-        if before_pipeline:
-            pipeline_pages = page_names
+        if pipeline_pages is not None:
             page_names = [
                 page_name for page_name in page_names
                 if not project.has_page_upscale_metadata(page_name)
@@ -2541,16 +2548,16 @@ class MainWindow(mainwindow_cls):
                 restore_interface=True,
             ):
                 return
-        if self.imsave_thread.isRunning():
+        if self.imsave_thread.isRunning() or self.imsave_thread.im_save_list:
             self._pending_project_upscale = request
             return
         self._start_project_upscale(request.page_names, request=request)
 
     def _start_pending_project_upscale(self) -> None:
         pending = self._pending_project_upscale
-        self._pending_project_upscale = None
-        if pending is None:
+        if pending is None or self.imsave_thread.im_save_list:
             return
+        self._pending_project_upscale = None
         if (
             pending.directory != self.imgtrans_proj.directory
             or pending.load_identity is not self.imgtrans_proj.load_identity
@@ -3468,6 +3475,12 @@ class MainWindow(mainwindow_cls):
             getattr(self.module_manager, 'pipeline_preparation_failed', False)
         )
         stopped = self.module_manager.imgtrans_thread.isStopRequested()
+        ignored_run_pages = getattr(self, '_ignored_run_pages', None)
+        self._ignored_run_pages = None
+        if ignored_run_pages is not None and not preparation_failed and not stopped:
+            load_identity, pages = ignored_run_pages
+            if load_identity is self.imgtrans_proj.load_identity:
+                self._queue_ignored_page_results(pages)
         MainWindow._finish_pipeline_history(
             self,
             'failed' if preparation_failed else ('cancelled' if stopped else 'completed')
@@ -3533,7 +3546,7 @@ class MainWindow(mainwindow_cls):
         if shared.HEADLESS:
             if self.module_manager.imgtrans_thread.isStopRequested():
                 LOGGER.error('Batch translation stopped; remaining directories were not processed.')
-                self.imsave_thread.wait()
+                self.imsave_thread.wait_for_saves(None)
                 self.app.quit()
             else:
                 self.run_next_dir()
@@ -3544,6 +3557,22 @@ class MainWindow(mainwindow_cls):
                 if blk.vertical:
                     blk.alignment = TextAlignment.Center
                 blk.vertical = False
+
+    def _queue_ignored_page_results(self, pages: Iterable[str]) -> List[str]:
+        """Export original images for ignored pages and return their result stems."""
+        project = self.imgtrans_proj
+        result_stems = []
+        for page_name in pages:
+            if page_name not in project.pages or not project.is_page_ignored(page_name):
+                continue
+            result_path = project.get_result_path(page_name)
+            self.imsave_thread.saveImg(
+                result_path,
+                osp.join(project.directory, page_name),
+                save_params={'quality': pcfg.imgsave_quality},
+            )
+            result_stems.append(osp.splitext(result_path)[0])
+        return result_stems
 
     def on_pagtrans_finished(self, page_index: int) -> None:
         blk_list = self.imgtrans_proj.get_blklist_byidx(page_index)
@@ -4038,7 +4067,7 @@ class MainWindow(mainwindow_cls):
         # Continue always scans the whole project; the dialog range applies only
         # to a fresh run.
         has_explicit_range = pages_to_process is not None and not continue_mode
-        requested_pages = (
+        selected_pages = (
             all_page_names
             if not has_explicit_range
             else [
@@ -4052,10 +4081,14 @@ class MainWindow(mainwindow_cls):
             'pipeline_pages',
             None,
         )
+        requested_pages = selected_pages
+        ignored_pages = []
+        in_batch = getattr(self, '_batch_options', None) is not None
         if callable(select_pipeline_pages):
-            requested_pages = select_pipeline_pages(requested_pages)
-            if not requested_pages:
-                return
+            requested_pages = select_pipeline_pages(selected_pages)
+            if not in_batch and len(requested_pages) != len(selected_pages):
+                eligible = set(requested_pages)
+                ignored_pages = [page for page in selected_pages if page not in eligible]
 
         pipeline_pages = (
             requested_pages
@@ -4068,12 +4101,16 @@ class MainWindow(mainwindow_cls):
                 for page_name in requested_pages
                 if not self.imgtrans_proj.get_page_progress(page_name)
             ]
-            if not pipeline_pages:
-                return
             requested_pages = pipeline_pages
+        if not requested_pages:
+            if ignored_pages:
+                self._queue_ignored_page_results(ignored_pages)
+            if shared.HEADLESS:
+                QTimer.singleShot(0, self.run_next_dir)
+            return
         if upscale_first and not render_only:
             self._run_page_upscale(
-                requested_pages, before_pipeline=True, continue_mode=continue_mode,
+                requested_pages, pipeline_pages=selected_pages, continue_mode=continue_mode,
             )
             return
 
@@ -4140,8 +4177,12 @@ class MainWindow(mainwindow_cls):
             requested_pages,
         )
         pipeline_kwargs = {'render_only': render_only}
-        if getattr(self, '_batch_options', None) is not None:
+        if in_batch:
             pipeline_kwargs['continue_on_output_limit'] = True
+        # Queue originals after page rendering and any save triggered by navigation.
+        self._ignored_run_pages = (
+            (self.imgtrans_proj.load_identity, ignored_pages) if ignored_pages else None
+        )
         self.module_manager.runImgtransPipeline(
             pipeline_pages,
             **pipeline_kwargs,
@@ -4499,8 +4540,7 @@ class MainWindow(mainwindow_cls):
 
     def run_next_dir(self):
         if len(self.exec_dirs) == 0:
-            while self.imsave_thread.isRunning():
-                time.sleep(0.1)
+            self.imsave_thread.wait_for_saves(None)
             LOGGER.info(f'finished translating all dirs, please enter next dirs to translate (separated by comma). enter "exit" to quit app.')
             new_exec_dirs = input()
             if new_exec_dirs.strip().lower() == 'exit':
@@ -4514,7 +4554,7 @@ class MainWindow(mainwindow_cls):
         LOGGER.info(f'translating {d} ...')
         self.openDir(d)
         shared.pbar = {}
-        npages = len(self.imgtrans_proj.pages)
+        npages = len(self.imgtrans_proj.pipeline_pages())
         if npages > 0:
             if pcfg.module.enable_detect:
                 shared.pbar['detect'] = tqdm(range(npages), desc="Text Detection")

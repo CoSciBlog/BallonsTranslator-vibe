@@ -835,7 +835,8 @@ class CanvasSaveStateTests(unittest.TestCase):
             np.full((10, 10), 255, np.uint8), [10, 150, 20, 160],
         ))
         expected = self.project.inpainted_array.copy()
-        with patch.object(self.host.module_manager, 'runImgtransPipeline') as pipeline, \
+        with patch.object(C.pcfg, 'intermediate_imgsave_ext', '.png'), \
+                patch.object(self.host.module_manager, 'runImgtransPipeline') as pipeline, \
                 patch('ballontranslator.ui.mainwindow.create_error_dialog') as project_error, \
                 patch('ballontranslator.ui.io_thread.create_error_dialog') as image_error:
             with patch.object(self.project, 'save', side_effect=OSError('Disk full')):
@@ -894,6 +895,7 @@ class CanvasSaveStateTests(unittest.TestCase):
         for headless in (False, True):
             with self.subTest(headless=headless):
                 writer = ImgSaveThread(self.host)
+                existing_receivers = writer.receivers(writer.finished)
                 drained, release = threading.Event(), threading.Event()
                 save = writer._save_img
                 dialogs = []
@@ -931,7 +933,7 @@ class CanvasSaveStateTests(unittest.TestCase):
                 QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
                 gc.collect()
                 self.assertTrue(all(ref() is None for ref in dialogs))
-                self.assertEqual(writer.receivers(writer.finished), 0)
+                self.assertEqual(writer.receivers(writer.finished), existing_receivers)
 
     def test_explicit_transform_edits_exit_eraser(self) -> None:
         session = self.panel.formatpanel.text_transform_session

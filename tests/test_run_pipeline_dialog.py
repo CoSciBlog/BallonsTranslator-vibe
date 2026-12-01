@@ -2140,11 +2140,21 @@ class RunPipelineDialogTests(unittest.TestCase):
             module_manager=SimpleNamespace(
                 runImgtransPipeline=lambda *args, **kwargs: calls.append(
                     (args, kwargs)
-                )
+                ),
+                imgtrans_thread=Mock(isStopRequested=Mock(return_value=False)),
             ),
+            _queue_ignored_page_results=Mock(),
         )
 
         MainWindow.on_run_imgtrans(owner)
+        owner._queue_ignored_page_results.assert_not_called()
+        with patch.object(pcfg.module, 'empty_runcache', False), patch(
+            'ballontranslator.ui.mainwindow.shared.args',
+            SimpleNamespace(export_translation_txt=False, export_source_txt=False),
+            create=True,
+        ):
+            MainWindow.on_imgtrans_pipeline_finished(owner)
+        owner._queue_ignored_page_results.assert_called_once_with(['002.png'])
 
         self.assertEqual(project.pages['002.png'][0].get_text(), 'ignored')
         self.assertEqual(
@@ -2293,7 +2303,7 @@ class RunPipelineDialogTests(unittest.TestCase):
             owner, continue_mode=True, pages_to_process=['002.png', '003.png'], upscale_first=True,
         )
         owner._run_page_upscale.assert_called_once_with(
-            ['001.png', '003.png'], before_pipeline=True, continue_mode=True,
+            ['001.png', '003.png'], pipeline_pages=['001.png', '002.png', '003.png'], continue_mode=True,
         )
         self.assertEqual(calls, [])
 
@@ -2390,7 +2400,7 @@ class RunPipelineDialogTests(unittest.TestCase):
             bottomBar=SimpleNamespace(
                 textblockChecker=SimpleNamespace(isChecked=lambda: False)
             ),
-            imgtrans_proj=SimpleNamespace(pages={}),
+            imgtrans_proj=SimpleNamespace(pages={'001.png': []}),
             st_manager=SimpleNamespace(updateTextBlkList=lambda: None),
             _save_before_render=Mock(return_value=True),
             module_manager=SimpleNamespace(
@@ -2999,6 +3009,7 @@ class RunPipelineDialogTests(unittest.TestCase):
         finished = []
         owner = SimpleNamespace(
             imgtrans_proj=SimpleNamespace(is_empty=False, num_pages=3),
+            imgtrans_thread=Mock(),
             progress_msgbox=SimpleNamespace(hide=lambda: None),
             terminateRunningThread=lambda: None,
             page_trans_finished=SimpleNamespace(emit=pages.append),
@@ -3014,6 +3025,7 @@ class RunPipelineDialogTests(unittest.TestCase):
 
         self.assertEqual(pages, [0, 1, 2])
         self.assertEqual(finished, [True])
+        owner.imgtrans_thread.clearStopRequest.assert_called_once_with()
 
     def test_render_only_skips_ignored_pages(self):
         pages = []
@@ -3027,6 +3039,7 @@ class RunPipelineDialogTests(unittest.TestCase):
         }
         owner = SimpleNamespace(
             imgtrans_proj=project,
+            imgtrans_thread=Mock(),
             progress_msgbox=SimpleNamespace(hide=lambda: None),
             terminateRunningThread=lambda: None,
             page_trans_finished=SimpleNamespace(emit=pages.append),
