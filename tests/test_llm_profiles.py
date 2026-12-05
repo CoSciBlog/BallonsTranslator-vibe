@@ -40,6 +40,49 @@ from ballontranslator.utils.secret_store import SecretStore, is_portable_secret
 
 
 class CodexProfileConfigTest(unittest.TestCase):
+    def test_ollama_reasoning_without_advertised_levels(self) -> None:
+        template = '{{ reasoning_effort }}<|content_thinking|>{{ message.reasoning_content }}'
+        inkling = {'capabilities': ['tools', 'completion', 'vision'], 'template': template}
+        for metadata in (inkling, {'capabilities': ['completion', 'thinking']}):
+            with self.subTest(metadata=metadata):
+                capability = parse_ollama_thinking_capability(metadata)
+                self.assertIs(capability.supported, True)
+                self.assertEqual(capability.options, (THINKING_AUTO,))
+                self.assertEqual(capability.default, '')
+
+        explicit = parse_ollama_thinking_capability({
+            **inkling, 'thinking': {'values': [False], 'default': False},
+        })
+        self.assertIs(explicit.supported, False)
+        self.assertEqual(explicit.options, (THINKING_DISABLED,))
+        for metadata in (
+            {'details': {'family': 'inkling2_loop'}},
+            {'capabilities': 'thinking', 'template': None},
+            {'template': '{{ reasoning_effort }}'},
+        ):
+            with self.subTest(metadata=metadata):
+                self.assertIsNone(parse_ollama_thinking_capability(metadata).supported)
+
+    def test_inkling_stop_override_preserves_unrelated_server_stops(self) -> None:
+        metadata = {
+            'template': '{{ reasoning_effort }}<|content_thinking|><|content_model_end_sampling|>',
+            'parameters': 'stop "<|message_model|>"\nstop "<|end_message|>"\nstop "END"\n'
+                          'stop "<|content_text|>"\nstop "<|content_model_end_sampling|>"',
+        }
+        capability = parse_ollama_thinking_capability(metadata)
+        self.assertEqual(capability.stop_sequences, ('END', '<|content_model_end_sampling|>'))
+        for change in ({'template': ''}, {'parameters': 'stop "END"'},
+                       {'parameters': 'stop "<|content_text|>"\nstop unexpected'}):
+            with self.subTest(change=change):
+                self.assertEqual(parse_ollama_thinking_capability({**metadata, **change}).stop_sequences, ())
+
+        saved = {'model': 'inkling', 'ollama_thinking_model': 'inkling',
+                 'ollama_stop_sequences': ['END', 7, '']}
+        with self.assertLogs('BallonTranslator', level='WARNING'):
+            self.assertEqual(profile_from_config(saved).ollama_stop_sequences, ['END'])
+        saved.update(model='another', ollama_stop_sequences=['END'])
+        self.assertEqual(profile_from_config(saved).ollama_stop_sequences, [])
+
     def test_ollama_thinking_metadata_preserves_exact_model_controls(self) -> None:
         capability = parse_ollama_thinking_capability({
             'thinking': {

@@ -17,7 +17,7 @@ from ballontranslator.modules.llm_chat import (
     openai_chat_completion_args,
     openai_json_response_format,
 )
-from ballontranslator.utils.llm_profiles import THINKING_ENABLED, default_profile
+from ballontranslator.utils.llm_profiles import THINKING_AUTO, THINKING_ENABLED, default_profile
 
 
 class FakeAuthError(Exception):
@@ -168,6 +168,45 @@ class LLMChatRequesterTest(unittest.TestCase):
         self.assertEqual(result.usage.total_tokens, 12)
         self.assertEqual(result.content, '{"translation":"Hello"}')
         client.close.assert_called_once_with()
+
+    def test_detected_ollama_stops_apply_only_to_the_matching_request_model(self) -> None:
+        profile = default_profile('Ollama')
+        profile.model = profile.ollama_thinking_model = 'inkling'
+        profile.ollama_thinking_supported = True
+        profile.thinking_level_options = [THINKING_AUTO]
+        profile.ollama_context_length = 4096
+        profile.ollama_stop_sequences = ['<|content_model_end_sampling|>']
+        client = mock.Mock()
+        client.post.return_value.status_code = 200
+        client.post.return_value.json.return_value = {
+            'message': {'content': '266', 'thinking': 'separate channel'}, 'done_reason': 'stop',
+        }
+        with mock.patch.object(self.requester, '_http_client', return_value=client):
+            for model, extra, expected in (
+                ('inkling', {}, profile.ollama_stop_sequences),
+                ('inkling', {'stop': ['custom']}, ['custom']),
+                ('vision-model', {}, None),
+            ):
+                with self.subTest(model=model, extra=extra):
+                    result = self.requester.request_chat_completion(profile, {
+                        'model': model, 'messages': [], **extra,
+                    })
+                    payload = client.post.call_args.kwargs['json']
+                    self.assertEqual(payload['options'].get('stop'), expected)
+                    self.assertNotIn('think', payload)
+                    self.assertEqual(result.content, '266')
+
+        profile.ollama_context_length = 0
+        sdk = mock.Mock()
+        sdk.chat.completions.create.return_value.choices = [
+            SimpleNamespace(message=SimpleNamespace(content='266'), finish_reason='stop'),
+        ]
+        with mock.patch.object(self.requester, '_initialize_client', return_value=sdk):
+            result = self.requester.request_chat_completion(profile, {'model': 'inkling', 'messages': []})
+        sdk.chat.completions.create.assert_called_once_with(
+            model='inkling', messages=[], stop=profile.ollama_stop_sequences,
+        )
+        self.assertEqual(result.content, '266')
 
     def test_native_ollama_auto_thinking_retries_empty_content_disabled(self) -> None:
         profile = default_profile('Ollama')

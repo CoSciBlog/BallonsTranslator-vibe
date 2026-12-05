@@ -218,6 +218,7 @@ class LLMProfile(Config):
     ollama_thinking_model: str = ""
     ollama_thinking_supported: Optional[bool] = None
     ollama_thinking_default: str = ""
+    ollama_stop_sequences: List[str] = field(default_factory=list)
     prompt: str = DEFAULT_TRANSLATION_PROMPT
     vision_prompt: str = DEFAULT_OCR_PROMPT
     image_prompt: str = DEFAULT_INPAINT_PROMPT
@@ -309,6 +310,12 @@ class LLMProfile(Config):
                 self.id or self.name,
             )
             self.ollama_thinking_default = ''
+        raw_stops = self.ollama_stop_sequences
+        self.ollama_stop_sequences = [
+            stop for stop in raw_stops if isinstance(stop, str) and stop
+        ] if isinstance(raw_stops, list) else []
+        if self.ollama_stop_sequences != raw_stops:
+            LOGGER.warning('Discard invalid Ollama stop sequences for %s.', self.id or self.name)
         if self.backend not in ('openai', 'codex', 'unavailable'):
             LOGGER.warning('Discard invalid LLM profile backend for %s.', self.id or self.name)
             # An unknown backend must never fall through to a paid API request.
@@ -359,8 +366,8 @@ class LLMProfile(Config):
 def ollama_native_chat_url(profile: LLMProfile) -> str:
     """Return the native chat endpoint for a recognized Ollama profile.
 
-    ``0`` remains the safe default context value: the normal OpenAI-compatible
-    route is retained until the user explicitly selects a context length.
+    The chat requester chooses the native route for an explicit context
+    length or detected model-specific thinking controls.
 
     >>> ollama_native_chat_url(LLMProfile(base_url='http://127.0.0.1:11434/v1'))
     'http://127.0.0.1:11434/api/chat'
@@ -432,8 +439,8 @@ def ollama_pull_url(profile: LLMProfile) -> str:
 class OllamaThinkingCapability:
     """Normalized thinking controls returned by Ollama ``/api/show``.
 
-    ``supported`` is ``None`` when an older server or model publishes no
-    thinking metadata. In that case only provider-default behavior is safe.
+    A model can support reasoning while Ollama exposes only its default
+    behavior. ``supported`` is ``None`` when the metadata is inconclusive.
 
     >>> parse_ollama_thinking_capability({
     ...     'thinking': {'values': ['low', 'high'], 'default': 'low'},
@@ -444,6 +451,41 @@ class OllamaThinkingCapability:
     supported: Optional[bool]
     options: Tuple[str, ...]
     default: str = ''
+    stop_sequences: Tuple[str, ...] = ()
+
+
+def _inkling_stop_sequences(parameters: object) -> Tuple[str, ...]:
+    r"""Remove imported stops that terminate an Inkling reply between channels.
+
+    >>> _inkling_stop_sequences('stop "<|message_model|>"\nstop "END"')
+    ('END', '<|content_model_end_sampling|>')
+    """
+    if not isinstance(parameters, str):
+        return ()
+    channel_tokens = {
+        '<|message_model|>', '<|content_thinking|>', '<|content_text|>', '<|end_message|>',
+    }
+    stops = []
+    removed = False
+    for line in parameters.splitlines():
+        parts = line.split(maxsplit=1)
+        if not parts or parts[0] != 'stop':
+            continue
+        try:
+            stop = json.loads(parts[1]) if len(parts) == 2 else None
+        except ValueError:
+            return ()  # Preserve all server stops if a custom value cannot be recovered.
+        if not isinstance(stop, str) or not stop:
+            return ()
+        if stop in channel_tokens:
+            removed = True
+        else:
+            stops.append(stop)
+    if not removed:
+        return ()
+    if '<|content_model_end_sampling|>' not in stops:
+        stops.append('<|content_model_end_sampling|>')
+    return tuple(stops)
 
 
 def _ollama_thinking_value(value: Any) -> str:
@@ -467,27 +509,43 @@ def parse_ollama_thinking_capability(payload: Any) -> OllamaThinkingCapability:
     >>> parse_ollama_thinking_capability({}).options
     ('Auto',)
     """
-    thinking = payload.get('thinking') if isinstance(payload, Mapping) else None
+    if not isinstance(payload, Mapping):
+        return OllamaThinkingCapability(None, (THINKING_AUTO,))
+    template = payload.get('template')
+    inkling = (
+        isinstance(template, str)
+        and '<|content_thinking|>' in template
+        and 'reasoning_effort' in template
+    )
+    stops = ()
+    if inkling and '<|content_model_end_sampling|>' in template:
+        stops = _inkling_stop_sequences(payload.get('parameters'))
+    thinking = payload.get('thinking')
     values = thinking.get('values') if isinstance(thinking, Mapping) else None
     if not isinstance(values, list):
-        return OllamaThinkingCapability(None, (THINKING_AUTO,))
-
+        values = []
     normalized = []
     for value in values:
         option = _ollama_thinking_value(value)
         if option and option not in normalized:
             normalized.append(option)
     if not normalized:
-        return OllamaThinkingCapability(None, (THINKING_AUTO,))
+        # A template effort map describes the model, not the native API's
+        # accepted 'think' values. Only explicit server metadata grants controls.
+        caps = payload.get('capabilities')
+        supported = inkling or (isinstance(caps, list) and 'thinking' in caps)
+        return OllamaThinkingCapability(
+            True if supported else None, (THINKING_AUTO,), stop_sequences=stops,
+        )
     supports_thinking = any(option != THINKING_DISABLED for option in normalized)
     if not supports_thinking:
-        return OllamaThinkingCapability(False, (THINKING_DISABLED,), THINKING_DISABLED)
+        return OllamaThinkingCapability(False, (THINKING_DISABLED,), THINKING_DISABLED, stops)
 
     options = [THINKING_AUTO, *normalized]
     default = _ollama_thinking_value(thinking.get('default'))
     if default not in normalized:
         default = ''
-    return OllamaThinkingCapability(True, tuple(options), default)
+    return OllamaThinkingCapability(True, tuple(options), default, stops)
 
 
 def split_image_model_selection(value: str) -> Tuple[str, str]:
@@ -643,6 +701,8 @@ def _normalize_profile_thinking(profile: LLMProfile) -> LLMProfile:
         profile.ollama_thinking_model = ''
         profile.ollama_thinking_supported = None
         profile.ollama_thinking_default = ''
+    if not detected_ollama_model:
+        profile.ollama_stop_sequences = []
     required_options = [] if detected_ollama_model else [
         THINKING_AUTO,
         THINKING_DISABLED,

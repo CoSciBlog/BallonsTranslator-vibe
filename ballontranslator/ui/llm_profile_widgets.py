@@ -2022,6 +2022,7 @@ class ProfileCardWidget(QGroupBox):
         self.profile.ollama_thinking_model = ''
         self.profile.ollama_thinking_supported = None
         self.profile.ollama_thinking_default = ''
+        self.profile.ollama_stop_sequences = []
         self.profile.thinking_level_options = list(THINKING_LEVEL_OPTIONS)
         if self.profile.thinking_level not in self.profile.thinking_level_options:
             self.profile.thinking_level = THINKING_AUTO
@@ -2053,25 +2054,25 @@ class ProfileCardWidget(QGroupBox):
                 bool(self.profile.support_text)
                 and (
                     not detected
-                    or self.profile.ollama_thinking_supported is True
+                    or (self.profile.ollama_thinking_supported is True
+                        and len(self.profile.thinking_level_options) > 1)
                 )
             )
         if not is_ollama:
             return
+        self.ollama_reasoning_detect_btn.setEnabled(bool(self.profile.model))
         if not self.profile.model:
             status = self.tr('Select a text model before detection.')
-            self.ollama_reasoning_detect_btn.setEnabled(False)
         elif not detected:
             status = self.tr('Reasoning support has not been checked.')
-            self.ollama_reasoning_detect_btn.setEnabled(True)
         elif self.profile.ollama_thinking_supported is False:
             status = self.tr('Reasoning is not supported by this model.')
-            self.ollama_reasoning_detect_btn.setEnabled(True)
         elif self.profile.ollama_thinking_supported is None:
             status = self.tr(
                 'No reasoning metadata was reported; Auto is used.'
             )
-            self.ollama_reasoning_detect_btn.setEnabled(True)
+        elif self.profile.thinking_level_options == [THINKING_AUTO]:
+            status = self.tr('Reasoning detected. Ollama exposes only Auto for this model.')
         else:
             supported = ', '.join(
                 option for option in self.profile.thinking_level_options
@@ -2081,7 +2082,6 @@ class ProfileCardWidget(QGroupBox):
             status = self.tr(
                 'Supported: {values} · Default: {default}'
             ).format(values=supported, default=default)
-            self.ollama_reasoning_detect_btn.setEnabled(True)
         self.ollama_reasoning_status.setText(status)
         self.ollama_reasoning_status.setToolTip(status)
 
@@ -2124,6 +2124,7 @@ class ProfileCardWidget(QGroupBox):
         self.profile.ollama_thinking_model = model
         self.profile.ollama_thinking_supported = capability.supported
         self.profile.ollama_thinking_default = capability.default
+        self.profile.ollama_stop_sequences = list(capability.stop_sequences)
         self.profile.thinking_level_options = list(capability.options)
         if capability.supported is False:
             self.profile.thinking_level = THINKING_DISABLED

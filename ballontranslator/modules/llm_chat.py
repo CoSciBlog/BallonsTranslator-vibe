@@ -178,9 +178,8 @@ def ollama_native_chat_payload(
 ) -> Dict[str, Any]:
     """Translate the app's chat arguments to Ollama's native request shape.
 
-    Native Ollama is used only for an explicit per-profile context length,
-    because its OpenAI-compatible endpoint does not provide a stable request
-    field for changing ``num_ctx``.
+    The native endpoint accepts per-profile context length and model-defined
+    thinking controls.
 
     >>> payload = ollama_native_chat_payload({
     ...     'model': 'demo:7b', 'messages': [{'role': 'user', 'content': 'Hi'}],
@@ -569,9 +568,15 @@ class LLMChatRequester:
         if profile.backend != 'openai':
             raise LLMUserActionRequiredError('This LLM profile backend is unavailable.')
         ollama_endpoint = ollama_native_chat_url(profile)
+        if (ollama_endpoint and profile.ollama_stop_sequences and 'stop' not in api_args
+                and profile.ollama_thinking_model == api_args.get('model')):
+            # Only the probed model needs the corrected GGUF stops. Both
+            # transports accept them, including OCR when it uses this model.
+            api_args = {**api_args, 'stop': profile.ollama_stop_sequences}
         has_detected_thinking_controls = (
             profile.ollama_thinking_model == profile.model
             and profile.ollama_thinking_supported is not None
+            and profile.thinking_level_options != [THINKING_AUTO]
         )
         if ollama_endpoint and (
             profile.ollama_context_length > 0

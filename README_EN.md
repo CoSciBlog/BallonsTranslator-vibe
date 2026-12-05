@@ -63,7 +63,7 @@
 
 * Local LLMs and memory
   - Enable **Settings → Pipeline → Unload local models before LLM requests** to free RAM and VRAM between stages. BallonsTranslator reloads its models when needed.
-  - For Ollama profiles, **Ollama Context Length** sets the context window (`0` uses the server default). **Detect** reads the selected model’s available thinking controls. The profile also shows a memory estimate when the model tag identifies its parameter count.
+  - For Ollama profiles, **Ollama Context Length** sets the context window (`0` uses the server default). **Detect** reads the selected model’s available thinking controls. For imported Inkling GGUFs, run **Detect** to recognize reasoning and correct stop sequences that can cut off the reply. **Auto** uses the model default when Ollama exposes no effort levels. The profile also shows a memory estimate when the model tag identifies its parameter count.
 
 * Modules and page workflow
   - Choose the detector, OCR, inpainter, translator, and glossary under **Settings → Modules**. The gear beside each footer selector opens its settings. CTD supports GPU detection resolutions from 896 to 2496 px and fixed 1024 px input on CPU. LaMa Large offers mask closing, pinhole filling, dilation, and crop-context controls.

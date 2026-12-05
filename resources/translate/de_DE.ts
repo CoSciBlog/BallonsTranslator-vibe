@@ -7337,6 +7337,10 @@ Starten Sie dann Photoshop neu. Der Explorer öffnet nun die Quelldatei und den 
         <translation>Es wurden keine Reasoning-Metadaten gemeldet; Auto wird verwendet.</translation>
     </message>
     <message>
+        <source>Reasoning detected. Ollama exposes only Auto for this model.</source>
+        <translation>Reasoning erkannt. Für dieses Modell bietet Ollama nur „Auto“ an.</translation>
+    </message>
+    <message>
         <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2082"/>
         <source>Supported: {values} · Default: {default}</source>
         <translation>Unterstützt: {values} · Standard: {default}</translation>

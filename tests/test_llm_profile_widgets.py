@@ -27,6 +27,8 @@ from ballontranslator.utils.llm_profiles import (
     default_codex_profile,
     LLMProfile,
     default_profile,
+    ollama_show_url,
+    profile_from_config,
     profile_to_dict,
     profile_to_export_dict,
 )
@@ -310,6 +312,29 @@ class LLMProfileModelSelectorTest(unittest.TestCase):
         self.assertIn('medium', profile.thinking_level_options)
         self.assertTrue(combo.isEnabled())
         self.assertIn('not been checked', card.ollama_reasoning_status.text())
+
+    def test_ollama_inkling_detection_replaces_cached_unknown_with_auto(self) -> None:
+        profile = default_profile('Ollama')
+        profile.model = 'hf.co/AtomicChat/Inkling-2-Mini-Uncensored-GGUF:IQ3_S'
+        profile.ollama_thinking_model = profile.model
+        profile.thinking_level_options = [THINKING_AUTO]
+        card = ProfileCardWidget(profile)
+        self.addCleanup(card.deleteLater)
+        card.setExpanded(True)
+        card._onOllamaThinkingProbeSucceeded(profile.id, profile.model, ollama_show_url(profile), {
+            'capabilities': ['tools', 'completion', 'vision'],
+            'template': '{{ reasoning_effort }}<|content_thinking|><|content_model_end_sampling|>',
+            'parameters': 'stop "<|message_model|>"\nstop "<|content_model_end_sampling|>"',
+        })
+        self.assertIn('Reasoning detected', card.ollama_reasoning_status.text())
+        self.assertFalse(card.details.param_widgets['thinking_level'].isEnabled())
+        restored = profile_from_config(profile_to_dict(profile))
+        self.assertIs(restored.ollama_thinking_supported, True)
+        self.assertEqual(restored.thinking_level_options, [THINKING_AUTO])
+        self.assertEqual(restored.thinking_level, THINKING_AUTO)
+        self.assertEqual(restored.ollama_stop_sequences, ['<|content_model_end_sampling|>'])
+        card._setModelText('other', emit_changed=True)
+        self.assertEqual(profile.ollama_stop_sequences, [])
 
     def image_card(self) -> ProfileCardWidget:
         card = ProfileCardWidget(LLMProfile(

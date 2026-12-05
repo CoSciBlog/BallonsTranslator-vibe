@@ -7293,6 +7293,10 @@ Then restart Photoshop. Explorer will now open the source file and destination l
             <translation>No reasoning metadata was reported; Auto is used.</translation>
         </message>
         <message>
+            <source>Reasoning detected. Ollama exposes only Auto for this model.</source>
+            <translation>Reasoning detected. Ollama exposes only Auto for this model.</translation>
+        </message>
+        <message>
             <location filename="../../ballontranslator/ui/llm_profile_widgets.py" line="2082" />
             <source>Supported: {values} · Default: {default}</source>
             <translation>Supported: {values} · Default: {default}</translation>

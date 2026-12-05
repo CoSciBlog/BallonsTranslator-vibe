@@ -1,5 +1,8 @@
 # Changelogs
 
+### 2026-12-05 — 1.5.23+vibe.92
+- Ollama’s **Detect** recognizes reasoning from the capability list or an Inkling GGUF chat template. When the server exposes no effort levels, the profile shows **Auto**. For affected Inkling imports, requests preserve the channel boundaries needed to return a final answer.
+
 ### 2026-12-02 — 1.5.23+vibe.91
 - Whole-page re-inpainting now applies all saved mask regions together to the existing inpainted background. The Run dialog lets you follow the R tool’s dilation, set a temporary radius, or rebuild local crops from the original.
 

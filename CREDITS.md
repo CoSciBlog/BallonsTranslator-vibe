@@ -5,7 +5,7 @@ BallonsTranslator-vibe is based on [BallonsTranslator](https://github.com/dmMaze
 The application builds on open-source projects and model providers credited in the main README files and in the dependency metadata. In particular:
 
 - Comic translation components originate from [manga-image-translator](https://github.com/zyddnys/manga-image-translator) and the upstream projects linked from the README.
-- Local model serving can integrate with [Ollama](https://github.com/ollama/ollama). The integration uses Ollama's public HTTP API; no Ollama source code is redistributed here.
+- Local model serving uses [Ollama’s public HTTP API](https://github.com/ollama/ollama). The Inkling reasoning and stop-sequence handling was verified with the [AtomicChat GGUF](https://huggingface.co/AtomicChat/Inkling-2-Mini-Uncensored-GGUF) derived from [Thinking Machines Lab’s Inkling 2 Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini).
 - Project-local Python environments are bootstrapped with [uv](https://github.com/astral-sh/uv), which is available under the Apache-2.0 and MIT licenses.
 
 Copyright and license notices shipped with third-party dependencies remain the responsibility of their respective authors. New fork code must not remove or replace those notices.
