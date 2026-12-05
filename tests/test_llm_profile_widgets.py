@@ -194,6 +194,7 @@ class LLMProfileModelSelectorTest(unittest.TestCase):
                 return [
                     json.dumps({'total': 100, 'completed': 50}),
                     json.dumps({'total': 100, 'completed': 100}),
+                    json.dumps({'status': 'success'}),
                 ]
 
         class FakeClient:

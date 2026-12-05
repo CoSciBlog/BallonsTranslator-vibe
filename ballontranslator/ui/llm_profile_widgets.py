@@ -230,6 +230,7 @@ class OllamaModelPullThread(QThread):
                 ]
                 for model in missing:
                     self.progress_changed.emit(self.profile_id, 0, model)
+                    succeeded = False
                     with client.stream(
                         'POST',
                         self.pull_endpoint,
@@ -245,6 +246,9 @@ class OllamaModelPullThread(QThread):
                             update = json.loads(line)
                             if update.get('error'):
                                 raise RuntimeError(str(update['error']))
+                            if update.get('status') == 'success':
+                                succeeded = True
+                                break
                             total = update.get('total')
                             completed = update.get('completed')
                             if (
@@ -258,6 +262,8 @@ class OllamaModelPullThread(QThread):
                                     percent,
                                     model,
                                 )
+                    if not succeeded:
+                        raise RuntimeError(self.tr('Ollama ended the download before confirming success.'))
                     downloaded.append(model)
             self.pull_succeeded.emit(
                 self.profile_id,

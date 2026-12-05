@@ -10056,4 +10056,157 @@ Status: {status}</translation>
             <translation>Images (*.png *.jpg *.jpeg *.webp *.bmp *.jxl)</translation>
         </message>
     </context>
+    <context>
+        <name>OllamaLibraryJob</name>
+        <message>
+            <source>Ollama returned an invalid model list.</source>
+            <translation>Ollama returned an invalid model list.</translation>
+        </message>
+        <message>
+            <source>This model name already exists. Choose a new name.</source>
+            <translation>This model name already exists. Choose a new name.</translation>
+        </message>
+        <message>
+            <source>The base model does not report embedded MTP layers.</source>
+            <translation>The base model does not report embedded MTP layers.</translation>
+        </message>
+        <message>
+            <source>Ollama did not confirm creation. Refresh the model list.</source>
+            <translation>Ollama did not confirm creation. Refresh the model list.</translation>
+        </message>
+    </context>
+    <context>
+        <name>OllamaModelPullThread</name>
+        <message>
+            <source>Ollama ended the download before confirming success.</source>
+            <translation>Ollama ended the download before confirming success.</translation>
+        </message>
+    </context>
+    <context>
+        <name>OllamaSettingsPanel</name>
+        <message>
+            <source>Ollama server</source>
+            <translation>Ollama server</translation>
+        </message>
+        <message>
+            <source>Refresh</source>
+            <translation>Refresh</translation>
+        </message>
+        <message>
+            <source>Filter installed models</source>
+            <translation>Filter installed models</translation>
+        </message>
+        <message>
+            <source>Installed model</source>
+            <translation>Installed model</translation>
+        </message>
+        <message>
+            <source>Disk size</source>
+            <translation>Disk size</translation>
+        </message>
+        <message>
+            <source>Reasoning</source>
+            <translation>Reasoning</translation>
+        </message>
+        <message>
+            <source>Embedded multi-token prediction layers</source>
+            <translation>Embedded multi-token prediction layers</translation>
+        </message>
+        <message>
+            <source>Model to download (name:tag or hf.co/…)</source>
+            <translation>Model to download (name:tag or hf.co/…)</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>Download</translation>
+        </message>
+        <message>
+            <source>Delete selected…</source>
+            <translation>Delete selected…</translation>
+        </message>
+        <message>
+            <source>Create MTP model</source>
+            <translation>Create MTP model</translation>
+        </message>
+        <message>
+            <source>Base model</source>
+            <translation>Base model</translation>
+        </message>
+        <message>
+            <source>New name, e.g. my-model:mtp</source>
+            <translation>New name, e.g. my-model:mtp</translation>
+        </message>
+        <message>
+            <source>New model</source>
+            <translation>New model</translation>
+        </message>
+        <message>
+            <source>Create</source>
+            <translation>Create</translation>
+        </message>
+        <message>
+            <source>Draft tokens per step</source>
+            <translation>Draft tokens per step</translation>
+        </message>
+        <message>
+            <source>Reading installed models…</source>
+            <translation>Reading installed models…</translation>
+        </message>
+        <message>
+            <source>Unreported</source>
+            <translation>Unreported</translation>
+        </message>
+        <message>
+            <source>Yes</source>
+            <translation>Yes</translation>
+        </message>
+        <message>
+            <source>No</source>
+            <translation>No</translation>
+        </message>
+        <message>
+            <source>Select a model with embedded MTP layers.</source>
+            <translation>Select a model with embedded MTP layers.</translation>
+        </message>
+        <message>
+            <source>Downloading {model}…</source>
+            <translation>Downloading {model}…</translation>
+        </message>
+        <message>
+            <source>Downloading {model} · {percent}%</source>
+            <translation>Downloading {model} · {percent}%</translation>
+        </message>
+        <message>
+            <source>Delete {model} from {server}?</source>
+            <translation>Delete {model} from {server}?</translation>
+        </message>
+        <message>
+            <source>Delete model</source>
+            <translation>Delete model</translation>
+        </message>
+        <message>
+            <source>Deleting {model}…</source>
+            <translation>Deleting {model}…</translation>
+        </message>
+        <message>
+            <source>Creating {model}…</source>
+            <translation>Creating {model}…</translation>
+        </message>
+        <message>
+            <source>Model ready: {model}</source>
+            <translation>Model ready: {model}</translation>
+        </message>
+        <message>
+            <source>Model deleted.</source>
+            <translation>Model deleted.</translation>
+        </message>
+        <message>
+            <source>Ollama request failed: {error}</source>
+            <translation>Ollama request failed: {error}</translation>
+        </message>
+        <message>
+            <source>Installed models: {count}</source>
+            <translation>Installed models: {count}</translation>
+        </message>
+    </context>
 </TS>

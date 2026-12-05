@@ -58,6 +58,7 @@ from ballontranslator.modules import (
 from ballontranslator.glossary import GlossaryCategory
 from .llm_profile_widgets import LLMProfilesWidget
 from .codex_settings import CodexSettingsPanel
+from .ollama_settings import OllamaSettingsPanel
 from .module_parse_widgets import ParamWidget, has_configurable_params
 from .framelesswindow import (
     DialogCloseButton,
@@ -703,8 +704,13 @@ class ConfigContent(QStackedWidget):
         scroll_layout.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
         scroll_layout.setSizeConstraint(LAYOUT_SET_MINIMUM_SIZE)
         scroll_layout.setContentsMargins(*CONFIG_CONTENT_MARGINS)
-        scroll_layout.addWidget(block, 0, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
-        scroll_layout.addStretch()
+        if section_key == 'ollama':
+            # Give long installed model tags the full width of the settings page.
+            block.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Maximum)
+            scroll_layout.addWidget(block, 1, Qt.AlignmentFlag.AlignTop)
+        else:
+            scroll_layout.addWidget(block, 0, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
+            scroll_layout.addStretch()
         scroll_area.setWidget(scroll_content)
         self.addWidget(scroll_area)
         self.section_index[section_key] = self.count() - 1
@@ -903,6 +909,7 @@ class ConfigPanel(OutsideClickFramelessMixin, FramelessWindow):
         )
         glossaryConfigPanel = self.addConfigBlock(label_glossary, moduleTableItem, 'glossary')
         llmProfileConfigPanel = self.addConfigBlock(label_llm_profile, moduleTableItem, 'llm_profile')
+        ollamaConfigPanel = self.addConfigBlock('Ollama', moduleTableItem, 'ollama')
         codexConfigPanel = self.addConfigBlock(self.tr('Codex'), moduleTableItem, 'codex')
         applicationConfigPanel = self.addConfigBlock(label_application, generalTableItem, 'application')
         postMergeConfigPanel = self.addConfigBlock(
@@ -1070,6 +1077,8 @@ class ConfigPanel(OutsideClickFramelessMixin, FramelessWindow):
         self._buildGlossarySettings(glossaryConfigPanel)
         self.llm_profiles_panel = LLMProfilesWidget(scrollWidget=self)
         llmProfileConfigPanel.addBlockWidget(self.llm_profiles_panel)
+        self.ollama_panel = OllamaSettingsPanel()
+        ollamaConfigPanel.addBlockWidget(self.ollama_panel)
         self.codex_panel = CodexSettingsPanel(scrollWidget=self)
         codexConfigPanel.addBlockWidget(self.codex_panel)
 

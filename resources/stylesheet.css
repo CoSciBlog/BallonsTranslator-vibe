@@ -264,6 +264,22 @@ QWidget#ConfigContentScrollContent QPushButton {
     border-radius: 4px;
 }
 
+QTreeWidget#OllamaModelList {
+    background-color: @transtexteditBackgroundColor;
+    color: @qwidgetForegroundColor;
+    border: 1px solid @borderColor;
+    border-radius: 6px;
+    show-decoration-selected: 1;
+}
+
+QTreeWidget#OllamaModelList QHeaderView::section {
+    background-color: @emptyContentBackgroundColor;
+    color: @qwidgetForegroundColor;
+    border: none;
+    border-bottom: 1px solid @borderColor;
+    padding: 4px;
+}
+
 QWidget#ConfigContentScrollContent NoBorderPushBtn {
     border: none;
 }

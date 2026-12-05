@@ -62,6 +62,7 @@
   - Opening a project checks `mask`, `inpainted`, and `result` against the configured formats. The newest image for each filename is kept in the active folder. A successful conversion removes its temporary `.image_format_backup_*` folder. If an error occurs, the folder is kept for recovery.
 
 * Local LLMs and memory
+  - Open **Settings → Modules → Ollama** to list installed models, see their disk size and reasoning support, download a model by name, or delete a selected tag. To create an MTP variant, select a base marked **MTP**, enter a new model name and choose the number of draft tokens per step. The new tag reuses the base model’s embedded multi-token prediction weights.
   - Enable **Settings → Pipeline → Unload local models before LLM requests** to free RAM and VRAM between stages. BallonsTranslator reloads its models when needed.
   - For Ollama profiles, **Ollama Context Length** sets the context window (`0` uses the server default). **Detect** reads the selected model’s available thinking controls. For imported Inkling GGUFs, run **Detect** to recognize reasoning and correct stop sequences that can cut off the reply. **Auto** uses the model default when Ollama exposes no effort levels. The profile also shows a memory estimate when the model tag identifies its parameter count.
 

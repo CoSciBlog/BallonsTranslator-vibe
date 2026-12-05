@@ -10127,4 +10127,157 @@ Status: {status}</translation>
         <translation>Images (*.png *.jpg *.jpeg *.webp *.bmp *.jxl)</translation>
     </message>
 </context>
+<context>
+    <name>OllamaLibraryJob</name>
+    <message>
+        <source>Ollama returned an invalid model list.</source>
+        <translation>Ollama hat eine ungültige Modellliste zurückgegeben.</translation>
+    </message>
+    <message>
+        <source>This model name already exists. Choose a new name.</source>
+        <translation>Dieser Modellname ist bereits vergeben. Wähle einen neuen Namen.</translation>
+    </message>
+    <message>
+        <source>The base model does not report embedded MTP layers.</source>
+        <translation>Das Basismodell meldet keine eingebetteten MTP-Schichten.</translation>
+    </message>
+    <message>
+        <source>Ollama did not confirm creation. Refresh the model list.</source>
+        <translation>Ollama hat die Erstellung nicht bestätigt. Aktualisiere die Modellliste.</translation>
+    </message>
+</context>
+<context>
+    <name>OllamaModelPullThread</name>
+    <message>
+        <source>Ollama ended the download before confirming success.</source>
+        <translation>Ollama hat den Download ohne Erfolgsbestätigung beendet.</translation>
+    </message>
+</context>
+<context>
+    <name>OllamaSettingsPanel</name>
+    <message>
+        <source>Ollama server</source>
+        <translation>Ollama-Server</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>Aktualisieren</translation>
+    </message>
+    <message>
+        <source>Filter installed models</source>
+        <translation>Installierte Modelle filtern</translation>
+    </message>
+    <message>
+        <source>Installed model</source>
+        <translation>Installiertes Modell</translation>
+    </message>
+    <message>
+        <source>Disk size</source>
+        <translation>Speichergröße</translation>
+    </message>
+    <message>
+        <source>Reasoning</source>
+        <translation>Reasoning</translation>
+    </message>
+    <message>
+        <source>Embedded multi-token prediction layers</source>
+        <translation>Eingebettete Schichten für Multi-Token Prediction</translation>
+    </message>
+    <message>
+        <source>Model to download (name:tag or hf.co/…)</source>
+        <translation>Modell herunterladen (Name:Tag oder hf.co/…)</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>Herunterladen</translation>
+    </message>
+    <message>
+        <source>Delete selected…</source>
+        <translation>Auswahl löschen…</translation>
+    </message>
+    <message>
+        <source>Create MTP model</source>
+        <translation>MTP-Modell erstellen</translation>
+    </message>
+    <message>
+        <source>Base model</source>
+        <translation>Basismodell</translation>
+    </message>
+    <message>
+        <source>New name, e.g. my-model:mtp</source>
+        <translation>Neuer Name, z. B. mein-modell:mtp</translation>
+    </message>
+    <message>
+        <source>New model</source>
+        <translation>Neues Modell</translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation>Erstellen</translation>
+    </message>
+    <message>
+        <source>Draft tokens per step</source>
+        <translation>Draft-Tokens pro Schritt</translation>
+    </message>
+    <message>
+        <source>Reading installed models…</source>
+        <translation>Installierte Modelle werden gelesen…</translation>
+    </message>
+    <message>
+        <source>Unreported</source>
+        <translation>Keine Angabe</translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation>Ja</translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation>Nein</translation>
+    </message>
+    <message>
+        <source>Select a model with embedded MTP layers.</source>
+        <translation>Wähle ein Modell mit eingebetteten MTP-Schichten.</translation>
+    </message>
+    <message>
+        <source>Downloading {model}…</source>
+        <translation>{model} wird heruntergeladen…</translation>
+    </message>
+    <message>
+        <source>Downloading {model} · {percent}%</source>
+        <translation>{model} wird heruntergeladen · {percent}%</translation>
+    </message>
+    <message>
+        <source>Delete {model} from {server}?</source>
+        <translation>{model} von {server} löschen?</translation>
+    </message>
+    <message>
+        <source>Delete model</source>
+        <translation>Modell löschen</translation>
+    </message>
+    <message>
+        <source>Deleting {model}…</source>
+        <translation>{model} wird gelöscht…</translation>
+    </message>
+    <message>
+        <source>Creating {model}…</source>
+        <translation>{model} wird erstellt…</translation>
+    </message>
+    <message>
+        <source>Model ready: {model}</source>
+        <translation>Modell verfügbar: {model}</translation>
+    </message>
+    <message>
+        <source>Model deleted.</source>
+        <translation>Modell gelöscht.</translation>
+    </message>
+    <message>
+        <source>Ollama request failed: {error}</source>
+        <translation>Ollama-Anfrage fehlgeschlagen: {error}</translation>
+    </message>
+    <message>
+        <source>Installed models: {count}</source>
+        <translation>Installierte Modelle: {count}</translation>
+    </message>
+</context>
 </TS>

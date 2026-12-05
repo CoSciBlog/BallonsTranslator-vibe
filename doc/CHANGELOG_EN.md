@@ -1,5 +1,8 @@
 # Changelogs
 
+### 2026-12-05 — 1.5.23+vibe.93
+- Added **Settings → Modules → Ollama** with installed model sizes, reasoning detection, downloads, confirmed deletion, and creation of named variants from models with embedded MTP layers.
+
 ### 2026-12-05 — 1.5.23+vibe.92
 - Ollama’s **Detect** recognizes reasoning from the capability list or an Inkling GGUF chat template. When the server exposes no effort levels, the profile shows **Auto**. For affected Inkling imports, requests preserve the channel boundaries needed to return a final answer.
 
