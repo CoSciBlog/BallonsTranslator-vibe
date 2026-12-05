@@ -26,7 +26,7 @@ Project image format migration reuses the existing Pillow and OpenCV image codec
 
 Result export for ignored pages reuses the existing image encoder and background save worker.
 
-Re-inpainting mask normalization, elliptical expansion, and residual-text repair are adapted from this fork's GPL-licensed 1.4-vibe implementation. The rectangle tool and whole-page re-inpainting share OpenCV mask expansion and use the existing inpainter modules.
+Re-inpainting mask normalization, elliptical expansion, and residual-text repair are adapted from this fork's GPL-licensed 1.4-vibe implementation. The rectangle tool and whole-page re-inpainting share OpenCV mask expansion and use the existing inpainter modules. The fork handles manual re-inpainting completion through the existing project save and error-reporting code.
 
 The optional main-window placement persistence, responsive Typesetting and Post-merge settings layouts, non-clipping speech-bubble-aware auto layout, translation line-break normalization, bounded local text-box merge integration, undoable selected-region merge, joint overlap separation, complete saved-mask re-inpainting, workflow controls and shortcuts, direct footer-to-settings navigation, extended detector/OCR/inpaint controls and parameter guidance, project-wide text-style application, non-destructive Normal/Uppercase/Lowercase text-case selector, Ollama reasoning-capability presentation and empty-content recovery, theme-aware text-style popup integration, glossary translation recovery, and staged project-wide Google/DeepL-to-LLM orchestration are maintained as original code in this fork. The Ollama and two-step integrations use the providers' existing HTTP interfaces and introduce no bundled third-party code or new dependency.
 

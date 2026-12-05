@@ -1,5 +1,8 @@
 # Changelogs
 
+### 2026-12-05 — 1.5.23+vibe.94
+- Removed the success popup after manually re-running inpainting. Save errors still appear in a dialog.
+
 ### 2026-12-05 — 1.5.23+vibe.93
 - Added **Settings → Modules → Ollama** with installed model sizes, reasoning detection, downloads, confirmed deletion, and creation of named variants from models with embedded MTP layers.
 

@@ -2,6 +2,8 @@ import os
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
+import pytest
+
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 
 from qtpy.QtGui import QKeySequence
@@ -11,6 +13,7 @@ from ballontranslator.ui.batch_processing_dialog import BatchProcessingDialog
 from ballontranslator.ui.mainwindow import MainWindow
 from ballontranslator.ui.mainwindowbars import TitleBar
 from ballontranslator.ui.run_pipeline_dialog import RunPipelineDialog
+from ballontranslator.utils import shared
 from ballontranslator.utils.config import pcfg
 from ballontranslator.utils.proj_imgtrans import ProjImgTrans
 
@@ -99,3 +102,32 @@ def test_failed_background_write_blocks_manual_rerun_until_retry(tmp_path):
             window.module_manager.runReinpaintPipeline.assert_called_once_with(['001.png'])
     finally:
         project.close_project_glossary()
+
+
+@pytest.mark.parametrize('save_error', [None, OSError('Disk write failed')])
+def test_manual_reinpaint_saves_without_an_information_popup(monkeypatch, save_error) -> None:
+    monkeypatch.setattr(shared, 'HEADLESS', False)
+    monkeypatch.setattr(shared, 'args', SimpleNamespace(
+        export_translation_txt=False, export_source_txt=False,
+    ))
+    monkeypatch.setattr(pcfg.module, 'empty_runcache', False)
+    project = SimpleNamespace(current_img='001.png', save=Mock(side_effect=save_error))
+    thread = SimpleNamespace(isStopRequested=lambda: False, reinpainted_pages={'001.png'})
+    window = SimpleNamespace(
+        backup_blkstyles={}, module_manager=SimpleNamespace(imgtrans_thread=thread),
+        imgtrans_proj=project, canvas=Mock(), pageList=Mock(), tr=str,
+        _reinpaint_active_pages=['001.png'], _manual_reinpaint_active=True,
+    )
+    with (
+        patch('ballontranslator.ui.mainwindow.create_info_dialog') as info,
+        patch('ballontranslator.ui.mainwindow.create_error_dialog') as error,
+    ):
+        MainWindow.on_imgtrans_pipeline_finished(window)
+
+    project.save.assert_called_once_with(keep_exist_as_backup=True)
+    window.canvas.updateCanvas.assert_called_once()
+    info.assert_not_called()
+    if save_error is None:
+        error.assert_not_called()
+    else:
+        error.assert_called_once_with(save_error, 'Failed to save the re-inpainted project.')

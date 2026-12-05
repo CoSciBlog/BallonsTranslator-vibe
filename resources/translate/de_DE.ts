@@ -4142,11 +4142,6 @@ Erfolgreich: {success_count}/{total} Regionszusammenführung fehlgeschlagen: {fa
         <translation>Das erneut mit Inpainting bearbeitete Projekt konnte nicht gespeichert werden.</translation>
     </message>
     <message>
-        <location filename="../../ballontranslator/ui/mainwindow.py" line="3415"/>
-        <source>Re-inpainting completed for {count} page(s).</source>
-        <translation>Erneutes Inpainting für {count} Seite(n) abgeschlossen.</translation>
-    </message>
-    <message>
         <location filename="../../ballontranslator/ui/mainwindow.py" line="3616"/>
         <source>unsaved</source>
         <translation>ung gespeichert</translation>

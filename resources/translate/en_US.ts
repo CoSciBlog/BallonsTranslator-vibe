@@ -4112,11 +4112,6 @@ Failed: {fail_count}/{total}</translation>
             <translation>Failed to save the re-inpainted project.</translation>
         </message>
         <message>
-            <location filename="../../ballontranslator/ui/mainwindow.py" line="3415" />
-            <source>Re-inpainting completed for {count} page(s).</source>
-            <translation>Re-inpainting completed for {count} page(s).</translation>
-        </message>
-        <message>
             <location filename="../../ballontranslator/ui/mainwindow.py" line="3616" />
             <source>unsaved</source>
             <translation>unsaved</translation>

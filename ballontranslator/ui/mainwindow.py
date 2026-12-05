@@ -3555,21 +3555,13 @@ class MainWindow(mainwindow_cls):
                 self.canvas.updateCanvas()
             self.pageList.viewport().update()
 
-            reinpaint_failed = preparation_failed or stopped
-            if manual_reinpaint and not reinpaint_failed:
+            if manual_reinpaint and not preparation_failed and not stopped:
                 try:
                     self.imgtrans_proj.save(keep_exist_as_backup=True)
                 except Exception as error:
                     create_error_dialog(
                         error,
                         self.tr('Failed to save the re-inpainted project.'),
-                    )
-                    reinpaint_failed = True
-                if not reinpaint_failed:
-                    create_info_dialog(
-                        self.tr('Re-inpainting completed for {count} page(s).').format(
-                            count=len(updated)
-                        )
                     )
         if getattr(self, '_batch_options', None) is not None and not shared.HEADLESS:
             if (
