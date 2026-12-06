@@ -33,7 +33,8 @@ from ballontranslator.modules.context.translation_context import (
     recover_context_length,
     recover_output_limit,
 )
-from ballontranslator.modules.exceptions import LLMOutputLimitError
+from ballontranslator.modules.exceptions import LLMOutputLimitError, LLMRequestStopped
+from ballontranslator.modules.llm_vision import EncodedChatImage
 from ballontranslator.modules.translators.llm_translation_contract import (
     assemble_translation_request,
     render_history_page,
@@ -250,6 +251,111 @@ class LLMTranslationHistoryTest(
             self.translator._history_window.last_response.snapshot.translations,
             ('reviewed',),
         )
+
+    def test_output_limited_review_retries_with_only_current_input_and_draft(self) -> None:
+        self.profile.review_translation = True
+        context = RequestContext(
+            history=(),
+            glossary=(GlossaryEntry('hero', 'GlossaryHero'),),
+            glossary_mode=LLMGlossaryMode.Matching,
+            memory=MemoryCheckpoint('SavedMemory', ('001.png',), 4),
+            page_summaries=(PageSummary('001.png', 'SavedSummary'),),
+            adjacent_pages=(AdjacentPageContext('next', '003.png', ('NextSource',)),),
+        )
+        image = EncodedChatImage('data:image/jpeg;base64,AA==', 'auto')
+        error = LLMOutputLimitError('qwen', 'Qwen4', 49152, 'high')
+        with mock.patch.object(
+            self.translator, '_request_translation',
+            side_effect=('{"1":"draft"}', error, '{"1":"reviewed"}'),
+        ) as request:
+            result = self._translate(
+                ['current hero'], profile=self.profile, request_context=context,
+                vision_request=image,
+            )
+
+        self.assertEqual(result, ['reviewed'])
+        first_review, retry = (call.args[1] for call in request.call_args_list[1:])
+        for value in ('GlossaryHero', 'SavedMemory', 'SavedSummary', 'NextSource'):
+            self.assertIn(value, json.dumps(first_review))
+            self.assertNotIn(value, json.dumps(retry))
+        self.assertEqual(retry[-2:], first_review[-2:])
+        self.assertIn('current hero', retry[-3]['content'][0]['text'])
+        self.assertEqual(retry[-3]['content'][1], image.image_part())
+
+    def test_exhausted_review_keeps_draft_and_continues_to_next_page(self) -> None:
+        project = self._project(3)
+        self._complete(project, '001.png')
+        self.profile.review_translation = True
+        self.profile.base_url = 'http://localhost:11434/v1'
+        self.profile.ollama_context_length = 65536
+        self.profile.max_tokens = 49152
+        self.profile.thinking_level = 'high'
+        pcfg.module.llm_translate_context = LLMTranslateContext.HISTORY
+        thread = TranslateThread()
+        thread.translator = self.translator
+        thread.pipeline_stop_event = threading.Event()
+        client = mock.Mock()
+        response = client.post.return_value
+        response.status_code = 200
+        response.json.side_effect = [
+            {'done_reason': reason, 'message': {'content': content}}
+            for reason, content in (
+                ('stop', '{"1":"first draft"}'),
+                ('length', '{"1":"truncated'),
+                ('length', ''),
+                ('stop', '{"1":"next draft"}'),
+                ('stop', '{"1":"next final"}'),
+            )
+        ]
+        with mock.patch.object(
+            type(self.translator), 'profile', new_callable=mock.PropertyMock,
+            return_value=self.profile,
+        ), mock.patch.object(self.translator, '_http_client', return_value=client), \
+                mock.patch.object(self.translator, '_respect_delay'), \
+                mock.patch('ballontranslator.ui.module_manager.create_error_dialog') as dialog:
+            for key in ('002.png', '003.png'):
+                self.assertTrue(thread._translate_page(project, key))
+                self.assertTrue(project.get_page_progress(key, RunStatus.FIN_TRANSLATE))
+                self.assertFalse(thread.pipeline_stop_event.is_set())
+
+        dialog.assert_not_called()
+        self.assertEqual(project.pages['002.png'][0].translation, 'first draft')
+        self.assertEqual(project.pages['003.png'][0].translation, 'next final')
+        self.assertEqual(client.post.call_count, 5)
+        next_input = client.post.call_args_list[3].kwargs['json']['messages']
+        self.assertIn('first draft', json.dumps(next_input))
+
+    def test_output_limited_review_with_no_context_keeps_draft_without_retry(self) -> None:
+        self.profile.review_translation = True
+        project = self._project(1)
+        error = LLMOutputLimitError('qwen', 'Qwen4', 49152, 'high')
+        with mock.patch.object(
+            self.translator, '_request_translation', side_effect=(
+                '{"translations":{"1":"draft"},"page_summary":"First summary."}', error,
+            ),
+        ) as request:
+            result = self._translate(
+                ['source'], profile=self.profile, page_key='001.png', summary_enabled=True,
+            )
+        self.translator.on_page_translation_finished(project, '001.png')
+        self.assertEqual(result, ['draft'])
+        self.assertEqual(project.get_llm_visual_summary('001.png')['text'], 'First summary.')
+        self.assertEqual(request.call_count, 2)
+
+    def test_cancelled_output_limited_review_does_not_publish_draft(self) -> None:
+        self.profile.review_translation = True
+        stop = threading.Event()
+        self.translator.set_stop_event(stop)
+
+        def respond(_profile, _messages, *, usage_page_key, **_kwargs) -> str:
+            if usage_page_key == 'review':
+                stop.set()
+                raise LLMOutputLimitError('qwen', 'Qwen4', 49152, 'high')
+            return '{"1":"draft"}'
+
+        with mock.patch.object(self.translator, '_request_translation', side_effect=respond):
+            with self.assertRaises(LLMRequestStopped):
+                self._translate(['source'], profile=self.profile)
 
     def test_same_run_originals_do_not_mask_edits_to_saved_history(self) -> None:
         project = self._project(3)

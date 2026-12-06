@@ -147,6 +147,10 @@ unreadable or malformed files and conflicting targets fail explicitly. See the
 
 Context-limit recovery drops optional older summaries, then oldest whole history
 pages, without consuming ordinary retries. Required current context is preserved.
+On a review output limit, rebuild the review from the frozen current source, image
+and parsed draft. Retry only if this removes optional input. If the minimal review
+is output-limited, use the parsed draft (including its summary) for normal page
+completion and history. This fallback requires a complete first translation.
 Errors requiring user action stop the run. Missing credentials, rejected
 authentication, permissions, quota, and output limits must remain distinguishable.
 

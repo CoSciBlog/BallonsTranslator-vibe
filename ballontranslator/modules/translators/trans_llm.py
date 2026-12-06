@@ -68,6 +68,7 @@ from .base import BaseTranslator, postprocess_translation_text, register_transla
 from .trans_google import GoogleTranslateProviderPython, ProviderError
 from .llm_translation_contract import (
     InvalidNumTranslations,
+    ParsedTranslation,
     TranslationPromptSpec,
     assemble_translation_review_request,
     assemble_translation_request,
@@ -1561,16 +1562,19 @@ class LLMTranslator(LLMChatRequester, BaseTranslator):
         self,
         profile: LLMProfile,
         translation_messages: List[Dict],
-        draft_response: str,
+        draft: ParsedTranslation,
         *,
-        expected_translations: int,
-        target_language: str,
-        array_response: bool,
+        queries: Tuple[str, ...],
+        prompt_spec: TranslationPromptSpec,
+        image_part: Optional[Dict],
         usage_page_key: Optional[str],
-    ) -> Tuple[List[str], Optional[LLMChatResult]]:
+    ) -> Tuple[ParsedTranslation, Optional[LLMChatResult]]:
         """Review one parsed draft without committing a second history page."""
 
-        include_context = True
+        review_run = self.stop_event
+        draft_response = render_assistant_response(
+            draft.translations, array_response=prompt_spec.array_response,
+        )
         retry_attempt = 0
         provider_attempt = 0
         codex_turn = None
@@ -1578,15 +1582,13 @@ class LLMTranslator(LLMChatRequester, BaseTranslator):
             from ..codex import CodexTurnState
             codex_turn = CodexTurnState()
         while True:
-            if self.stop_event is not None and self.stop_event.is_set():
-                raise LLMRequestStopped()
+            self._check_request_current(review_run)
             messages = assemble_translation_review_request(
                 translation_messages,
                 draft_response,
                 profile_prompt=profile.prompt,
-                target_language=target_language,
-                array_response=array_response,
-                include_context=include_context,
+                target_language=prompt_spec.target_language,
+                array_response=prompt_spec.array_response,
             )
             try:
                 provider_attempt += 1
@@ -1594,7 +1596,7 @@ class LLMTranslator(LLMChatRequester, BaseTranslator):
                 raw_response = self._request_translation(
                     profile,
                     messages,
-                    expected_translations=expected_translations,
+                    expected_translations=len(queries),
                     usage_page_key=(
                         f'{usage_page_key} [review]'
                         if usage_page_key is not None
@@ -1607,13 +1609,32 @@ class LLMTranslator(LLMChatRequester, BaseTranslator):
                 self._translation_codex_response = None
                 parsed = parse_translation_response(
                     raw_response,
-                    expected_translations,
-                    array_response=array_response,
+                    len(queries),
+                    array_response=prompt_spec.array_response,
                 )
-                return list(parsed.translations), codex_response
+                return replace(draft, translations=parsed.translations), codex_response
+            except LLMOutputLimitError:
+                self._check_request_current(review_run)
+                # Summaries, adjacent pages and matching terms can be embedded
+                # in the current user message. Rebuild it from the frozen input.
+                minimal_messages, _ = assemble_translation_request(
+                    queries, prompt_spec=prompt_spec, image_part=image_part,
+                )
+                if translation_messages == minimal_messages:
+                    self.logger.warning(
+                        'LLM review reached its output limit for %s with only '
+                        'the current input and draft. Using the validated first translation.',
+                        usage_page_key or '-',
+                    )
+                    return draft, None
+                translation_messages = minimal_messages
+                self.logger.warning(
+                    'LLM review reached its output limit for %s. Retrying '
+                    'with only the current input and draft.', usage_page_key or '-',
+                )
             except ContextLengthError:
-                if include_context and len(translation_messages) > 2:
-                    include_context = False
+                if len(translation_messages) > 2:
+                    translation_messages = [translation_messages[0], translation_messages[-1]]
                     self.logger.debug(
                         'LLM translation review exceeded context; retrying '
                         'without optional prior-page context.'
@@ -1671,16 +1692,13 @@ class LLMTranslator(LLMChatRequester, BaseTranslator):
             and request_context.request_page_key is not None
             else page_key
         )
+        image_part = vision_request.image_part() if vision_request is not None else None
         messages, prompt = assemble_translation_request(
             queries,
             prompt_spec=prompt_spec,
             request_context=request_context,
             codex_replay=profile.backend == 'codex',
-            image_part=(
-                vision_request.image_part()
-                if vision_request is not None
-                else None
-            ),
+            image_part=image_part,
         )
         retry_attempt = 0
         provider_attempt = 0
@@ -1741,7 +1759,6 @@ class LLMTranslator(LLMChatRequester, BaseTranslator):
                         f'chars={len(raw_response)}, content={raw_response!r}'
                     )
                     raise
-                translations = list(parsed.translations)
                 successful_context = active_context
                 break
             except ContextLengthError as error:
@@ -1767,11 +1784,7 @@ class LLMTranslator(LLMChatRequester, BaseTranslator):
                     prompt_spec=prompt_spec,
                     request_context=active_context,
                     codex_replay=profile.backend == 'codex',
-                    image_part=(
-                        vision_request.image_part()
-                        if vision_request is not None
-                        else None
-                    ),
+                    image_part=image_part,
                 )
                 continue
             except LLMOutputLimitError as error:
@@ -1803,11 +1816,7 @@ class LLMTranslator(LLMChatRequester, BaseTranslator):
                     prompt_spec=prompt_spec,
                     request_context=active_context,
                     codex_replay=profile.backend == 'codex',
-                    image_part=(
-                        vision_request.image_part()
-                        if vision_request is not None
-                        else None
-                    ),
+                    image_part=image_part,
                 )
                 continue
             except (LLMUserActionRequiredError, LLMRequestStopped):
@@ -1824,21 +1833,15 @@ class LLMTranslator(LLMChatRequester, BaseTranslator):
                 self._wait(self.get_param_value('retry timeout'))
 
         if profile.review_translation and queries:
-            draft_response = render_assistant_response(
-                tuple(translations),
-                array_response=prompt_spec.array_response,
-            )
-            reviewed, review_codex_response = self._review_translations(
+            parsed, review_codex_response = self._review_translations(
                 profile,
                 messages,
-                draft_response,
-                expected_translations=len(queries),
-                target_language=prompt_spec.target_language,
-                array_response=prompt_spec.array_response,
+                parsed,
+                queries=queries,
+                prompt_spec=prompt_spec,
+                image_part=image_part,
                 usage_page_key=usage_page_key,
             )
-            translations = reviewed
-            parsed = replace(parsed, translations=tuple(reviewed))
             if review_codex_response is not None:
                 codex_response = review_codex_response
 
@@ -1903,4 +1906,4 @@ class LLMTranslator(LLMChatRequester, BaseTranslator):
                 ),
                 last_response=last_response,
             )
-        return translations
+        return list(parsed.translations)

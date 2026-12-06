@@ -1,5 +1,8 @@
 # Changelogs
 
+### 2026-12-06 — 1.5.23+vibe.95
+- LLM translation reviews that reach the output limit retry without optional context when available. If the current page and draft alone still reach the limit, the pipeline keeps the complete first translation and continues with the next page.
+
 ### 2026-12-05 — 1.5.23+vibe.94
 - Removed the success popup after manually re-running inpainting. Save errors still appear in a dialog.
 

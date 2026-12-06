@@ -186,12 +186,9 @@ def assemble_translation_review_request(
     profile_prompt: str,
     target_language: str,
     array_response: bool = False,
-    include_context: bool = True,
 ) -> List[Dict]:
     """Reuse the translation input/context while replacing its system contract."""
 
-    current_input = translation_messages[-1:] if translation_messages else []
-    context = translation_messages[1:] if include_context else current_input
     return [
         {
             'role': 'system',
@@ -201,7 +198,7 @@ def assemble_translation_review_request(
                 array_response=array_response,
             ),
         },
-        *[dict(message) for message in context],
+        *[dict(message) for message in translation_messages[1:]],
         {'role': 'assistant', 'content': str(draft_response)},
         {
             'role': 'user',
