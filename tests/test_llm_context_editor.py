@@ -204,7 +204,7 @@ class LLMContextEditorTest(unittest.TestCase):
         owner = SimpleNamespace(
             canvas=canvas,
             titleBar=title_bar,
-            _llm_context_dirty=True,
+            _project_json_dirty=True,
             tr=lambda text: text,
         )
 
@@ -225,7 +225,8 @@ class LLMContextEditorTest(unittest.TestCase):
             canvas=canvas,
             imgtrans_proj=project,
             opening_dir=False,
-            _llm_context_dirty=True,
+            _project_json_dirty=True,
+            module_manager=SimpleNamespace(page_save_pending=False),
             saveCurrentPage=Mock(),
         )
 
@@ -233,7 +234,7 @@ class LLMContextEditorTest(unittest.TestCase):
 
         project.save.assert_called_once_with(keep_exist_as_backup=True)
         owner.saveCurrentPage.assert_not_called()
-        self.assertFalse(owner._llm_context_dirty)
+        self.assertFalse(owner._project_json_dirty)
         canvas.setProjSaveState.assert_called_once_with(False)
 
 

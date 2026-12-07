@@ -134,6 +134,7 @@ class _ProjectOpenWindow(QWidget):
     openDir = MainWindow.openDir
     openJsonProj = MainWindow.openJsonProj
     _prepare_project_open = MainWindow._prepare_project_open
+    _flush_failed_pipeline_save = MainWindow._flush_failed_pipeline_save
     _match_project_image_formats = MainWindow._match_project_image_formats
 
 
@@ -148,7 +149,7 @@ def test_open_converts_before_updating_the_page_list(project, monkeypatch, from_
     window.opening_dir = False
     window.imgtrans_proj = ProjImgTrans()
     window.imsave_thread = ImgSaveThread(window)
-    window.module_manager = Mock(pipelineBusy=Mock(return_value=False))
+    window.module_manager = Mock(page_save_pending=False, pipeline_save_failed=False, pipelineBusy=Mock(return_value=False))
     window.project_upscale_thread = Mock(isRunning=Mock(return_value=False))
     window._page_reset_operation = window._pending_reinpaint_request = None
     window._pending_project_upscale = window._active_project_upscale = window._batch_options = None

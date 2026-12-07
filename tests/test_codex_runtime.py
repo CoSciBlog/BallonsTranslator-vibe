@@ -238,20 +238,26 @@ class CodexRuntimeTest(unittest.TestCase):
         manager.on_imgtrans_thread_stopped()
         self.assertEqual(len(finished), 1)
 
-    def test_headless_stop_finishes_pending_saves_and_exits_without_next_directory(self) -> None:
+    def test_headless_stop_or_save_failure_drains_writes_and_exits(self) -> None:
         window = SimpleNamespace(
             backup_blkstyles=[], module_manager=SimpleNamespace(
                 imgtrans_thread=SimpleNamespace(isStopRequested=lambda: True),
             ),
             imsave_thread=SimpleNamespace(wait_for_saves=Mock()),
-            app=SimpleNamespace(quit=Mock()), run_next_dir=Mock(),
+            app=SimpleNamespace(exit=Mock()), run_next_dir=Mock(),
         )
         with patch.object(shared, 'HEADLESS', True), patch.object(shared, 'args', SimpleNamespace(
             export_translation_txt=False, export_source_txt=False,
         )):
-            MainWindow.on_imgtrans_pipeline_finished(window)
-        window.imsave_thread.wait_for_saves.assert_called_once_with(None)
-        window.app.quit.assert_called_once()
+            for save_failed, exit_code in ((False, 0), (True, 1)):
+                with self.subTest(save_failed=save_failed):
+                    window.module_manager.pipeline_save_failed = save_failed
+                    window.module_manager.imgtrans_thread.isStopRequested = Mock(return_value=not save_failed)
+                    MainWindow.on_imgtrans_pipeline_finished(window)
+                    window.imsave_thread.wait_for_saves.assert_called_once_with(None)
+                    window.app.exit.assert_called_once_with(exit_code)
+                    window.imsave_thread.wait_for_saves.reset_mock()
+                    window.app.exit.reset_mock()
         window.run_next_dir.assert_not_called()
 
     def test_image_generation_error_routes_to_the_same_sign_in_bridge(self) -> None:

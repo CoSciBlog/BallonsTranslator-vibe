@@ -1,5 +1,6 @@
 import gc
 import os
+from pathlib import Path
 import tempfile
 import threading
 import unittest
@@ -15,8 +16,8 @@ os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 from PIL import Image
 from qtpy.QtCore import QCoreApplication, QEvent, QMimeData, QPoint, QPointF, QRectF, Qt, QTimer
 from qtpy.QtGui import QColor, QDragEnterEvent, QDropEvent, QImage, QTextCursor
-from qtpy.QtTest import QTest
-from qtpy.QtWidgets import QApplication, QHBoxLayout, QListWidget, QStackedWidget, QTextEdit, QWidget
+from qtpy.QtTest import QSignalSpy, QTest
+from qtpy.QtWidgets import QApplication, QHBoxLayout, QListWidget, QMessageBox, QStackedWidget, QTextEdit, QWidget
 
 from ballontranslator.ui import shared_widget as SW
 from ballontranslator.ui.canvas import Canvas
@@ -91,7 +92,7 @@ class CanvasSaveStateTests(unittest.TestCase):
         self.app.processEvents()
         self.host.canvas = self.canvas
         self.host.opening_dir = False
-        self.host._llm_context_dirty = False
+        self.host._project_json_dirty = False
         self.host.benchmark_results_widget = Mock()
         self.host.benchmark_results_widget.selected_run_index.return_value = -1
         self.host._apply_translation_benchmark_preview = Mock()
@@ -723,12 +724,13 @@ class CanvasSaveStateTests(unittest.TestCase):
         self.host.module_manager.handle_page_changed = Mock()
         for name in (
             'saveCurrentPage', 'conditional_save', 'pageListCurrentItemChanged',
-            'on_pagtrans_finished', 'postprocess_translations',
+            'on_pagtrans_finished', 'postprocess_translations', 'on_pipeline_save_recovered',
             '_save_before_render',
         ):
             setattr(self.host, name, MethodType(getattr(MainWindow, name), self.host))
         self.host.pageList.currentItemChanged.connect(self.host.pageListCurrentItemChanged)
         self.host.module_manager.page_trans_finished.connect(self.host.on_pagtrans_finished)
+        self.host.module_manager.page_save_recovered.connect(self.host.on_pipeline_save_recovered)
         return writer
 
     def _check_render_preserves_manual_edits(
@@ -817,6 +819,104 @@ class CanvasSaveStateTests(unittest.TestCase):
 
     def test_render_only_preserves_manual_edits_on_first_page(self) -> None:
         self._check_render_preserves_manual_edits('01.png')
+
+    def test_pipeline_retries_locked_project_without_repeating_page_render(self) -> None:
+        writer = self._setup_render_pipeline()
+        self.host._render_only = True
+        self.host._render_global_format = self.panel.formatpanel.global_format
+        replace = os.replace
+        attempts = []
+        denied = PermissionError('Project is locked')
+        denied.winerror = 5
+
+        def locked_replace(source: str, destination: str) -> None:
+            if destination == self.project.proj_path:
+                attempts.append(source)
+                if len(attempts) == 1:
+                    raise denied
+            replace(source, destination)
+
+        with patch('os.replace', side_effect=locked_replace), patch.object(
+            self.host, 'saveCurrentPage', wraps=self.host.saveCurrentPage,
+        ) as render:
+            try:
+                self.host.on_pagtrans_finished(0)
+                self.assertEqual(len(attempts), 1)
+                self.assertTrue(self.canvas.projstate_unsaved)
+                self.project.pages['01.png'][0].translation = 'Latest translation'
+                self.assertTrue(writer.wait(5000))
+                QTest.qWait(2300)
+                self.assertEqual(len(attempts), 2)
+                self.assertEqual(render.call_count, 1)
+                self.assertFalse(self.canvas.projstate_unsaved)
+            finally:
+                writer.wait(5000)
+        reloaded = ProjImgTrans(self.directory.name)
+        self.assertEqual(reloaded.pages['01.png'][0].translation, 'Latest translation')
+
+    def test_locked_final_checkpoint_delays_completion_and_preserves_manual_retry(self) -> None:
+        writer = self._setup_render_pipeline()
+        self.host._render_only = True
+        self.host._render_global_format = self.panel.formatpanel.global_format
+        manager = self.host.module_manager
+        manager._page_save_timer.setInterval(10)
+        finished = QSignalSpy(manager.imgtrans_pipeline_finished)
+        errors = QSignalSpy(manager.page_save_error)
+        path = Path(self.project.proj_path)
+        original = path.read_bytes()
+        replace = os.replace
+        attempts = []
+
+        def locked_replace(source: str, destination: str) -> None:
+            if destination == self.project.proj_path:
+                attempts.append(source)
+                error = PermissionError('Sharing violation')
+                error.winerror = 32
+                raise error
+            replace(source, destination)
+
+        with patch('os.replace', side_effect=locked_replace):
+            try:
+                manager.runImgtransPipeline(render_only=True)
+                self.assertEqual(len(attempts), 1)
+                self.assertEqual(len(finished), 0)
+                self.assertTrue(finished.wait(2000))
+                self.assertEqual(len(attempts), 4)
+                self.assertEqual(len(errors), 1)
+                self.assertTrue(manager.pipeline_save_failed)
+                self.assertTrue(self.canvas.projstate_unsaved)
+                with self.assertRaises(PermissionError):
+                    self.project.save(keep_exist_as_backup=True)
+                self.assertEqual(path.read_bytes(), original)
+                self.assertEqual(Path(str(path) + '.backup').read_bytes(), original)
+                self.assertTrue(Path(str(path) + '.tmp').is_file())
+                for answer in (QMessageBox.StandardButton.Cancel, QMessageBox.StandardButton.Discard):
+                    with patch.object(QMessageBox, 'warning', return_value=answer):
+                        self.assertEqual(
+                            MainWindow._flush_failed_pipeline_save(self.host),
+                            answer == QMessageBox.StandardButton.Discard,
+                        )
+                        self.assertTrue(self.canvas.projstate_unsaved)
+            finally:
+                writer.wait(5000)
+        self.assertTrue(self.host.saveCurrentPage(restore_interface=True))
+        self.assertTrue(writer.wait(5000))
+        self.assertFalse(self.canvas.projstate_unsaved)
+        self.assertEqual(ProjImgTrans(self.directory.name).current_img, '02.png')
+
+    def test_other_save_errors_stop_active_pipeline_without_waiting(self) -> None:
+        manager = ModuleManager(self.project, self.host)
+        manager.imgtrans_thread = Mock(isRunning=Mock(return_value=True))
+        errors = QSignalSpy(manager.page_save_error)
+        full = OSError('Disk full')
+        with patch.object(self.project, 'save', side_effect=full) as save:
+            self.assertFalse(manager.save_page_progress())
+            self.assertFalse(manager.save_page_progress())
+        self.assertFalse(manager.page_save_pending)
+        self.assertEqual(len(errors), 1)
+        self.assertIs(errors[0][0], full)
+        manager.imgtrans_thread.requestStop.assert_called_once_with()
+        save.assert_called_once_with()
 
     def test_render_only_preserves_manual_edits_on_later_page(self) -> None:
         self._check_render_preserves_manual_edits('02.png')

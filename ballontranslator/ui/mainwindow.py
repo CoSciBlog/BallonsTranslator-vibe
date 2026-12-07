@@ -396,7 +396,7 @@ class MainWindow(mainwindow_cls):
         self._render_only = False
         self._render_global_format = None
         self._ignored_run_pages: Optional[Tuple[object, List[str]]] = None
-        self._llm_context_dirty = False
+        self._project_json_dirty = False
         self.glossary_window: Optional[GlossaryWindow] = None
         self.pipeline_history_window: Optional[PipelineHistoryWindow] = None
         self._active_history = None
@@ -823,6 +823,13 @@ class MainWindow(mainwindow_cls):
         self.module_manager = module_manager = ModuleManager(self.imgtrans_proj)
         module_manager.imgtrans_pipeline_finished.connect(self.on_imgtrans_pipeline_finished)
         module_manager.page_trans_finished.connect(self.on_pagtrans_finished)
+        module_manager.page_save_recovered.connect(self.on_pipeline_save_recovered)
+        # A modal error dialog runs a nested event loop. Let the current page
+        # finish rendering and recording its dirty state before displaying it.
+        module_manager.page_save_error.connect(
+            self.on_pipeline_save_error,
+            Qt.ConnectionType.DirectConnection if shared.HEADLESS else Qt.ConnectionType.QueuedConnection,
+        )
         module_manager.setupThread(
             self.configPanel,
             self.imgtrans_progress_msgbox,
@@ -1018,9 +1025,9 @@ class MainWindow(mainwindow_cls):
 
     def on_llm_context_project_changed(self) -> None:
         """Join editor changes to the window's normal project-save flow."""
-        if self._llm_context_dirty:
+        if self._project_json_dirty:
             return
-        self._llm_context_dirty = True
+        self._project_json_dirty = True
         self.canvas.setProjSaveState(True)
 
     def check_for_updates(self, manual: bool = True, show_release_info: bool = False):
@@ -1195,7 +1202,7 @@ class MainWindow(mainwindow_cls):
             self.canvas.clear_undostack(update_saved_step=True)
             self.updatePageList()
             self._update_project_title(osp.basename(directory))
-            self._llm_context_dirty = False
+            self._project_json_dirty = False
             if self.glossary_window is not None:
                 self.glossary_window.set_workspace(
                     self.imgtrans_proj.glossary_workspace
@@ -1259,7 +1266,7 @@ class MainWindow(mainwindow_cls):
             self._update_project_title(
                 osp.basename(self.imgtrans_proj.proj_path)
             )
-            self._llm_context_dirty = False
+            self._project_json_dirty = False
             if self.glossary_window is not None:
                 self.glossary_window.set_workspace(
                     self.imgtrans_proj.glossary_workspace
@@ -1283,11 +1290,32 @@ class MainWindow(mainwindow_cls):
             or self._active_project_upscale is not None
             or self.project_upscale_thread.isRunning()
             or self._pending_reinpaint_request is not None
+            or self.module_manager.page_save_pending
             or (not shared.HEADLESS and self._batch_options is None and self.module_manager.pipelineBusy())
         ):
             create_info_dialog(self.tr('Wait for active processing to finish before opening a project.'))
             return False
-        return self.imsave_thread.wait_for_saves(self)
+        return self._flush_failed_pipeline_save() and self.imsave_thread.wait_for_saves(self)
+
+    def _flush_failed_pipeline_save(self) -> bool:
+        """Keep the current project available if its last checkpoint still cannot be saved."""
+        if self.module_manager.pipeline_save_failed and self._project_json_dirty:
+            try:
+                self.imgtrans_proj.save()
+            except Exception as error:
+                if shared.HEADLESS:
+                    self.on_pipeline_save_error(error)
+                    return False
+                answer = QMessageBox.warning(
+                    self, self.tr('Failed to save project files.'), str(error),
+                    QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
+                    QMessageBox.StandardButton.Cancel,
+                )
+                # Opening the next project can still fail. Keep this project's
+                # dirty marker until the window actually leaves it.
+                return answer == QMessageBox.StandardButton.Discard
+            self.on_pipeline_save_recovered()
+        return True
 
     def _match_project_image_formats(self) -> None:
         worker = ProjectImageFormatThread(self.imgtrans_proj, self)
@@ -1369,9 +1397,13 @@ class MainWindow(mainwindow_cls):
         save_config()
 
     def closeEvent(self, event: QCloseEvent) -> None:
-        if self.opening_dir or self._page_reset_operation is not None:
+        if (
+            self.opening_dir or self._page_reset_operation is not None
+            or self.module_manager.page_save_pending or not self._flush_failed_pipeline_save()
+        ):
             event.ignore()
             return
+        discarded = self.module_manager.pipeline_save_failed and self._project_json_dirty
         self._pending_project_upscale = None
         self._active_project_upscale = None
         if self.project_upscale_thread.isRunning():
@@ -1387,7 +1419,7 @@ class MainWindow(mainwindow_cls):
         if self.auto_tate_chu_yoko_thread.isRunning():
             self.auto_tate_chu_yoko_thread.request_stop()
             self.auto_tate_chu_yoko_thread.wait()
-        if not self.imgtrans_proj.is_empty:
+        if not self.imgtrans_proj.is_empty and not discarded:
             self.conditional_save(keep_exist_as_backup=True)
         while True:
             if not self.imsave_thread.isRunning():
@@ -1434,24 +1466,26 @@ class MainWindow(mainwindow_cls):
             update_scene_text = self.canvas.text_change_unsaved()
             draw_changed = self.canvas.draw_change_unsaved()
             if (
-                self._llm_context_dirty
+                self._project_json_dirty
                 and not update_scene_text
                 and not draw_changed
             ):
+                if self.module_manager.page_save_pending:
+                    return
                 try:
                     self.imgtrans_proj.save(
                         keep_exist_as_backup=keep_exist_as_backup
                     )
                 except Exception as error:
                     LOGGER.error(
-                        'Failed to save LLM context edits: %s',
+                        'Failed to save project changes: %s',
                         error,
                     )
                     return
-                self._llm_context_dirty = False
+                self._project_json_dirty = False
                 self.canvas.setProjSaveState(False)
                 return
-            save_proj = update_scene_text or self._llm_context_dirty
+            save_proj = update_scene_text or self._project_json_dirty
             save_rst_only = not draw_changed
             if not save_rst_only:
                 save_proj = True
@@ -3212,7 +3246,7 @@ class MainWindow(mainwindow_cls):
         if save_proj:
             try:
                 self.imgtrans_proj.save(keep_exist_as_backup=keep_exist_as_backup)
-                self._llm_context_dirty = False
+                self._project_json_dirty = False
                 if not save_rst_only:
                     mask_path = self.imgtrans_proj.get_mask_path()
                     mask_array = self.imgtrans_proj.mask_array
@@ -3534,16 +3568,17 @@ class MainWindow(mainwindow_cls):
         preparation_failed = bool(
             getattr(self.module_manager, 'pipeline_preparation_failed', False)
         )
+        save_failed = getattr(self.module_manager, 'pipeline_save_failed', False)
         stopped = self.module_manager.imgtrans_thread.isStopRequested()
         ignored_run_pages = getattr(self, '_ignored_run_pages', None)
         self._ignored_run_pages = None
-        if ignored_run_pages is not None and not preparation_failed and not stopped:
+        if ignored_run_pages is not None and not (preparation_failed or save_failed or stopped):
             load_identity, pages = ignored_run_pages
             if load_identity is self.imgtrans_proj.load_identity:
                 self._queue_ignored_page_results(pages)
         MainWindow._finish_pipeline_history(
             self,
-            'failed' if preparation_failed else ('cancelled' if stopped else 'completed')
+            'failed' if preparation_failed or save_failed else ('cancelled' if stopped else 'completed')
         )
         reinpaint_pages = getattr(self, '_reinpaint_active_pages', [])
         manual_reinpaint = getattr(self, '_manual_reinpaint_active', False)
@@ -3565,7 +3600,7 @@ class MainWindow(mainwindow_cls):
                     )
         if getattr(self, '_batch_options', None) is not None and not shared.HEADLESS:
             if (
-                preparation_failed or stopped
+                preparation_failed or save_failed or stopped
             ):
                 if not self._batch_cancel_requested:
                     self._batch_failed = True
@@ -3597,10 +3632,10 @@ class MainWindow(mainwindow_cls):
         if shared.args.export_source_txt:
             self.on_export_txt('source')
         if shared.HEADLESS:
-            if self.module_manager.imgtrans_thread.isStopRequested():
+            if stopped or save_failed:
                 LOGGER.error('Batch translation stopped; remaining directories were not processed.')
                 self.imsave_thread.wait_for_saves(None)
-                self.app.quit()
+                self.app.exit(1 if save_failed else 0)
             else:
                 self.run_next_dir()
 
@@ -3783,15 +3818,23 @@ class MainWindow(mainwindow_cls):
 
         self.llmContextEditor.refresh_context()
 
-        # save proj file on page trans finished
-        self.imgtrans_proj.save()
-        self._llm_context_dirty = False
-
+        self._project_json_dirty = not self.module_manager.save_page_progress()
         self.saveCurrentPage(False, False)
+        if self._project_json_dirty:
+            self.canvas.setProjSaveState(True)
+
+    def on_pipeline_save_recovered(self) -> None:
+        self._project_json_dirty = False
+        self.canvas.setProjSaveState(
+            self.canvas.text_change_unsaved() or self.canvas.draw_change_unsaved()
+        )
+
+    def on_pipeline_save_error(self, error: Exception) -> None:
+        create_error_dialog(error, self.tr('Failed to save project files.'))
 
     def on_savestate_changed(self, unsaved: bool) -> None:
-        if not unsaved and self._llm_context_dirty:
-            # Canvas stack state and direct context edits are independent dirty
+        if not unsaved and self._project_json_dirty:
+            # Canvas stack state and project JSON edits are independent dirty
             # sources; clearing one must not hide unsaved changes in the other.
             self.canvas.setProjSaveState(True)
             return
@@ -3892,7 +3935,7 @@ class MainWindow(mainwindow_cls):
             ))
             return
 
-        self._llm_context_dirty = False
+        self._project_json_dirty = False
         self.st_manager.updateSceneTextitems()
         self.canvas.clear_undostack(update_saved_step=True)
         create_info_dialog(self.tr(
@@ -3957,7 +4000,7 @@ class MainWindow(mainwindow_cls):
             ))
             return
 
-        self._llm_context_dirty = False
+        self._project_json_dirty = False
         self.st_manager.updateSceneTextitems()
         self.canvas.clear_undostack(update_saved_step=True)
         create_info_dialog(self.tr(
@@ -4112,6 +4155,7 @@ class MainWindow(mainwindow_cls):
         if (
             getattr(self, '_pending_project_upscale', None) is not None
             or getattr(self, '_active_project_upscale', None) is not None
+            or self.module_manager.page_save_pending
         ):
             create_info_dialog(self.tr('Another pipeline or upscaling task is already running.'))
             return
@@ -4432,7 +4476,7 @@ class MainWindow(mainwindow_cls):
         try:
             if worker.error is not None:
                 raise worker.error
-            self._llm_context_dirty = False
+            self._project_json_dirty = False
             self.global_search_widget.set_document_edited()
             if worker.page_name == self.imgtrans_proj.current_img:
                 self._refresh_reset_page(view_state if worker.undo is not None else None)

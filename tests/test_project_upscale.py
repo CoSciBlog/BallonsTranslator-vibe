@@ -475,7 +475,7 @@ class ProjectUpscaleTest(unittest.TestCase):
             worker = ProjectUpscaleThread()
             owner = SimpleNamespace(
                 imgtrans_proj=project,
-                module_manager=Mock(pipelineBusy=Mock(return_value=False)),
+                module_manager=Mock(page_save_pending=False, pipelineBusy=Mock(return_value=False)),
                 canvas=Mock(projstate_unsaved=False, text_change_unsaved=Mock(return_value=False)),
                 imsave_thread=Mock(isRunning=Mock(return_value=True), im_save_list=[]),
                 project_upscale_thread=worker,
@@ -552,7 +552,7 @@ class ProjectUpscaleTest(unittest.TestCase):
                 project.set_page_ignored(name, True)
             project.save()
             writer = ImgSaveThread()
-            owner = SimpleNamespace(imgtrans_proj=project, imsave_thread=writer, module_manager=Mock())
+            owner = SimpleNamespace(imgtrans_proj=project, imsave_thread=writer, module_manager=Mock(page_save_pending=False))
             owner._queue_ignored_page_results = MethodType(MainWindow._queue_ignored_page_results, owner)
             before = Path(project.proj_path).read_bytes()
 

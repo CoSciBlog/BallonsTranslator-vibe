@@ -5,6 +5,7 @@ import io
 import os, json, shutil, re, docx, docx2txt, piexif, cv2
 import tempfile
 import warnings
+from threading import Lock
 from docx.shared import Inches
 from docx import Document
 import piexif.helper
@@ -156,6 +157,7 @@ class ProjImgTrans:
 
     def __init__(self, directory: str = None):
         self._load_identity = object()
+        self._save_lock = Lock()
         self._raster_asset_cache: Dict[
             str,
             Tuple[
@@ -1535,21 +1537,23 @@ class ProjImgTrans:
         self.save()
         self._load_identity = object()
         
-    def save(self, keep_exist_as_backup=False):
+    def save(self, keep_exist_as_backup: bool = False) -> None:
         if not osp.exists(self.directory):
-            raise ProjectDirNotExistException
-        tmp_save_tgt = self.proj_path + '.tmp'
-        try:
-            with open(tmp_save_tgt, "w", encoding="utf-8") as f:
-                f.write(json.dumps(self.to_dict(), ensure_ascii=False, cls=TextBlkEncoder))
-        except:
-            raise Exception(f'Failed to write {self.to_dict()}')
-        if osp.exists(self.proj_path) and keep_exist_as_backup:
-            os.replace(self.proj_path, self.proj_path + '.backup')
+            raise ProjectDirNotExistException(self.directory)
+        # The staged translation worker and the UI share the recovery file.
+        with self._save_lock:
+            tmp_save_tgt = self.proj_path + '.tmp'
+            contents = json.dumps(self.to_dict(), ensure_ascii=False, cls=TextBlkEncoder)
+            with open(tmp_save_tgt, 'w', encoding='utf-8') as f:
+                f.write(contents)
+            if keep_exist_as_backup and osp.exists(self.proj_path):
+                # Leave the live JSON readable even if publishing the new file fails.
+                with tempfile.TemporaryDirectory(dir=self.directory) as staging:
+                    backup = osp.join(staging, 'previous.json')
+                    shutil.copy2(self.proj_path, backup)
+                    os.replace(backup, self.proj_path + '.backup')
             os.replace(tmp_save_tgt, self.proj_path)
-        else:
-            os.replace(tmp_save_tgt, self.proj_path)
-        LOGGER.debug(f'project saved')
+        LOGGER.debug('project saved')
 
     def to_dict(self) -> Dict:
         pages = self.pages.copy()

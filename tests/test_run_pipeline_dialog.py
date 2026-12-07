@@ -433,7 +433,7 @@ class RunPipelineDialogTests(unittest.TestCase):
                 updateSceneTextitems=Mock(),
             ),
             canvas=SimpleNamespace(clear_undostack=Mock()),
-            _llm_context_dirty=True,
+            _project_json_dirty=True,
             tr=lambda text: text,
         )
         with (
@@ -455,7 +455,7 @@ class RunPipelineDialogTests(unittest.TestCase):
         owner.canvas.clear_undostack.assert_called_once_with(
             update_saved_step=True
         )
-        self.assertFalse(owner._llm_context_dirty)
+        self.assertFalse(owner._project_json_dirty)
         info.assert_called_once_with(
             'Removed line breaks from 1 translation(s).'
         )
@@ -505,7 +505,7 @@ class RunPipelineDialogTests(unittest.TestCase):
                 updateSceneTextitems=Mock(),
             ),
             canvas=SimpleNamespace(clear_undostack=Mock()),
-            _llm_context_dirty=True,
+            _project_json_dirty=True,
             tr=lambda text: text,
         )
         with (
@@ -529,7 +529,7 @@ class RunPipelineDialogTests(unittest.TestCase):
         owner.canvas.clear_undostack.assert_called_once_with(
             update_saved_step=True
         )
-        self.assertFalse(owner._llm_context_dirty)
+        self.assertFalse(owner._project_json_dirty)
         info.assert_called_once_with(
             'Applied the current text style to 2 text box(es).'
         )
@@ -557,7 +557,7 @@ class RunPipelineDialogTests(unittest.TestCase):
                 updateSceneTextitems=Mock(),
             ),
             canvas=SimpleNamespace(clear_undostack=Mock()),
-            _llm_context_dirty=True,
+            _project_json_dirty=True,
             tr=lambda text: text,
         )
         with (
@@ -2025,6 +2025,7 @@ class RunPipelineDialogTests(unittest.TestCase):
             imgtrans_proj=project,
             st_manager=SimpleNamespace(updateTextBlkList=lambda: None),
             module_manager=SimpleNamespace(
+                page_save_pending=False,
                 runImgtransPipeline=lambda *args, **kwargs: calls.append(
                     (args, kwargs)
                 )
@@ -2088,6 +2089,7 @@ class RunPipelineDialogTests(unittest.TestCase):
             imgtrans_proj=project,
             st_manager=SimpleNamespace(updateTextBlkList=lambda: None),
             module_manager=SimpleNamespace(
+                page_save_pending=False,
                 runImgtransPipeline=lambda *args, **kwargs: calls.append(
                     (args, kwargs)
                 )
@@ -2139,6 +2141,7 @@ class RunPipelineDialogTests(unittest.TestCase):
             imgtrans_proj=project,
             st_manager=SimpleNamespace(updateTextBlkList=lambda: None),
             module_manager=SimpleNamespace(
+                page_save_pending=False,
                 runImgtransPipeline=lambda *args, **kwargs: calls.append(
                     (args, kwargs)
                 ),
@@ -2294,6 +2297,7 @@ class RunPipelineDialogTests(unittest.TestCase):
             st_manager=SimpleNamespace(updateTextBlkList=lambda: None),
             _run_page_upscale=Mock(),
             module_manager=SimpleNamespace(
+                page_save_pending=False,
                 runImgtransPipeline=lambda *args, **kwargs: calls.append(
                     (args, kwargs)
                 )
@@ -2405,6 +2409,7 @@ class RunPipelineDialogTests(unittest.TestCase):
             st_manager=SimpleNamespace(updateTextBlkList=lambda: None),
             _save_before_render=Mock(return_value=True),
             module_manager=SimpleNamespace(
+                page_save_pending=False,
                 runImgtransPipeline=lambda *args, **kwargs: calls.append(
                     (args, kwargs)
                 )
@@ -2488,10 +2493,10 @@ class RunPipelineDialogTests(unittest.TestCase):
             get_page_progress=lambda *_args: True,
             idx2pagename=lambda _: 'page.png',
             set_current_img_byidx=lambda _: None,
-            save=lambda: None,
         )
         owner = SimpleNamespace(
             imgtrans_proj=project,
+            module_manager=SimpleNamespace(save_page_progress=lambda: True),
             llmContextEditor=SimpleNamespace(refresh_context=Mock()),
             backup_blkstyles=[],
             _run_imgtrans_wo_textstyle_update=False,
@@ -2586,10 +2591,10 @@ class RunPipelineDialogTests(unittest.TestCase):
             num_pages=1,
             get_blklist_byidx=lambda _: blocks,
             set_current_img_byidx=lambda _: None,
-            save=lambda: None,
         )
         owner = SimpleNamespace(
             imgtrans_proj=project,
+            module_manager=SimpleNamespace(save_page_progress=lambda: True),
             llmContextEditor=SimpleNamespace(refresh_context=Mock()),
             backup_blkstyles=[],
             _run_imgtrans_wo_textstyle_update=False,
@@ -2839,10 +2844,10 @@ class RunPipelineDialogTests(unittest.TestCase):
             get_page_progress=lambda *_args: True,
             idx2pagename=lambda _: 'page.png',
             set_current_img_byidx=lambda _: None,
-            save=lambda: None,
         )
         owner = SimpleNamespace(
             imgtrans_proj=project,
+            module_manager=SimpleNamespace(save_page_progress=lambda: True),
             llmContextEditor=SimpleNamespace(refresh_context=Mock()),
             backup_blkstyles=[],
             _run_imgtrans_wo_textstyle_update=False,
@@ -2932,10 +2937,10 @@ class RunPipelineDialogTests(unittest.TestCase):
             num_pages=1,
             get_blklist_byidx=lambda _: blocks,
             set_current_img_byidx=lambda _: None,
-            save=lambda: None,
         )
         owner = SimpleNamespace(
             imgtrans_proj=project,
+            module_manager=SimpleNamespace(save_page_progress=lambda: True),
             llmContextEditor=SimpleNamespace(refresh_context=Mock()),
             backup_blkstyles=[],
             _run_imgtrans_wo_textstyle_update=False,
@@ -3014,9 +3019,7 @@ class RunPipelineDialogTests(unittest.TestCase):
             progress_msgbox=SimpleNamespace(hide=lambda: None),
             terminateRunningThread=lambda: None,
             page_trans_finished=SimpleNamespace(emit=pages.append),
-            imgtrans_pipeline_finished=SimpleNamespace(
-                emit=lambda: finished.append(True)
-            ),
+            _finish_after_checkpoint=lambda: finished.append(True),
             _prepare_modules_then=lambda *args, **kwargs: self.fail(
                 'Rendering must not prepare pipeline modules'
             ),
@@ -3044,9 +3047,7 @@ class RunPipelineDialogTests(unittest.TestCase):
             progress_msgbox=SimpleNamespace(hide=lambda: None),
             terminateRunningThread=lambda: None,
             page_trans_finished=SimpleNamespace(emit=pages.append),
-            imgtrans_pipeline_finished=SimpleNamespace(
-                emit=lambda: finished.append(True)
-            ),
+            _finish_after_checkpoint=lambda: finished.append(True),
             _prepare_modules_then=lambda *args, **kwargs: self.fail(
                 'Rendering must not prepare pipeline modules'
             ),

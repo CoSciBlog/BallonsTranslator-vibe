@@ -1,5 +1,8 @@
 # Changelogs
 
+### 2026-12-07 — 1.5.23+vibe.96
+- Pipeline page saves retry temporary Windows file locks, including in cloud-synced folders. A persistent save error stops the run and leaves the project open for manual saving in the desktop app.
+
 ### 2026-12-06 — 1.5.23+vibe.95
 - LLM translation reviews that reach the output limit retry without optional context when available. If the current page and draft alone still reach the limit, the pipeline keeps the complete first translation and continues with the next page.
 

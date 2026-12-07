@@ -853,6 +853,8 @@ class ImgtransThread(QThread):
         self.translate_thread = translate_thread
         self.translate_thread.module_thread_stopped.connect(self.on_module_thread_stopped)
         self.translate_thread.finished.connect(self.on_module_thread_stopped)
+        # A checkpoint can fail after the worker's last in-loop stop check.
+        self.finished.connect(self.on_module_thread_stopped)
         self.inpaint_thread = inpaint_thread
         self.job = None
         self.imgtrans_proj: ProjImgTrans = None
@@ -1831,6 +1833,8 @@ class ModuleManager(QObject):
     imgtrans_pipeline_finished = Signal()
     blktrans_pipeline_finished = Signal(int, list)
     page_trans_finished = Signal(int)
+    page_save_recovered = Signal()
+    page_save_error = Signal(object)
     module_selection_changed = Signal(str, str)
 
     is_waiting_th = False
@@ -1841,6 +1845,13 @@ class ModuleManager(QObject):
                  *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
         self.imgtrans_proj = imgtrans_proj
+        self._page_save_timer = QTimer(self)
+        self._page_save_timer.setSingleShot(True)
+        self._page_save_timer.setInterval(2000)
+        self._page_save_timer.timeout.connect(self._retry_page_save)
+        self._page_save_retries = 0
+        self.pipeline_save_failed = False
+        self._finish_after_page_save = False
         self._pending_canvas_inpaint: Optional[dict] = None
         self._canvas_inpaint_request: Optional[dict] = None
         self.check_inpaint_fin_timer = QTimer(self)
@@ -2480,9 +2491,54 @@ class ModuleManager(QObject):
 
     def pipelineBusy(self) -> bool:
         return (
-            self.imgtrans_thread.isRunning()
+            self.page_save_pending
+            or self.imgtrans_thread.isRunning()
             or self._module_preparation_running()
         )
+
+    @property
+    def page_save_pending(self) -> bool:
+        return self._page_save_timer.isActive()
+
+    def save_page_progress(self) -> bool:
+        """Checkpoint all completed pages. One timer covers pages arriving during a lock."""
+        if self.page_save_pending or self.pipeline_save_failed:
+            return False
+        try:
+            self.imgtrans_proj.save()
+        except Exception as error:
+            if getattr(error, 'winerror', None) in (5, 32, 33) and self._page_save_retries < 3:
+                self._page_save_retries += 1
+                LOGGER.warning(
+                    'Cannot save %s (%s). Retrying in 2 seconds (%d/3).',
+                    self.imgtrans_proj.proj_path, error, self._page_save_retries,
+                )
+                self._page_save_timer.start()
+            else:
+                self.pipeline_save_failed = True
+                if not self._finish_after_page_save and (
+                    self.imgtrans_thread.isRunning() or self.translate_thread.isRunning()
+                ):
+                    self.stopImgtransPipeline()
+                self.page_save_error.emit(error)
+            return False
+        self._page_save_retries = 0
+        return True
+
+    def _retry_page_save(self) -> None:
+        # A newer page or manual edit may have arrived while the timer ran.
+        # Save the live project once, without replaying translation or rendering.
+        if self.save_page_progress():
+            self.page_save_recovered.emit()
+        if self._finish_after_page_save and not self.page_save_pending:
+            self._finish_after_page_save = False
+            self.imgtrans_pipeline_finished.emit()
+
+    def _finish_after_checkpoint(self) -> None:
+        if self.page_save_pending:
+            self._finish_after_page_save = True
+        else:
+            self.imgtrans_pipeline_finished.emit()
 
     def inpaint(self, img: np.ndarray, mask: np.ndarray, img_key: str = None, inpaint_rect = None, *, profile: Optional[LLMProfile] = None, use_mask: bool = True, **kwargs: object) -> None:
         if self.inpaint_thread.isRunning():
@@ -2577,6 +2633,8 @@ class ModuleManager(QObject):
     ):
         _reset_llm_key_required_dialogs()
         self.pipeline_preparation_failed = False
+        self.pipeline_save_failed = False
+        self._page_save_retries = 0
         if self.imgtrans_proj.is_empty:
             LOGGER.info('proj file is empty, nothing to do')
             self.progress_msgbox.hide()
@@ -2618,7 +2676,9 @@ class ModuleManager(QObject):
                 )
             for ii in page_indexes:
                 self.page_trans_finished.emit(ii)
-            self.imgtrans_pipeline_finished.emit()
+                if self.pipeline_save_failed:
+                    break
+            self._finish_after_checkpoint()
             return
 
         required_modules = []
@@ -2647,6 +2707,7 @@ class ModuleManager(QObject):
 
         _reset_llm_key_required_dialogs()
         self.pipeline_preparation_failed = False
+        self.pipeline_save_failed = False
         if self.imgtrans_proj is None or self.imgtrans_proj.is_empty:
             create_info_dialog(self.tr('Open a project before re-running inpainting.'))
             return
@@ -2919,13 +2980,13 @@ class ModuleManager(QObject):
             if not self.imgtrans_thread.reinpaint_only:
                 self.apply_post_pipeline_textbox_merge()
             self.progress_msgbox.hide()
-            self.imgtrans_pipeline_finished.emit()
+            self._finish_after_checkpoint()
     
     def on_imgtrans_thread_stopped(self):
         """线程完成时确保关闭进度对话框"""
         # 线程完成了，直接关闭窗口
         self.progress_msgbox.hide()
-        self.imgtrans_pipeline_finished.emit()
+        self._finish_after_checkpoint()
 
     def _select_module(self, module_key: str, module_name: str, valid_modules: List[str]):
         if module_name is None:

@@ -69,6 +69,7 @@
 * Modules and page workflow
   - Choose the detector, OCR, inpainter, translator, and glossary under **Settings → Modules**. The gear beside each footer selector opens its settings. CTD supports GPU detection resolutions from 896 to 2496 px and fixed 1024 px input on CPU. LaMa Large offers mask closing, pinhole filling, dilation, and crop-context controls.
   - Press **F5** to choose modules and a page range. **Quick Run** (`Ctrl+F5`) reuses those choices. **Continue** processes unfinished pages. A new project starts with all pages selected. On translation errors, choose retry once, skip, or abort.
+  - If Windows locks the project JSON during a pipeline save, the app retries up to three times at two-second intervals. If saving still fails, the run stops and you can use **Ctrl+S** after the file becomes writable.
   - **Upscale 2× first** permanently replaces eligible source images before the selected modules run. It starts without confirmation and skips images already upscaled. For a standalone project-wide pass, use **Tools → Upscale Entire Project 2x**.
   - **Ignore page** skips that page during detection, OCR, translation, and inpainting. Export includes its original image in the selected output format. Manual and batch pre-upscaling can still include ignored pages.
 

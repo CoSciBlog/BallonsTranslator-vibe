@@ -252,7 +252,7 @@ def window(app, project, monkeypatch):
     host.drawingPanel = Mock()
     host._batch_options = host._pending_reinpaint_request = host._pending_project_upscale = None
     host._page_reset_operation = host._page_reset_undo = host._active_project_upscale = None
-    host._llm_context_dirty = False
+    host._project_json_dirty = False
     host.page_changing = False
     host.canvas.page_reset_undo_requested.connect(host._undo_page_reset)
     host.canvas.page_reset_history_cleared.connect(host._forget_page_reset)
