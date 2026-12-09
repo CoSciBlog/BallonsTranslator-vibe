@@ -2461,7 +2461,7 @@ class LLM_API_Translator(BaseTranslator):
                 )
                 time.sleep(wait_time)
             self.key_usage[key] = (0, time.time())
-            return False
+            return True
         return True
 
     def _select_api_key(self) -> Optional[str]:
