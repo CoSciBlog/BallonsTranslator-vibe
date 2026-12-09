@@ -64,7 +64,6 @@ class BatchTask:
     enable_inpaint: bool
     enable_translate: bool
     upscale_first: bool = False
-    rerun_inpaint: bool = False
 
 
 def _canonical_path(path: str) -> str:
@@ -144,6 +143,10 @@ class BatchResumeStore:
                         LOGGER.warning(
                             'Discarded invalid entries from the batch resume checkpoint.'
                         )
+                    if plan['pipeline']['rerun_inpaint'] and completed != valid_keys:
+                        # A partial translation can be retried even if the final
+                        # inpainting pass finished. Refresh its results afterward.
+                        completed.discard(plan['tasks'][-1])
                 elif payload.get('plan') != plan:
                     LOGGER.info(
                         'The saved batch resume checkpoint belongs to a different plan.'
@@ -287,6 +290,11 @@ def build_batch_tasks(
     >>> staged = BatchOptions('root', 'det', 'ocr', '', 'paint', 'trans', order='staged')
     >>> [task.phase for task in build_batch_tasks(['a', 'b'], staged)]
     ['local', 'local', 'translation', 'translation']
+    >>> staged = BatchOptions(
+    ...     'root', 'det', 'ocr', '', 'paint', 'trans', order='staged', rerun_inpaint=True,
+    ... )
+    >>> [task.phase for task in build_batch_tasks(['a'], staged)]
+    ['local', 'translation', 'reinpaint']
     """
 
     projects = list(project_directories)
@@ -302,8 +310,7 @@ def build_batch_tasks(
                 False,
                 False,
                 False,
-                True,
-                False,
+                upscale_first=True,
             )
             for directory in projects
         )
@@ -313,32 +320,30 @@ def build_batch_tasks(
         options.enable_ocr,
         options.enable_inpaint,
         options.enable_translate,
-        options.rerun_inpaint,
     ))
     if not pipeline_enabled:
         return tasks
 
     if options.order != ORDER_STAGED:
-        tasks.extend(
-            BatchTask(
+        for directory in projects:
+            tasks.append(BatchTask(
                 directory,
                 'complete',
                 options.enable_detect,
                 options.enable_ocr,
                 options.enable_inpaint,
                 options.enable_translate,
-                False,
-                options.rerun_inpaint,
-            )
-            for directory in projects
-        )
+            ))
+            if options.rerun_inpaint:
+                tasks.append(BatchTask(
+                    directory, 'reinpaint', False, False, False, False,
+                ))
         return tasks
 
     local_enabled = (
         options.enable_detect
         or options.enable_ocr
         or options.enable_inpaint
-        or options.rerun_inpaint
     )
     if local_enabled:
         tasks.extend(
@@ -349,8 +354,6 @@ def build_batch_tasks(
                 options.enable_ocr,
                 options.enable_inpaint,
                 False,
-                False,
-                options.rerun_inpaint,
             )
             for directory in projects
         )
@@ -362,10 +365,13 @@ def build_batch_tasks(
                 False,
                 False,
                 False,
-                True,
-                False,
-                False,
+                enable_translate=True,
             )
+            for directory in projects
+        )
+    if options.rerun_inpaint:
+        tasks.extend(
+            BatchTask(directory, 'reinpaint', False, False, False, False)
             for directory in projects
         )
     return tasks

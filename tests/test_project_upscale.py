@@ -87,6 +87,7 @@ class ProjectUpscaleTest(unittest.TestCase):
                     on_run_imgtrans=Mock(),
                     _complete_batch_task=Mock(),
                     _finish_batch_processing=Mock(),
+                    module_manager=Mock(imgtrans_thread=Mock(isRunning=Mock(return_value=False))),
                 )
                 with patch('ballontranslator.ui.mainwindow.QTimer.singleShot') as schedule:
                     MainWindow._run_next_batch_task(owner)
@@ -142,7 +143,7 @@ class ProjectUpscaleTest(unittest.TestCase):
                 _history_details=Mock(return_value={}),
                 _run_current_batch_pipeline=Mock(),
                 _finish_batch_processing=Mock(),
-                module_manager=Mock(),
+                module_manager=Mock(imgtrans_thread=Mock(isRunning=Mock(return_value=False))),
             )
 
             MainWindow._run_next_batch_task(owner)
@@ -249,6 +250,7 @@ class ProjectUpscaleTest(unittest.TestCase):
         resume_store = Mock()
         resume_plan = {'project_directory': 'first-project'}
         current_task = SimpleNamespace(
+            enable_translate=True,
             project_directory='first-project',
             phase='complete',
         )
@@ -260,6 +262,7 @@ class ProjectUpscaleTest(unittest.TestCase):
                 phase='complete',
             )],
             _batch_failed=False,
+            _batch_cancel_requested=False,
             _batch_resume_stores={'first-project': resume_store},
             _batch_resume_plans={'first-project': resume_plan},
             _batch_finished_projects=set(),
@@ -300,6 +303,7 @@ class ProjectUpscaleTest(unittest.TestCase):
         resume_store = Mock()
         resume_plan = {'project_directory': 'first-project'}
         current_task = SimpleNamespace(
+            enable_translate=True,
             project_directory='first-project',
             phase='complete',
         )
@@ -308,6 +312,7 @@ class ProjectUpscaleTest(unittest.TestCase):
             _batch_task=current_task,
             _batch_tasks=[],
             _batch_failed=False,
+            _batch_cancel_requested=False,
             _batch_resume_stores={'first-project': resume_store},
             _batch_resume_plans={'first-project': resume_plan},
             _batch_finished_projects=set(),
@@ -338,6 +343,7 @@ class ProjectUpscaleTest(unittest.TestCase):
     def test_batch_project_context_is_kept_between_its_phases(self) -> None:
         reset_context = Mock()
         current_task = SimpleNamespace(
+            enable_translate=False,
             project_directory='project',
             phase='upscale',
         )
@@ -349,6 +355,7 @@ class ProjectUpscaleTest(unittest.TestCase):
                 phase='complete',
             )],
             _batch_failed=False,
+            _batch_cancel_requested=False,
             _batch_resume_stores={},
             _batch_resume_plans={},
             _batch_finished_projects=set(),

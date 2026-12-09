@@ -1,5 +1,8 @@
 # Changelogs
 
+### 2026-12-09 — 1.5.23+vibe.97
+- Batch Processing and the Run dialog can re-run inpainting after the enabled stages and refresh result images with the new backgrounds. In staged batches, re-inpainting follows translation across all projects.
+
 ### 2026-12-07 — 1.5.23+vibe.96
 - Pipeline page saves retry temporary Windows file locks, including in cloud-synced folders. A persistent save error stops the run and leaves the project open for manual saving in the desktop app.
 

@@ -580,7 +580,7 @@ class ProgramConfig(Config):
     run_pipeline_range_start: int = 1
     run_pipeline_range_end: int = 0
     run_pipeline_upscale_first: bool = False
-    run_pipeline_reinpaint_only: bool = False
+    run_pipeline_reinpaint_after: bool = False
     render_without_text_style_update: bool = False
 
     let_fntsize_flag: int = 0
@@ -666,7 +666,7 @@ class ProgramConfig(Config):
             self.main_window_maximized = True
         for setting_name, default in (
             ('run_pipeline_upscale_first', False),
-            ('run_pipeline_reinpaint_only', False),
+            ('run_pipeline_reinpaint_after', False),
             ('show_page_thumbnails', True),
             ('let_autolayout_fit_bubble_flag', True),
             ('let_autolayout_no_linebreak_flag', False),
@@ -811,6 +811,11 @@ class ProgramConfig(Config):
                 config_dict.pop('global_fontformat')
         warn_ignored_legacy_effects(effect_notices, 'program config')
 
+        if 'run_pipeline_reinpaint_only' in config_dict:
+            # The replacement can run detection and translation. Require an
+            # explicit opt-in before doing more work than a saved setting did.
+            config_dict.pop('run_pipeline_reinpaint_only')
+            LOGGER.warning('Discard obsolete run_pipeline_reinpaint_only config.')
         config = ProgramConfig(**config_dict)
         portable_effects = without_project_raster_effects(
             config.global_fontformat.text_effects

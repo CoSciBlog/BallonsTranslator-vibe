@@ -95,11 +95,6 @@ class BatchProcessingDialog(QDialog):
             self.tr('Inpaint'), GET_VALID_INPAINTERS(), pcfg.module.inpainter
         )
         form.addRow(self.inpaint_check, self.inpaint_combo)
-        self.reinpaint_check = QCheckBox(
-            self.tr('Re-run inpainting for saved masks or maskless text regions'),
-            self,
-        )
-        form.addRow(self.tr('Re-inpainting'), self.reinpaint_check)
         self.translate_check, self.translate_combo = self._stage_row(
             self.tr('Translation'), GET_VALID_TRANSLATORS(), pcfg.module.translator
         )
@@ -129,6 +124,15 @@ class BatchProcessingDialog(QDialog):
         )
         self.translate_check.toggled.connect(self._sync_llm_profile_row)
         self._sync_llm_profile_row()
+
+        self.reinpaint_check = QCheckBox(self.tr('Re-run inpainting after the pipeline'), self)
+        form.addRow(self.tr('Re-inpainting'), self.reinpaint_check)
+        self._pipeline_stages = (
+            self.detect_check, self.ocr_check, self.inpaint_check, self.translate_check,
+        )
+        for stage in self._pipeline_stages:
+            stage.toggled.connect(self._sync_reinpaint_option)
+        self.reinpaint_check.toggled.connect(self._sync_reinpaint_option)
 
         self.glossary_combo = QComboBox(self)
         self.glossary_combo.addItem(self.tr('Individual glossary per project'), GLOSSARY_INDIVIDUAL)
@@ -213,6 +217,13 @@ class BatchProcessingDialog(QDialog):
             visible and self.llm_profile_combo.count() > 0
         )
 
+    def _sync_reinpaint_option(self) -> None:
+        self.reinpaint_check.setEnabled(any(stage.isChecked() for stage in self._pipeline_stages))
+        self.inpaint_combo.setEnabled(
+            self.inpaint_check.isChecked()
+            or (self.reinpaint_check.isEnabled() and self.reinpaint_check.isChecked())
+        )
+
     def _select_folder(self) -> None:
         directory = QFileDialog.getExistingDirectory(
             self,
@@ -258,7 +269,6 @@ class BatchProcessingDialog(QDialog):
             self.ocr_check.isChecked(),
             self.inpaint_check.isChecked(),
             self.translate_check.isChecked(),
-            self.reinpaint_check.isChecked(),
             self.upscale_check.isChecked(),
         )):
             QMessageBox.warning(
@@ -314,7 +324,7 @@ class BatchProcessingDialog(QDialog):
             enable_translate=self.translate_check.isChecked(),
             glossary_mode=self.glossary_combo.currentData(),
             upscale_first=self.upscale_check.isChecked(),
-            rerun_inpaint=self.reinpaint_check.isChecked(),
+            rerun_inpaint=self.reinpaint_check.isEnabled() and self.reinpaint_check.isChecked(),
             order=self.order_combo.currentData(),
             completion_action=self.completion_combo.currentData(),
             resume=self.resume_check.isChecked(),

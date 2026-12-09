@@ -118,6 +118,7 @@ class _ProjectUpscaleRequest:
     page_names: List[str]
     pipeline_pages: Optional[List[str]] = None
     continue_mode: bool = False
+    rerun_inpaint: bool = False
 
 
 @dataclass(frozen=True)
@@ -413,9 +414,7 @@ class MainWindow(mainwindow_cls):
         self._batch_cancel_requested = False
         self._batch_failed = False
         self._batch_upscale_active = False
-        self._batch_running_reinpaint = False
-        self._batch_task_reinpaint_done = False
-        self._scheduled_batch_reinpaint_pages: List[str] = []
+        self._pending_pipeline_reinpaint: Optional[Tuple[object, List[str]]] = None
         self._pending_reinpaint_request = None
         self._reinpaint_active_pages: List[str] = []
         self._manual_reinpaint_active = False
@@ -1290,6 +1289,7 @@ class MainWindow(mainwindow_cls):
             or self._active_project_upscale is not None
             or self.project_upscale_thread.isRunning()
             or self._pending_reinpaint_request is not None
+            or getattr(self, '_pending_pipeline_reinpaint', None) is not None
             or self.module_manager.page_save_pending
             or (not shared.HEADLESS and self._batch_options is None and self.module_manager.pipelineBusy())
         ):
@@ -1406,6 +1406,7 @@ class MainWindow(mainwindow_cls):
         discarded = self.module_manager.pipeline_save_failed and self._project_json_dirty
         self._pending_project_upscale = None
         self._active_project_upscale = None
+        self._pending_pipeline_reinpaint = None
         if self.project_upscale_thread.isRunning():
             self.project_upscale_thread.request_stop()
             self.project_upscale_thread.wait()
@@ -1924,7 +1925,10 @@ class MainWindow(mainwindow_cls):
             LOGGER.warning('Could not finish pipeline history entry: %s', error)
 
     def on_open_batch_processing(self) -> None:
-        if self._batch_options is not None or self.module_manager.pipelineBusy():
+        if (
+            self._batch_options is not None or self.module_manager.pipelineBusy()
+            or self._pending_pipeline_reinpaint is not None
+        ):
             create_info_dialog(self.tr('A pipeline operation is already running.'))
             return
         dialog = BatchProcessingDialog(self)
@@ -2165,6 +2169,9 @@ class MainWindow(mainwindow_cls):
     def _run_next_batch_task(self) -> None:
         if self._batch_options is None:
             return
+        if self.module_manager.imgtrans_thread.isRunning():
+            QTimer.singleShot(10, self._run_next_batch_task)
+            return
         if self._batch_cancel_requested or self._batch_failed:
             self._finish_batch_processing(False)
             return
@@ -2176,19 +2183,17 @@ class MainWindow(mainwindow_cls):
         task = self._batch_tasks.pop(0)
         if (
             self._batch_options.order == ORDER_STAGED
-            and previous_phase == 'local'
-            and task.phase == 'translation'
+            and (previous_phase, task.phase) in {
+                ('local', 'translation'), ('translation', 'reinpaint'),
+            }
         ):
             LOGGER.info(
-                'Batch local stages completed; unloading models before translation.'
+                'Batch phase %s completed; unloading models before %s.', previous_phase, task.phase,
             )
             self.module_manager.unload_all_models()
-            self.module_manager.configure_ocr_fallback(
-                self._batch_options.fallback_ocr
-            )
+            if task.phase == 'translation':
+                self.module_manager.configure_ocr_fallback(self._batch_options.fallback_ocr)
         self._batch_task = task
-        self._batch_running_reinpaint = False
-        self._batch_task_reinpaint_done = False
 
         if osp.normcase(osp.abspath(self.imgtrans_proj.directory or '')) != osp.normcase(
             osp.abspath(task.project_directory)
@@ -2207,6 +2212,7 @@ class MainWindow(mainwindow_cls):
         if (
             workspace is not None
             and self._batch_options.glossary_mode == GLOSSARY_GLOBAL
+            and task.phase != 'reinpaint'
         ):
             try:
                 workspace.assign_series(
@@ -2239,7 +2245,7 @@ class MainWindow(mainwindow_cls):
             task_details.update({
                 'phase': task.phase,
                 'upscale_first': task.upscale_first,
-                'rerun_inpaint': task.rerun_inpaint,
+                'rerun_inpaint': task.phase == 'reinpaint',
             })
             task_id = task_store.start('batch_task', task_details)
             self._batch_task_history = (task_store, task_id)
@@ -2274,34 +2280,14 @@ class MainWindow(mainwindow_cls):
             LOGGER.info('Batch project has no pipeline-eligible pages; skipping.')
             QTimer.singleShot(0, self._complete_batch_task)
             return
+        if task is not None and task.phase == 'reinpaint':
+            self._pending_pipeline_reinpaint = (self.imgtrans_proj.load_identity, pages)
+            self._start_scheduled_reinpaint()
+            return
         resume_active = self._batch_options.resume
-        if resume_active:
-            incomplete_pages = [
-                page for page in pages
-                if not self.imgtrans_proj.get_page_progress(page)
-            ]
-            if not incomplete_pages:
-                if task is not None and task.rerun_inpaint:
-                    self._batch_running_reinpaint = True
-                    self._schedule_batch_reinpaint(pages)
-                else:
-                    LOGGER.info(
-                        'Batch task already has saved completion progress; skipping.'
-                    )
-                    QTimer.singleShot(0, self._complete_batch_task)
-                return
-        if (
-            task is not None
-            and task.rerun_inpaint
-            and not any((
-                task.enable_detect,
-                task.enable_ocr,
-                task.enable_inpaint,
-                task.enable_translate,
-            ))
-        ):
-            self._batch_running_reinpaint = True
-            self._start_reinpaint(pages, manual=False)
+        if resume_active and all(self.imgtrans_proj.get_page_progress(page) for page in pages):
+            LOGGER.info('Batch task already has saved completion progress; skipping.')
+            QTimer.singleShot(0, self._complete_batch_task)
             return
         if resume_active:
             self.on_run_imgtrans(continue_mode=True)
@@ -2311,11 +2297,14 @@ class MainWindow(mainwindow_cls):
     def _complete_batch_task(self) -> None:
         if self._batch_options is None or self._batch_task is None:
             return
+        if self._batch_cancel_requested:
+            self._finish_batch_processing(False)
+            return
         directory = self._batch_task.project_directory
         last_project_task = not any(task.project_directory == directory for task in self._batch_tasks)
         try:
             workspace = self.imgtrans_proj.glossary_workspace
-            if workspace is not None and self._batch_task.phase != 'upscale':
+            if workspace is not None and self._batch_task.phase not in {'upscale', 'reinpaint'}:
                 if self._batch_options.glossary_mode == GLOSSARY_GLOBAL:
                     workspace.promote_confirmed_to_series()
                 workspace.complete_project()
@@ -2339,7 +2328,7 @@ class MainWindow(mainwindow_cls):
             'output_limited_pages',
             (),
         ))
-        task_partial = bool(output_limited_pages)
+        task_partial = self._batch_task.enable_translate and bool(output_limited_pages)
         self._finish_batch_task_history(
             'failed'
             if self._batch_failed
@@ -2371,6 +2360,10 @@ class MainWindow(mainwindow_cls):
         if last_project_task and not self._batch_failed:
             self._batch_finished_projects.add(directory)
             self._update_batch_project_progress()
+        if not self._batch_failed and (
+            self._batch_task.enable_translate
+            or (last_project_task and self._batch_task.phase != 'reinpaint')
+        ):
             reset_context = getattr(
                 self.module_manager.translator,
                 'reset_translation_context',
@@ -2438,9 +2431,7 @@ class MainWindow(mainwindow_cls):
         self._batch_finished_projects = set()
         self._batch_config_snapshot = None
         self._batch_upscale_active = False
-        self._batch_running_reinpaint = False
-        self._batch_task_reinpaint_done = False
-        self._scheduled_batch_reinpaint_pages = []
+        self._pending_pipeline_reinpaint = None
         self._batch_task_history = None
         self._batch_id = ''
         self._batch_resume_stores = {}
@@ -2497,6 +2488,7 @@ class MainWindow(mainwindow_cls):
             self.module_manager.pipelineBusy()
             or self.project_upscale_thread.isRunning()
             or self._pending_reinpaint_request is not None
+            or self._pending_pipeline_reinpaint is not None
         ):
             create_info_dialog(
                 self.tr('Another pipeline or upscaling task is already running.')
@@ -2563,18 +2555,28 @@ class MainWindow(mainwindow_cls):
         self._begin_pipeline_history('reinpaint', page_names)
         self.module_manager.runReinpaintPipeline(page_names)
 
-    def _schedule_batch_reinpaint(self, page_names: List[str]) -> None:
-        self._scheduled_batch_reinpaint_pages = list(page_names)
-        QTimer.singleShot(0, self._start_scheduled_batch_reinpaint)
-
-    def _start_scheduled_batch_reinpaint(self) -> None:
-        if not self._scheduled_batch_reinpaint_pages:
+    def _start_scheduled_reinpaint(self) -> None:
+        pending = self._pending_pipeline_reinpaint
+        if pending is None:
             return
-        if self.module_manager.imgtrans_thread.isRunning():
-            QTimer.singleShot(10, self._start_scheduled_batch_reinpaint)
+        # A previous page save can still be writing a background or mask.
+        if (
+            self.module_manager.pipelineBusy()
+            or self.imsave_thread.isRunning()
+            or self.imsave_thread.im_save_list
+        ):
+            QTimer.singleShot(25, self._start_scheduled_reinpaint)
             return
-        pages = self._scheduled_batch_reinpaint_pages
-        self._scheduled_batch_reinpaint_pages = []
+        self._pending_pipeline_reinpaint = None
+        load_identity, pages = pending
+        if load_identity is not self.imgtrans_proj.load_identity:
+            if self._batch_options is not None:
+                self._batch_failed = True
+                self._run_next_batch_task()
+            return
+        if self._batch_options is not None and self._batch_cancel_requested:
+            self._run_next_batch_task()
+            return
         self._start_reinpaint(pages, manual=False)
 
     def run_project_upscale(self) -> None:
@@ -2586,6 +2588,7 @@ class MainWindow(mainwindow_cls):
         *,
         pipeline_pages: Optional[List[str]] = None,
         continue_mode: bool = False,
+        rerun_inpaint: bool = False,
     ) -> None:
         project = self.imgtrans_proj
         if project.is_empty or not page_names:
@@ -2613,10 +2616,14 @@ class MainWindow(mainwindow_cls):
                 if not project.has_page_upscale_metadata(page_name)
             ]
             if not page_names:
-                self.on_run_imgtrans(continue_mode=continue_mode, pages_to_process=pipeline_pages)
+                self.on_run_imgtrans(
+                    continue_mode=continue_mode, pages_to_process=pipeline_pages,
+                    rerun_inpaint=rerun_inpaint,
+                )
                 return
         request = _ProjectUpscaleRequest(
             project.directory, project.load_identity, page_names, pipeline_pages, continue_mode,
+            rerun_inpaint,
         )
         if pipeline_pages is None:
             answer = QMessageBox.question(
@@ -2780,6 +2787,7 @@ class MainWindow(mainwindow_cls):
             self.on_run_imgtrans(
                 continue_mode=request.continue_mode,
                 pages_to_process=[renamed.get(page, page) for page in request.pipeline_pages],
+                rerun_inpaint=request.rerun_inpaint,
             )
 
     def on_open_photoshop_bridge(self):
@@ -3576,10 +3584,6 @@ class MainWindow(mainwindow_cls):
             load_identity, pages = ignored_run_pages
             if load_identity is self.imgtrans_proj.load_identity:
                 self._queue_ignored_page_results(pages)
-        MainWindow._finish_pipeline_history(
-            self,
-            'failed' if preparation_failed or save_failed else ('cancelled' if stopped else 'completed')
-        )
         reinpaint_pages = getattr(self, '_reinpaint_active_pages', [])
         manual_reinpaint = getattr(self, '_manual_reinpaint_active', False)
         if reinpaint_pages:
@@ -3590,38 +3594,35 @@ class MainWindow(mainwindow_cls):
                 self.canvas.updateCanvas()
             self.pageList.viewport().update()
 
-            if manual_reinpaint and not preparation_failed and not stopped:
+            if not manual_reinpaint and not (preparation_failed or stopped) and updated:
+                save_failed = not self._save_reinpaint_results(
+                    [page for page in reinpaint_pages if page in updated],
+                )
+            if not (preparation_failed or stopped) and (
+                manual_reinpaint or getattr(self, '_batch_options', None) is None
+            ):
                 try:
                     self.imgtrans_proj.save(keep_exist_as_backup=True)
                 except Exception as error:
+                    save_failed = True
                     create_error_dialog(
                         error,
                         self.tr('Failed to save the re-inpainted project.'),
                     )
+        MainWindow._finish_pipeline_history(
+            self,
+            'failed' if preparation_failed or save_failed else ('cancelled' if stopped else 'completed')
+        )
+        if preparation_failed or save_failed or stopped:
+            self._pending_pipeline_reinpaint = None
+        elif getattr(self, '_pending_pipeline_reinpaint', None) is not None:
+            QTimer.singleShot(0, self._start_scheduled_reinpaint)
+            return
         if getattr(self, '_batch_options', None) is not None and not shared.HEADLESS:
-            if (
-                preparation_failed or save_failed or stopped
-            ):
+            if preparation_failed or save_failed or stopped:
                 if not self._batch_cancel_requested:
                     self._batch_failed = True
                 QTimer.singleShot(0, self._run_next_batch_task)
-            elif self._batch_running_reinpaint:
-                self._batch_running_reinpaint = False
-                self._batch_task_reinpaint_done = True
-                QTimer.singleShot(0, self._complete_batch_task)
-            elif (
-                self._batch_task is not None
-                and self._batch_task.rerun_inpaint
-                and not self._batch_task_reinpaint_done
-            ):
-                pages = self.imgtrans_proj.pipeline_pages(
-                    list(self.imgtrans_proj.pages)
-                )
-                if pages:
-                    self._batch_running_reinpaint = True
-                    self._schedule_batch_reinpaint(pages)
-                else:
-                    QTimer.singleShot(0, self._complete_batch_task)
             else:
                 QTimer.singleShot(0, self._complete_batch_task)
             return
@@ -3638,6 +3639,25 @@ class MainWindow(mainwindow_cls):
                 self.app.exit(1 if save_failed else 0)
             else:
                 self.run_next_dir()
+
+    def _save_reinpaint_results(self, pages: List[str]) -> bool:
+        """Export the new backgrounds with the already typeset translations."""
+        project = self.imgtrans_proj
+        previous_row = self.pageList.currentRow()
+        result_stems = set()
+        try:
+            for page in pages:
+                self.pageList.setCurrentRow(project.pagename2idx(page))
+                if not self.saveCurrentPage(False, False, restore_interface=True):
+                    create_info_dialog(self.tr('Failed to save project files.'))
+                    return False
+                result_stems.add(osp.splitext(project.get_result_path(page))[0])
+        finally:
+            self.pageList.setCurrentRow(previous_row)
+        return (
+            self.imsave_thread.wait_for_saves(self)
+            and not self.imsave_thread.failed_paths.intersection(result_stems)
+        )
 
     def postprocess_translations(self, blk_list: List[TextBlock]) -> None:
         if not is_cjk(pcfg.module.translate_target):
@@ -4071,7 +4091,8 @@ class MainWindow(mainwindow_cls):
                 self._run_imgtrans_wo_textstyle_update = False
                 self.on_run_imgtrans(
                     continue_mode=True,
-                    upscale_first=dialog.upscale_first.isEnabled() and dialog.upscale_first.isChecked(),
+                    upscale_first=dialog.upscale_first.isChecked(),
+                    rerun_inpaint=dialog.reinpaint_after.isChecked(),
                 )
                 return
             if result == RunPipelineDialog.RENDER:
@@ -4083,13 +4104,10 @@ class MainWindow(mainwindow_cls):
             if result != RunPipelineDialog.RUN:
                 return
             self._run_imgtrans_wo_textstyle_update = False
-            reinpaint_only = getattr(dialog, 'reinpaint_only', None)
-            if reinpaint_only is not None and reinpaint_only.isChecked():
-                self._request_reinpaint(dialog.selected_pages())
-                return
             self.on_run_imgtrans(
                 pages_to_process=dialog.selected_pages(),
                 upscale_first=dialog.upscale_first.isChecked(),
+                rerun_inpaint=dialog.reinpaint_after.isChecked(),
             )
         finally:
             dialog.deleteLater()
@@ -4100,12 +4118,10 @@ class MainWindow(mainwindow_cls):
         selected_pages = RunPipelineDialog.pages_from_stored_range(
             self.imgtrans_proj
         )
-        if pcfg.run_pipeline_reinpaint_only:
-            self._request_reinpaint(selected_pages)
-            return
         self.on_run_imgtrans(
             pages_to_process=selected_pages,
             upscale_first=pcfg.run_pipeline_upscale_first,
+            rerun_inpaint=pcfg.run_pipeline_reinpaint_after,
         )
 
     def _save_before_render(self) -> bool:
@@ -4151,10 +4167,12 @@ class MainWindow(mainwindow_cls):
         pages_to_process: Optional[List[str]] = None,
         *,
         upscale_first: bool = False,
+        rerun_inpaint: bool = False,
     ) -> None:
         if (
             getattr(self, '_pending_project_upscale', None) is not None
             or getattr(self, '_active_project_upscale', None) is not None
+            or getattr(self, '_pending_pipeline_reinpaint', None) is not None
             or self.module_manager.page_save_pending
         ):
             create_info_dialog(self.tr('Another pipeline or upscaling task is already running.'))
@@ -4208,6 +4226,7 @@ class MainWindow(mainwindow_cls):
         if upscale_first and not render_only:
             self._run_page_upscale(
                 requested_pages, pipeline_pages=selected_pages, continue_mode=continue_mode,
+                rerun_inpaint=rerun_inpaint,
             )
             return
 
@@ -4280,6 +4299,8 @@ class MainWindow(mainwindow_cls):
         self._ignored_run_pages = (
             (self.imgtrans_proj.load_identity, ignored_pages) if ignored_pages else None
         )
+        if rerun_inpaint and not (all_disabled or shared.HEADLESS):
+            self._pending_pipeline_reinpaint = (self.imgtrans_proj.load_identity, requested_pages)
         self.module_manager.runImgtransPipeline(
             pipeline_pages,
             **pipeline_kwargs,

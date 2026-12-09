@@ -1,5 +1,5 @@
 import os
-from types import SimpleNamespace
+from types import MethodType, SimpleNamespace
 from unittest.mock import Mock, patch
 
 import pytest
@@ -75,9 +75,63 @@ def test_batch_dialog_exports_reinpaint_option():
     dialog.reinpaint_check.setChecked(True)
 
     assert dialog.options().rerun_inpaint is True
+    dialog.inpaint_check.setChecked(False)
+    assert dialog.inpaint_combo.isEnabled()
+    dialog.detect_check.setChecked(False)
+    dialog.ocr_check.setChecked(False)
+    dialog.translate_check.setChecked(False)
+    assert not dialog.options().rerun_inpaint
+    assert not dialog.reinpaint_check.isEnabled()
 
     dialog.deleteLater()
     app.processEvents()
+
+
+@pytest.mark.parametrize('stopped', [False, True])
+def test_pipeline_schedules_reinpainting_after_success_for_eligible_pages(monkeypatch, stopped):
+    monkeypatch.setattr(pcfg.module, 'enable_detect', True)
+    monkeypatch.setattr(pcfg.module, 'empty_runcache', False)
+    monkeypatch.setattr(shared, 'HEADLESS', False)
+    monkeypatch.setattr(shared, 'args', SimpleNamespace(
+        export_translation_txt=False, export_source_txt=False,
+    ))
+    project = ProjImgTrans()
+    project.pages = {'001.png': [], '002.png': [], '003.png': []}
+    project._image_info = {
+        '001.png': {'finish_code': 0},
+        '002.png': {'finish_code': 0, 'pipeline_ignore': True},
+        '003.png': {'finish_code': 0},
+    }
+    owner = SimpleNamespace(
+        imgtrans_proj=project,
+        backup_blkstyles=[],
+        bottomBar=Mock(textblockChecker=Mock(isChecked=Mock(return_value=False))),
+        module_manager=SimpleNamespace(
+            imgtrans_thread=Mock(isStopRequested=Mock(return_value=stopped)),
+            page_save_pending=False,
+            pipelineBusy=Mock(return_value=False),
+            runImgtransPipeline=Mock(),
+        ),
+        imsave_thread=Mock(isRunning=Mock(return_value=False), im_save_list=[]),
+        _batch_options=None,
+        _queue_ignored_page_results=Mock(),
+        _start_reinpaint=Mock(),
+    )
+    owner._start_scheduled_reinpaint = MethodType(MainWindow._start_scheduled_reinpaint, owner)
+    MainWindow.on_run_imgtrans(owner, pages_to_process=['001.png', '002.png'], rerun_inpaint=True)
+    owner.module_manager.runImgtransPipeline.assert_called_once_with(['001.png'], render_only=False)
+    owner._start_reinpaint.assert_not_called()
+
+    with patch('ballontranslator.ui.mainwindow.QTimer.singleShot') as schedule:
+        MainWindow.on_imgtrans_pipeline_finished(owner)
+        if stopped:
+            schedule.assert_not_called()
+            assert owner._pending_pipeline_reinpaint is None
+        else:
+            schedule.assert_called_once_with(0, owner._start_scheduled_reinpaint)
+            owner._start_reinpaint.assert_not_called()
+            schedule.call_args.args[1]()
+            owner._start_reinpaint.assert_called_once_with(['001.png'], manual=False)
 
 
 def test_failed_background_write_blocks_manual_rerun_until_retry(tmp_path):

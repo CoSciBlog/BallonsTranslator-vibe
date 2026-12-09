@@ -63,10 +63,15 @@ def test_complete_order_upscales_every_project_before_any_pipeline():
 
 
 def test_complete_order_can_request_reinpainting_after_pipeline():
-    tasks = build_batch_tasks(['a'], _options(rerun_inpaint=True))
+    tasks = build_batch_tasks(['a', 'b'], _options(rerun_inpaint=True))
 
-    assert len(tasks) == 1
-    assert tasks[0].rerun_inpaint is True
+    assert [(task.project_directory, task.phase) for task in tasks] == [
+        ('a', 'complete'), ('a', 'reinpaint'), ('b', 'complete'), ('b', 'reinpaint'),
+    ]
+    assert all(
+        not any((task.enable_detect, task.enable_ocr, task.enable_inpaint, task.enable_translate))
+        for task in tasks[1::2]
+    )
 
 
 def test_upscale_only_plan_does_not_create_empty_pipeline_tasks():
@@ -126,7 +131,17 @@ def test_staged_translation_only_upscales_once():
     assert [task.upscale_first for task in tasks] == [True, False]
 
 
-def test_staged_reinpaint_only_uses_local_phase():
+def test_staged_reinpaint_runs_after_translation_of_all_projects():
+    tasks = build_batch_tasks(['a', 'b'], _options(order=ORDER_STAGED, rerun_inpaint=True))
+
+    assert [task.phase for task in tasks] == [
+        'local', 'local', 'translation', 'translation', 'reinpaint', 'reinpaint',
+    ]
+    assert all(task.enable_translate for task in tasks[2:4])
+    assert all(not task.enable_translate for task in tasks[-2:])
+
+
+def test_staged_reinpaint_requires_a_normal_pipeline_stage():
     tasks = build_batch_tasks(
         ['a', 'b'],
         _options(
@@ -139,12 +154,7 @@ def test_staged_reinpaint_only_uses_local_phase():
         ),
     )
 
-    assert [task.phase for task in tasks] == ['local', 'local']
-    assert all(task.rerun_inpaint for task in tasks)
-    assert all(
-        not (task.enable_detect or task.enable_ocr or task.enable_inpaint)
-        for task in tasks
-    )
+    assert tasks == []
 
 
 def test_windows_completion_commands_are_argument_lists():
@@ -179,6 +189,23 @@ def test_batch_resume_checkpoint_round_trips_only_for_matching_plan(tmp_path: Pa
         ),
     )
     assert store.prepare(changed_plan, resume=True) == set()
+
+
+def test_batch_resume_repeats_reinpainting_after_an_unfinished_translation(tmp_path: Path):
+    project = str(tmp_path / 'chapter')
+    options = _options(order=ORDER_STAGED, rerun_inpaint=True)
+    tasks = build_batch_tasks([project], options)
+    plan = batch_project_resume_plan(options, project, tasks)
+    local, translation, reinpaint = plan['tasks']
+    store = BatchResumeStore(project)
+    store.prepare(plan, resume=True)
+    store.mark_completed(plan, local)
+    store.mark_completed(plan, reinpaint)
+
+    assert store.prepare(plan, resume=True) == {local}
+    store.mark_completed(plan, translation)
+    store.mark_completed(plan, reinpaint)
+    assert store.prepare(plan, resume=True) == {local, translation, reinpaint}
 
 
 def test_batch_resume_can_explicitly_start_over_and_clear_checkpoint(tmp_path: Path):

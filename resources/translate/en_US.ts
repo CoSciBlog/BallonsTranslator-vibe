@@ -151,8 +151,8 @@
         </message>
         <message>
             <location filename="../../ballontranslator/ui/batch_processing_dialog.py" line="99" />
-            <source>Re-run inpainting for saved masks or maskless text regions</source>
-            <translation>Re-run inpainting for saved masks or maskless text regions</translation>
+            <source>Re-run inpainting after the pipeline</source>
+            <translation>Re-run inpainting after the pipeline</translation>
         </message>
         <message>
             <location filename="../../ballontranslator/ui/batch_processing_dialog.py" line="102" />
@@ -7604,13 +7604,13 @@ Then restart Photoshop. Explorer will now open the source file and destination l
         </message>
         <message>
             <location filename="../../ballontranslator/ui/run_pipeline_dialog.py" line="993" />
-            <source>Re-run inpainting only</source>
-            <translation>Re-run inpainting only</translation>
+            <source>Re-run inpainting after the pipeline</source>
+            <translation>Re-run inpainting after the pipeline</translation>
         </message>
         <message>
             <location filename="../../ballontranslator/ui/run_pipeline_dialog.py" line="998" />
-            <source>Run only the selected inpainter on every pixel of each saved mask. If no mask exists for a maskless inpainter, existing text regions are used. OCR and translation are not repeated.</source>
-            <translation>Run only the selected inpainter on every pixel of each saved mask. If no mask exists for a maskless inpainter, existing text regions are used. OCR and translation are not repeated.</translation>
+            <source>After the enabled stages finish, apply the selected inpainter to saved masks or existing text regions for maskless models.</source>
+            <translation>After the enabled stages finish, apply the selected inpainter to saved masks or existing text regions for maskless models.</translation>
         </message>
         <message>
             <location filename="../../ballontranslator/ui/run_pipeline_dialog.py" line="1108" />

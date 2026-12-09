@@ -85,6 +85,7 @@
 
 * Batch processing and history
   - Open **Tools → Batch Processing** (`Ctrl+Shift+B`) and select the parent folder of your projects. Choose stages, OCR fallback, LLM profile, glossary, and optional 2× upscaling. You can run upscaling alone, finish one project at a time, or prepare all projects before translation.
+  - Enable **Re-run inpainting after the pipeline** to refresh the results after the selected stages. Project order applies it at the end of each project. Staged order applies it after the other stages across all projects. The same option in **Run (F5)** applies to the pages processed by Run, Continue, and Quick Run.
   - **Skip completed batch steps and pages** resumes a matching run using each project’s `.ballontranslator_batch_resume.json`. Disable it to repeat completed work. The progress window reports project and stage progress with an ETA.
   - **Tools → Pipeline History** (`Ctrl+Shift+H`) shows the stages, modules, profile, duration, and status of each run. History is saved in the corresponding project’s `pipeline_history.json`.
 

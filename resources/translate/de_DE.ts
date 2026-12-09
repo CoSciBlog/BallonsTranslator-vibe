@@ -152,8 +152,8 @@
     </message>
     <message>
         <location filename="../../ballontranslator/ui/batch_processing_dialog.py" line="99"/>
-        <source>Re-run inpainting for saved masks or maskless text regions</source>
-        <translation>Inpainting für gespeicherte Masken oder vorhandene Textbereiche ohne Maske erneut ausführen</translation>
+        <source>Re-run inpainting after the pipeline</source>
+        <translation>Inpainting nach der Pipeline erneut ausführen</translation>
     </message>
     <message>
         <location filename="../../ballontranslator/ui/batch_processing_dialog.py" line="102"/>
@@ -7649,13 +7649,13 @@ Starten Sie dann Photoshop neu. Der Explorer öffnet nun die Quelldatei und den 
     </message>
     <message>
         <location filename="../../ballontranslator/ui/run_pipeline_dialog.py" line="993"/>
-        <source>Re-run inpainting only</source>
-        <translation>Nur Inpainting erneut ausführen</translation>
+        <source>Re-run inpainting after the pipeline</source>
+        <translation>Inpainting nach der Pipeline erneut ausführen</translation>
     </message>
     <message>
         <location filename="../../ballontranslator/ui/run_pipeline_dialog.py" line="998"/>
-        <source>Run only the selected inpainter on every pixel of each saved mask. If no mask exists for a maskless inpainter, existing text regions are used. OCR and translation are not repeated.</source>
-        <translation>Nur das ausgewählte Inpainting-Modell auf jedem Pixel der gespeicherten Masken ausführen. Wenn für ein maskenloses Inpainting-Modell keine Maske vorhanden ist, werden die vorhandenen Textbereiche verwendet. OCR und Übersetzung werden nicht wiederholt.</translation>
+        <source>After the enabled stages finish, apply the selected inpainter to saved masks or existing text regions for maskless models.</source>
+        <translation>Nach Abschluss der aktivierten Schritte das ausgewählte Inpainting-Modell auf gespeicherte Masken anwenden. Modelle ohne Maske verwenden die vorhandenen Textbereiche.</translation>
     </message>
     <message>
         <location filename="../../ballontranslator/ui/run_pipeline_dialog.py" line="1108"/>

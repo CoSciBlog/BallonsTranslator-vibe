@@ -1002,24 +1002,19 @@ class RunPipelineDialog(QDialog):
                 'avoid changing unrelated image areas.'
             ),
         )
-        self.reinpaint_only = self._add_checkbox_setting(
+        self.reinpaint_after = self._add_checkbox_setting(
             section,
             layout,
-            'RunPipelineReinpaintOnly',
-            self.tr('Re-run inpainting only'),
-            pcfg.run_pipeline_reinpaint_only,
+            'RunPipelineReinpaintAfter',
+            self.tr('Re-run inpainting after the pipeline'),
+            pcfg.run_pipeline_reinpaint_after,
             pcfg,
-            'run_pipeline_reinpaint_only',
+            'run_pipeline_reinpaint_after',
             self.tr(
-                'Run only the selected inpainter on every pixel of each saved '
-                'mask. If no mask exists for a maskless inpainter, existing '
-                'text regions are used. OCR and translation are '
-                'not repeated.'
+                'After the enabled stages finish, apply the selected inpainter '
+                'to saved masks or existing text regions for maskless models.'
             ),
         )
-        # Re-inpainting uses saved masks in the current page dimensions.
-        self.upscale_first.setDisabled(self.reinpaint_only.isChecked())
-        self.reinpaint_only.toggled.connect(self.upscale_first.setDisabled)
         self.reinpaint_full_page = self._add_checkbox_setting(
             section, layout, 'RunPipelineReinpaintFullPage',
             self.tr('Re-inpaint the whole page like the R tool'),
