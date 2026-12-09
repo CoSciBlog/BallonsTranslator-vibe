@@ -140,6 +140,60 @@ class Model48pxOCR:
         self.model.to(device)
         self.device = device
     
+    def _infer_beam_retry(self, image_tensor, widths, max_seq_length=255):
+        import logging
+
+        logger = logging.getLogger(__name__)
+
+        try:
+            return self.model.infer_beam_batch_tensor(
+                image_tensor, widths,
+                beams_k=5,
+                max_seq_length=max_seq_length
+            )
+        except AssertionError as exc:
+            if not str(exc).startswith("MIT48PX incomplete beam search:"):
+                raise
+
+            if len(widths) > 1:
+                mid = len(widths) // 2
+
+                logger.warning(
+                    "MIT48PX OCR retry: batch %d -> %d + %d",
+                    len(widths), mid, len(widths) - mid
+                )
+
+                left_widths = widths[:mid]
+                right_widths = widths[mid:]
+
+                left = self._infer_beam_retry(
+                    image_tensor[:mid, :, :, :max(left_widths) + 7],
+                    left_widths,
+                    max_seq_length
+                )
+
+                right = self._infer_beam_retry(
+                    image_tensor[mid:, :, :, :max(right_widths) + 7],
+                    right_widths,
+                    max_seq_length
+                )
+
+                return left + right
+
+            if max_seq_length == 255:
+                logger.warning(
+                    "MIT48PX OCR retry: single line, sequence limit 384"
+                )
+
+                return self._infer_beam_retry(
+                    image_tensor, widths, 384
+                )
+
+            logger.error(
+                "MIT48PX OCR failed after all retries: %s", exc
+            )
+            raise
+
     def __call__(self, textblk_lst: List[TextBlock], regions: List[np.ndarray], textblk_lst_indices: List, chunk_size = 16) -> None:
         perm = range(len(regions))
         chunck_idx = 0
@@ -161,7 +215,7 @@ class Model48pxOCR:
                 image_tensor = image_tensor.to(self.device)
 
             with torch.no_grad():
-                ret = self.model.infer_beam_batch_tensor(image_tensor, widths, beams_k = 5, max_seq_length = 255)
+                ret = self._infer_beam_retry(image_tensor, widths)
             for i, (pred_chars_index, prob, fg_pred, bg_pred, fg_ind_pred, bg_ind_pred) in enumerate(ret):
                 if prob < 0.2:
                     continue
@@ -789,7 +843,12 @@ class OCR(nn.Module):
 
 
         # Ensure we have the correct number of finished hypotheses for each sample
-        assert len(finished_hypos) == N
+        if len(finished_hypos) != N:
+            raise AssertionError(
+                f"MIT48PX incomplete beam search: "
+                f"{len(finished_hypos)}/{N}, "
+                f"max_seq_length={max_seq_length}"
+            )
 
 
         # Final output processing and color predictions
