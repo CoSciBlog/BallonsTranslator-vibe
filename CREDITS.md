@@ -14,6 +14,8 @@ The primary project documentation is maintained in English. Community-maintained
 
 Recovery from translation review output limits and temporary Windows file locks during pipeline saves, and scheduling a final re-inpainting pass after the enabled pipeline stages, are original work in this fork.
 
+The selected text-box inpainting fallback is original work in this fork and reuses the bundled rectangle tool’s mask extraction.
+
 The undoable page-data reset, transactional project/output backup, background IO integration, restored sidebar thumbnails, and saved thumbnail visibility and size controls are original code in this fork and add no third-party code or dependencies. Thumbnail decoding uses the existing Qt image reader.
 
 Selected text-box grouping reuses the region merger and its geometry/label rules from the GPL-licensed 1.4-vibe branch, retaining the existing X-AnyLabeling port attribution in `utils/merger.py`. The grouped undo integration and safeguards across directional passes add no third-party code or dependency.

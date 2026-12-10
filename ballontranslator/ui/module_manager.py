@@ -35,7 +35,7 @@ from ballontranslator.modules import INPAINTERS, TRANSLATORS, TEXTDETECTORS, OCR
 import ballontranslator.modules as modules
 modules.translators.SYSTEM_LANG = QLocale.system().name()
 from ballontranslator.utils.textblock import TextBlock, sort_regions
-from ballontranslator.utils.textblock_mask import region_mask
+from ballontranslator.utils.textblock_mask import canny_flood, existing_mask, region_mask
 from ballontranslator.utils import shared
 from ballontranslator.utils.message import create_error_dialog, create_info_dialog
 from ballontranslator.utils.download_util import DownloadCancelled, sizeof_fmt
@@ -1256,7 +1256,7 @@ class ImgtransThread(QThread):
         blk_ids: List[int],
         *,
         page_key: str = None,
-    ):
+    ) -> None:
         tgt_img = self.imgtrans_proj.img_array if self.imgtrans_proj is not None else None
         tgt_mask = self.imgtrans_proj.mask_array if self.imgtrans_proj is not None else None
         if tgt_img is None:
@@ -1335,14 +1335,18 @@ class ImgtransThread(QThread):
                 ox1, oy1, ox2, oy2 = xyxy_ori
                 blk.region_inpaint_dict = None
                 if oy2 - oy1 > 2 and ox2 - ox1 > 2:
-                    xyxy = enlarge_window(xyxy_ori.tolist(), im_w, im_h)
-                    xyxy = np.array(xyxy, dtype=np.int64)
-                    x1, y1, x2, y2 = xyxy.astype(np.int64)
-                    im = np.copy(to_inpaint[y1: y2, x1: x2])
+                    x1, y1, x2, y2 = enlarge_window(xyxy_ori.tolist(), im_w, im_h)
+                    box = np.s_[oy1 - y1:oy2 - y1, ox1 - x1:ox2 - x1]
+                    im = to_inpaint[y1:y2, x1:x2].copy()
+                    saved_mask = tgt_mask[y1:y2, x1:x2]
                     maskseg_method = region_mask if cfg_module.inpainter == LLM_INPAINT_KEY else get_maskseg_method()
-                    inpaint_mask_array, ballon_mask, bub_dict = maskseg_method(im, mask=tgt_mask[y1: y2, x1: x2])
+                    # Manually added boxes often have no saved mask. Pixels in
+                    # the surrounding context do not cover the selected box.
+                    if maskseg_method is existing_mask and not saved_mask[box].any():
+                        maskseg_method = canny_flood
+                    inpaint_mask_array, _, _ = maskseg_method(im, mask=saved_mask)
                     mask = self.post_process_mask(inpaint_mask_array)
-                    if mask.sum() > 0:
+                    if mask[box].any():
                         try:
                             inpainted = self.inpaint_thread.inpainter.inpaint(im, mask)
                         except LLMUserActionRequiredError as e:
@@ -1361,15 +1365,12 @@ class ImgtransThread(QThread):
                             self.requestStop()
                             self.finish_blktrans.emit(mode, blk_ids)
                             return
-                        rx1, ry1 = max(0, ox1 - x1), max(0, oy1 - y1)
-                        rx2, ry2 = min(x2 - x1, ox2 - x1), min(y2 - y1, oy2 - y1)
-                        if ry2 > ry1 and rx2 > rx1:
-                            blk.region_inpaint_dict = {
-                                'img': im[ry1: ry2, rx1: rx2],
-                                'mask': mask[ry1: ry2, rx1: rx2],
-                                'inpaint_rect': [int(ox1), int(oy1), int(ox2), int(oy2)],
-                                'inpainted': inpainted[ry1: ry2, rx1: rx2]
-                            }
+                        blk.region_inpaint_dict = {
+                            'img': im[box],
+                            'mask': mask[box],
+                            'inpaint_rect': xyxy_ori.tolist(),
+                            'inpainted': inpainted[box],
+                        }
                     self.finish_blktrans_stage.emit('inpaint', int((ii+1) * progress_prod))
         self.finish_blktrans.emit(mode, blk_ids)
 

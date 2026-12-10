@@ -34,6 +34,7 @@
   - Right-click page thumbnails for page actions. Under **Settings → General → Application**, choose the thumbnail size (32–128 px) or switch to a compact filename list.
   - Right-click a page and choose **Reset page data** to immediately clear its text boxes, OCR, translations, masks, inpainting, drawings, and generated results. **Ctrl+Z** restores the latest reset before you leave the current page view, including unsaved edits from the open page. The source image is preserved, and `.page_reset_backup_*` in the project retains a recovery snapshot.
   - Edit masks with the brush and rectangle tools on comic pages and tall webtoons.
+  - Right-click selected text boxes and choose **OCR, translate and inpaint** or **inpaint**. With **Use Existing Mask**, the app extracts a text mask for any selected box that has no saved mask pixels.
   
 * Text editing
   - Supports WYSIWYG rich-text editing and [text style presets](https://github.com/dmMaze/BallonsTranslator/pull/311), including a theme-aware preset context menu in both light and dark modes. Use **Text Transform → Text Case** to select **Normal**, **Uppercase**, or **Lowercase** directly. This changes the displayed capitalization without replacing the stored source or translation.

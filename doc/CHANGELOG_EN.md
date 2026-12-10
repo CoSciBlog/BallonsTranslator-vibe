@@ -1,5 +1,8 @@
 # Changelogs
 
+### 2026-12-10 — 1.5.23+vibe.98
+- Right-click inpainting now extracts a mask for selected text boxes without saved mask pixels when **Use Existing Mask** is selected.
+
 ### 2026-12-09 — 1.5.23+vibe.97
 - Batch Processing and the Run dialog can re-run inpainting after the enabled stages and refresh result images with the new backgrounds. In staged batches, re-inpainting follows translation across all projects.
 

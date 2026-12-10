@@ -9,6 +9,7 @@ from itertools import product
 from types import MethodType
 from unittest.mock import Mock, patch
 
+import cv2
 import numpy as np
 
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
@@ -27,7 +28,9 @@ from ballontranslator.ui.io_thread import ImgSaveThread
 from ballontranslator.ui.mainwindow import MainWindow
 from ballontranslator.ui.mainwindowbars import BottomBar
 from ballontranslator.ui.misc import pixmap2ndarray
-from ballontranslator.ui.module_manager import ModuleManager
+from ballontranslator.ui.module_manager import (
+    ImgtransThread, InpaintThread, ModuleManager, OCRThread, TextDetectThread, TranslateThread,
+)
 from ballontranslator.ui.text_engine.editing.manager import (
     SceneTextManager, SceneTextReplacementReason, TextPanel,
 )
@@ -1454,6 +1457,52 @@ class CanvasSaveStateTests(unittest.TestCase):
         QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
         self.app.processEvents()
         self.assertIsNone(command_ref())
+
+    def test_selected_manual_box_inpaint_creates_a_mask_when_only_neighbours_have_one(self) -> None:
+        self.manager.onEndCreateTextBlock(QRectF(100, 50, 80, 60))
+        item = self.manager.textblk_item_list[1]
+        image = self.project.img_array
+        cv2.putText(image, 'HI', (115, 91), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 0), 2)
+        self.project.inpainted_array = image.copy()
+        saved_mask = self.project.mask_array
+        saved_mask[75, 96] = 255
+
+        inpaint = Mock(side_effect=lambda crop, mask: np.where(mask[:, :, None], 255, crop))
+        with patch('ballontranslator.ui.module_manager.register_global_callback'):
+            worker = ImgtransThread(TextDetectThread(), OCRThread(), TranslateThread(), InpaintThread())
+        worker.imgtrans_proj = self.project
+        worker.inpaint_thread.module = Mock(inpaint=inpaint)
+        worker.ocr_thread.module = Mock()
+        worker.translate_thread.translator = Mock(lang_target='English')
+        worker.post_process_mask = lambda mask: mask
+        with (
+            patch.object(C.pcfg.drawpanel, 'rectool_method', 2),
+            patch.object(C.pcfg.module, 'inpainter', 'lama_large_512px'),
+        ):
+            worker._blktrans_pipeline([item.blk], 2, [item.idx])
+
+        self.host.st_manager = self.manager
+        MainWindow.on_blktrans_finished(self.host, 2, [item.idx])
+        inpaint.assert_called_once()
+        self.assertTrue(saved_mask[50:110, 100:180].any())
+        np.testing.assert_array_equal(self.project.inpainted_array[50:110, 100:180], 255)
+        self.assertEqual(saved_mask[75, 96], 255)
+        self.assertTrue(self.canvas.draw_change_unsaved())
+        self.canvas.undo()
+        self.assertFalse(saved_mask[50:110, 100:180].any())
+        np.testing.assert_array_equal(self.project.inpainted_array, image)
+
+        self.canvas.redo()
+        writer = self._setup_render_pipeline()
+        with patch.multiple(C.pcfg, intermediate_imgsave_ext='.png', imgsave_ext='.png', imgtrans_textblock=False):
+            MainWindow.conditional_save(self.host)
+            self.assertTrue(writer.wait_for_saves(self.host))
+            self.assertFalse(writer.failed_paths)
+            np.testing.assert_array_equal(self.project.load_mask_by_imgname('01.png'), saved_mask)
+            np.testing.assert_array_equal(
+                self.project.load_inpainted_by_imgname('01.png'), self.project.inpainted_array,
+            )
+            self.assertIsNotNone(imread(self.project.get_result_path('01.png')))
 
     def test_merged_typing_below_another_canvas_command_invalidates_saved_state(self) -> None:
         edit = self._edit(source=True)
